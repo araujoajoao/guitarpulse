@@ -49,7 +49,7 @@ Combinando uma estética **Tech Dark com Glassmorphism** e tecnologias nativas d
 - **Flat.io Embed SDK:** Partituras e tablaturas interativas sincronizadas com cursor em tempo real.
 - **Gamificação:** Trilha de notas progressiva, multiplicador de combo e pontuação.
 
-### 6. 🎯 Afinador & Treinador de Acordes ([treinador_acordes.html](file:///home/joaoaraujo/Documents/GUITA/treinador_acordes.html))
+### 6. 🎯 Afinador & Treinador de Acordes ([treinador_acordes.html](treinador_acordes.html))
 - Aplicação dedicada com síntese física de cordas (batida e dedilhado arpejado).
 - Verificação corda a corda em tempo real com microfone, controle de ganho de entrada e osciloscópio visual em HTML5 Canvas.
 
@@ -85,7 +85,8 @@ Como o projeto é construído em tecnologia web pura e sem dependências pesadas
 
 1. Clone o repositório ou navegue até o diretório:
    ```bash
-   cd GUITA
+   git clone https://github.com/araujoajoao/guitarpulse.git
+   cd guitarpulse
    ```
 
 2. Abra o `index.html` diretamente em seu navegador moderno (Google Chrome, Microsoft Edge, Brave ou Opera recomendados para suporte pleno à **Web MIDI API**):
