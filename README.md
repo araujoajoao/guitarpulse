@@ -79,25 +79,35 @@ GUITARPULSE /
 
 ---
 
-## 🚀 Como Executar Localmente
+## 🚀 Como Acessar e Executar
 
-Como o projeto é construído em tecnologia web pura e sem dependências pesadas de backend:
+### 🌐 Opção 1: Deploy Gratuito em Nuvem (1 Clique - Repositório Privado)
 
-1. Clone o repositório ou navegue até o diretório:
-   ```bash
-   git clone https://github.com/araujoajoao/guitarpulse.git
-   cd guitarpulse
-   ```
+O projeto está pré-configurado com arquivos prontos para **Vercel** (`vercel.json`) e **Netlify** (`netlify.toml`), que suportam repositórios privados gratuitamente com SSL automático e atualização a cada `git push`:
 
-2. Abra o `index.html` diretamente em seu navegador moderno (Google Chrome, Microsoft Edge, Brave ou Opera recomendados para suporte pleno à **Web MIDI API**):
-   ```bash
-   # Linux
-   google-chrome index.html
-   # ou inicie um servidor HTTP local simples
-   python3 -m http.server 8000
-   ```
+1. **Deploy no Vercel (Recomendado):**
+   - Acesse **[vercel.com/new](https://vercel.com/new)**
+   - Clique em **Import** ao lado de `araujoajoao/guitarpulse`
+   - Clique no botão azul **Deploy** (sem precisar alterar nenhuma configuração)
+   - Em menos de 20 segundos seu link público seguro estará no ar!
 
-3. Acesse `http://localhost:8000` e aproveite!
+2. **Deploy no Netlify:**
+   - Acesse **[app.netlify.com/start](https://app.netlify.com/start)**
+   - Selecione **GitHub** e escolha `araujoajoao/guitarpulse`
+   - Clique em **Deploy GuitarPulse**
+
+---
+
+### 💻 Opção 2: Execução Local com 1 Clique (`./start.sh`)
+
+Para rodar localmente sem precisar digitar comandos manuais ou flags:
+
+```bash
+cd guitarpulse
+./start.sh
+```
+
+O script inicia o servidor e abre automaticamente o navegador padrão no endereço correto!
 
 ---
 
