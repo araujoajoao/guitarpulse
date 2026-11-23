@@ -1,0 +1,265 @@
+function showTab(tabId) {
+    if (tabId === 'treinador') {
+        window.location.href = 'treinador_acordes.html';
+        return;
+    }
+
+    document.querySelectorAll('.card').forEach(card => {
+        card.classList.remove('active');
+        card.style.opacity = '0';
+    });
+    document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+    
+    const targetCard = document.getElementById(tabId);
+    if (targetCard) {
+        targetCard.classList.add('active');
+        void targetCard.offsetWidth;
+        targetCard.style.opacity = '1';
+    }
+    
+    document.querySelectorAll(".nav-link[onclick*='" + tabId + "']").forEach(el => el.classList.add('active'));
+
+    // Inicialização do Professor Virtual
+    if (tabId === 'guitar-teacher' && window.guitarTeacher) {
+        window.guitarTeacher.renderRiffSteps();
+        if (!window.guitarTeacher.isFlatReady) {
+            window.guitarTeacher.initFlatEmbed();
+        }
+    }
+}
+
+function selectRiffTab(index, btn) {
+    document.querySelectorAll('.riff-pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    if (window.guitarTeacher) {
+        window.guitarTeacher.selectPracticeRiff(index);
+    }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    const hash = window.location.hash.replace('#', '');
+    if (hash && document.getElementById(hash)) {
+        showTab(hash);
+    }
+    if (window.guitarTeacher) {
+        window.guitarTeacher.renderRiffSteps();
+    }
+});
+
+function showDic(nota) {
+    document.querySelectorAll('.dic-view').forEach(view => view.style.display = 'none');
+    document.querySelectorAll('.dic-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.style.background = '';
+        btn.style.color = '';
+    });
+    
+    document.getElementById('dic-' + nota).style.display = 'grid'; 
+    document.getElementById('btn-dic-' + nota).classList.add('active');
+}
+
+function showRep(level) {
+    document.querySelectorAll('.rep-view').forEach(view => view.style.display = 'none');
+    document.querySelectorAll('.rep-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.style.background = '';
+        btn.style.color = '';
+    });
+    
+    document.getElementById('rep-' + level).style.display = 'block'; 
+    document.getElementById('btn-rep-' + level).classList.add('active');
+}
+
+function showCrono(dia) {
+    document.querySelectorAll('.crono-view').forEach(view => view.style.display = 'none');
+    document.querySelectorAll('.crono-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.style.background = '';
+        btn.style.color = '';
+    });
+    document.getElementById('crono-' + dia).style.display = 'block';
+    document.getElementById('btn-crono-' + dia).classList.add('active');
+}
+
+// ========================================================
+// Iconic Riffs: Filtro, Busca e Metrônomo Interativo
+// ========================================================
+
+let currentRiffFilter = 'all';
+
+function filterIconicRiffs(level, btn) {
+    currentRiffFilter = level;
+    document.querySelectorAll('.riff-filter-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    applyRiffFilters();
+}
+
+function searchIconicRiffs() {
+    applyRiffFilters();
+}
+
+function applyRiffFilters() {
+    const searchInput = document.getElementById('riff-search-input');
+    const searchVal = (searchInput ? searchInput.value : '').toLowerCase().trim();
+    const cards = document.querySelectorAll('.riff-card');
+
+    cards.forEach(card => {
+        const difficulty = card.getAttribute('data-difficulty') || '';
+        const title = card.getAttribute('data-title') || '';
+        const artist = card.getAttribute('data-artist') || '';
+        const textContent = card.innerText.toLowerCase();
+
+        const matchesDiff = (currentRiffFilter === 'all') || (difficulty === currentRiffFilter);
+        const matchesSearch = !searchVal || 
+            title.toLowerCase().includes(searchVal) || 
+            artist.toLowerCase().includes(searchVal) || 
+            textContent.includes(searchVal);
+
+        if (matchesDiff && matchesSearch) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+// Metrônomo com Web Audio API
+let audioCtx = null;
+let metroBpm = 100;
+let isMetroPlaying = false;
+let metroInterval = null;
+let metroBeatCount = 0;
+let tapTimes = [];
+
+function initAudioContext() {
+    if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+    }
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+}
+
+function playClick(accent = false) {
+    initAudioContext();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(accent ? 1200 : 800, audioCtx.currentTime);
+
+    gain.gain.setValueAtTime(1, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.05);
+
+    // Efeito visual no indicador de pulso
+    const pulseDot = document.getElementById('metro-pulse');
+    if (pulseDot) {
+        pulseDot.classList.remove('active-beat', 'accent-beat');
+        void pulseDot.offsetWidth;
+        pulseDot.classList.add(accent ? 'accent-beat' : 'active-beat');
+        setTimeout(() => {
+            pulseDot.classList.remove('active-beat', 'accent-beat');
+        }, 100);
+    }
+}
+
+function toggleMetronome() {
+    if (isMetroPlaying) {
+        stopMetronome();
+    } else {
+        startMetronome();
+    }
+}
+
+function startMetronome() {
+    initAudioContext();
+    isMetroPlaying = true;
+    metroBeatCount = 0;
+
+    const toggleBtn = document.getElementById('metro-btn-toggle');
+    if (toggleBtn) {
+        toggleBtn.innerHTML = '<i class="fa-solid fa-stop"></i> Parar';
+        toggleBtn.classList.add('playing');
+    }
+
+    const intervalMs = (60 / metroBpm) * 1000;
+    playClick(true);
+    metroBeatCount = 1;
+
+    metroInterval = setInterval(() => {
+        const isAccent = (metroBeatCount % 4 === 0);
+        playClick(isAccent);
+        metroBeatCount++;
+    }, intervalMs);
+}
+
+function stopMetronome() {
+    isMetroPlaying = false;
+    if (metroInterval) {
+        clearInterval(metroInterval);
+        metroInterval = null;
+    }
+    const toggleBtn = document.getElementById('metro-btn-toggle');
+    if (toggleBtn) {
+        toggleBtn.innerHTML = '<i class="fa-solid fa-play"></i> Iniciar';
+        toggleBtn.classList.remove('playing');
+    }
+}
+
+function updateMetroBpm(newBpm) {
+    metroBpm = Math.max(40, Math.min(240, parseInt(newBpm) || 100));
+    const valDisplay = document.getElementById('metro-bpm-val');
+    const slider = document.getElementById('metro-slider');
+    if (valDisplay) valDisplay.textContent = metroBpm;
+    if (slider) slider.value = metroBpm;
+
+    if (isMetroPlaying) {
+        clearInterval(metroInterval);
+        const intervalMs = (60 / metroBpm) * 1000;
+        metroInterval = setInterval(() => {
+            const isAccent = (metroBeatCount % 4 === 0);
+            playClick(isAccent);
+            metroBeatCount++;
+        }, intervalMs);
+    }
+}
+
+function setRiffBpm(bpm) {
+    updateMetroBpm(bpm);
+    const box = document.getElementById('metronome-box');
+    if (box) {
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    if (!isMetroPlaying) {
+        startMetronome();
+    }
+}
+
+function tapTempo() {
+    const now = Date.now();
+    tapTimes.push(now);
+
+    if (tapTimes.length > 4) {
+        tapTimes.shift();
+    }
+
+    if (tapTimes.length >= 2) {
+        const intervals = [];
+        for (let i = 1; i < tapTimes.length; i++) {
+            intervals.push(tapTimes[i] - tapTimes[i - 1]);
+        }
+        const avgInterval = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+        const calculatedBpm = Math.round(60000 / avgInterval);
+        if (calculatedBpm >= 40 && calculatedBpm <= 240) {
+            updateMetroBpm(calculatedBpm);
+        }
+    }
+}
+

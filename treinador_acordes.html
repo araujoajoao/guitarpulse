@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Afinador & Treinador de Acordes - GuitarPulse</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;600&family=New+Rocker&display=swap">
+  <style>
+    :root {
+      --primary: #007aff;
+      --primary-hover: #0062cc;
+      --primary-gradient: linear-gradient(135deg, #007aff, #00c6ff);
+      --accent: #ff9500;
+      --accent-hover: #e08500;
+      --success: #30d158;
+      --success-bg: rgba(48, 209, 88, 0.15);
+      --warning: #ffd60a;
+      --danger: #ff453a;
+      --bg: #0d0d0f;
+      --surface: rgba(22, 22, 28, 0.78);
+      --surface-subtle: rgba(32, 32, 40, 0.65);
+      --text: #f0f0f5;
+      --text-muted: #8e8e99;
+      --border: rgba(255, 255, 255, 0.12);
+      --radius: 12px;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+      --glow: rgba(0, 122, 255, 0.4);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Global Nav matching Guitar Hub */
+    .global-nav {
+      position: sticky;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      background: rgba(13, 13, 15, 0.90);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+      z-index: 9999;
+      display: flex;
+      justify-content: center;
+      margin-left: -16px;
+      margin-right: -16px;
+      margin-bottom: 20px;
+    }
+
+    .nav-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 1480px;
+      padding: 0 20px;
+    }
+
+    .logo {
+      font-size: 1.2rem;
+      color: var(--text);
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 25px;
+    }
+
+    .nav-link {
+      color: rgba(255, 255, 255, 0.6);
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+
+    .nav-link:hover {
+      color: #fff;
+    }
+
+    .nav-link.active {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .app-header {
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .title-area h1 {
+      font-size: 21px;
+      font-weight: 800;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-area p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button, a.btn-action {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 14px var(--glow);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover {
+      background: rgba(0, 122, 255, 0.15);
+      border-color: var(--primary);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, #ff9500, #ff5e3a);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(255, 149, 0, 0.35);
+    }
+    .btn-accent:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-mic {
+      background: #2e7d32;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(46, 125, 50, 0.4);
+    }
+    .btn-mic:hover {
+      background: #256628;
+    }
+    .btn-mic.active {
+      background: #ff453a;
+      box-shadow: 0 0 16px rgba(255, 69, 58, 0.6);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 69, 58, 0.6); }
+      70% { box-shadow: 0 0 0 10px rgba(255, 69, 58, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 69, 58, 0); }
+    }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .app-layout { grid-template-columns: 1fr; }
+    }
+
+    .sidebar {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      height: fit-content;
+      max-height: 820px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      padding: 6px 10px;
+      font-size: 11.5px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 10px var(--glow);
+    }
+
+    .search-box { margin-bottom: 12px; }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+    .search-box input:focus {
+      outline: 2px solid var(--primary);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .chord-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      overflow-y: auto;
+      max-height: 520px;
+      padding-right: 4px;
+    }
+
+    .chord-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: var(--text);
+    }
+
+    .chord-chip:hover {
+      border-color: var(--primary);
+      color: #00c6ff;
+      background: rgba(0, 122, 255, 0.1);
+    }
+
+    .chord-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: #00c6ff;
+      box-shadow: 0 2px 10px var(--glow);
+    }
+
+    .main-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .stage-card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .chord-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+
+    .chord-title-group h2 {
+      font-size: 34px;
+      font-weight: 800;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .chord-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-top: 6px;
+    }
+
+    .chord-formula-text {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .chord-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chord-visual-area {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .chord-visual-area {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    .diagram-container {
+      background: rgba(13, 13, 15, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .strings-status-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .strings-status-table th {
+      text-align: left;
+      padding: 6px 10px;
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .strings-status-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text);
+    }
+
+    .string-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 11.5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .note-pill {
+      font-weight: 700;
+      color: #00c6ff;
+    }
+
+    .verified-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      transition: all 0.3s ease;
+    }
+
+    .verified-badge.active {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid rgba(48, 209, 88, 0.4);
+      box-shadow: 0 0 10px rgba(48, 209, 88, 0.25);
+    }
+
+    .detector-box {
+      background: rgba(13, 13, 15, 0.7);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-top: 10px;
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.4);
+    }
+
+    .detector-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .detector-header h3 {
+      font-size: 15px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-banner {
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .status-standby { background: rgba(255, 255, 255, 0.06); color: var(--text-muted); border: 1px solid var(--border); }
+    .status-listening { background: rgba(255, 214, 10, 0.12); color: var(--warning); border: 1px solid rgba(255, 214, 10, 0.3); }
+    .status-correct { background: var(--success-bg); color: var(--success); border: 1px solid rgba(48, 209, 88, 0.4); box-shadow: 0 0 10px rgba(48, 209, 88, 0.2); }
+    .status-error { background: rgba(255, 69, 58, 0.12); color: var(--danger); border: 1px solid rgba(255, 69, 58, 0.3); }
+
+    canvas#visualizer {
+      width: 100%;
+      height: 60px;
+      background: #09090b;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .pitch-metrics {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pitch-val {
+      font-weight: 700;
+      color: #00c6ff;
+    }
+
+    /* VU METER */
+    .vu-meter-wrap {
+      margin-bottom: 12px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+    }
+    .vu-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .vu-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+    }
+    .vu-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: #00c6ff;
+      border-radius: 4px;
+      transition: width 0.04s ease-out;
+    }
+
+    /* CONTROLE DE SENSIBILIDADE E DISPOSITIVO */
+    .detector-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toolbar-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mic-gain-slider {
+      -webkit-appearance: none;
+      width: 110px;
+      height: 5px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.2);
+      outline: none;
+      cursor: pointer;
+    }
+    .mic-gain-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #00c6ff;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(0, 198, 255, 0.8);
+    }
+    .preset-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .preset-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+    }
+    .preset-btn.active {
+      background: rgba(0, 198, 255, 0.2);
+      border-color: #00c6ff;
+      color: #00c6ff;
+      font-weight: 700;
+    }
+    .device-select {
+      background: #141416;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11.5px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      outline: none;
+      max-width: 180px;
+    }
+
+    /* AVISO MAC ISOLAMENTO DE VOZ */
+    .mac-tip-banner {
+      background: linear-gradient(135deg, rgba(255, 159, 10, 0.12) 0%, rgba(255, 69, 58, 0.08) 100%);
+      border: 1px solid rgba(255, 159, 10, 0.35);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .mac-tip-icon {
+      font-size: 22px;
+      color: #ff9f0a;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .mac-tip-content strong {
+      color: #ff9f0a;
+      font-size: 12.5px;
+      display: block;
+      margin-bottom: 3px;
+    }
+    .mac-tip-steps {
+      margin-top: 6px;
+      padding-left: 18px;
+      color: var(--text);
+    }
+    .mac-tip-steps li {
+      margin-bottom: 3px;
+    }
+    .badge-hl {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+    .badge-hl.ok {
+      background: rgba(48, 209, 88, 0.25);
+      color: #30d158;
+      border: 1px solid rgba(48, 209, 88, 0.4);
+    }
+
+    .quiz-panel {
+      background: rgba(255, 149, 0, 0.12);
+      border: 1.5px solid rgba(255, 149, 0, 0.35);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    .quiz-panel.active { display: block; }
+    .quiz-stats {
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<header class="global-nav">
+  <div class="nav-content">
+    <a href="index.html" class="logo">
+      <img src="assets/headstocks-logo-v2.png" height="28" alt="Guitar Hub Icon"
+           style="border-radius: 4px; object-fit: contain; mix-blend-mode: screen;" />
+      <span style="font-family: 'New Rocker', cursive; font-size: 16px; letter-spacing: 1px; line-height: 1; margin-top: 2px; text-shadow: 0 0 5px rgba(255,255,255,0.3);">GUITARPULSE</span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="index.html#cronograma">Cronograma</a>
+      <a class="nav-link" href="index.html#exercicios">Exercícios</a>
+      <a class="nav-link" href="index.html#dicionario">Dicionário</a>
+      <a class="nav-link active" href="treinador_acordes.html">Treinador</a>
+      <a class="nav-link" href="index.html#guitar-teacher">Guitar Teacher</a>
+      <a class="nav-link" href="index.html#repertorio">Repertório</a>
+      <a class="nav-link" href="index.html#iconic-riffs">Iconic Riffs</a>
+      <a class="nav-link" href="index.html#biblioteca">Biblioteca</a>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <header class="app-header">
+    <div class="title-area">
+      <h1><i class="fa-solid fa-guitar" style="color: var(--primary);"></i> Treinador & Afinador de Acordes</h1>
+      <p>Prática interativa de digitação, escuta sintetizada e detecção em tempo real via microfone</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-outline" id="btn-quiz" onclick="toggleQuizMode()"><i class="fa-solid fa-bullseye"></i> Modo Desafio</button>
+      <button class="btn-outline" id="btn-midi-toggle" onclick="toggleMidiInTrainer()"><i class="fa-solid fa-plug"></i> <span id="midi-trainer-label">Conectar MIDI</span></button>
+      <button class="btn-mic" id="btn-listen-toggle" onclick="toggleListening()">
+        <span id="mic-icon"><i class="fa-solid fa-microphone"></i></span> <span id="mic-label">Ativar Microfone</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="quiz-panel" id="quiz-panel">
+    <div class="quiz-stats">
+      <span>&#127942; Modo Desafio Ativo: Toque o acorde sorteado no seu instrumento!</span>
+      <span id="quiz-score">Pontos: 0 / 0</span>
+    </div>
+    <button class="btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="nextQuizChord()">&#8635; Sortear Próximo Acorde</button>
+  </div>
+
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="filter-tabs">
+        <button class="tab-btn active" onclick="filterCategory('all', this)">Todos</button>
+        <button class="tab-btn" onclick="filterCategory('Maiores', this)">Maiores</button>
+        <button class="tab-btn" onclick="filterCategory('Menores', this)">Menores</button>
+        <button class="tab-btn" onclick="filterCategory('Aumentados', this)">Aumentados (#5)</button>
+        <button class="tab-btn" onclick="filterCategory('Power Chords', this)">Power Chords</button>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="Buscar acorde (ex: C, F#m, G5, E(#5))..." oninput="filterChords()">
+      </div>
+
+      <div class="chord-list" id="chord-list"></div>
+    </div>
+
+    <div class="main-stage">
+      <div class="stage-card">
+        <div class="chord-header">
+          <div class="chord-title-group">
+            <h2 id="view-name">C</h2>
+            <span class="chord-badge" id="view-category">Maiores</span>
+            <div class="chord-formula-text" id="view-formula">Fórmula: 1 - 3M - 5J</div>
+          </div>
+          <div class="chord-controls">
+            <button class="btn-primary" onclick="playChordStrum()"><i class="fa-solid fa-volume-high"></i> Ouvir Batida</button>
+            <button class="btn-accent" onclick="playChordArpeggio()"><i class="fa-solid fa-music"></i> Ouvir Dedilhado</button>
+          </div>
+        </div>
+
+        <div class="chord-visual-area">
+          <div class="diagram-container" id="svg-container"></div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+              <div style="display: flex; gap: 6px;">
+                <button id="btn-mode-strum" class="tab-btn active" onclick="setDetectionMode('strum')" title="Reconhecer ao tocar todas as cordas de uma vez (Batida)">
+                  <i class="fa-solid fa-guitar"></i> Modo Batida (Acorde)
+                </button>
+                <button id="btn-mode-single" class="tab-btn" onclick="setDetectionMode('single')" title="Reconhecer corda por corda individualmente (Dedilhado)">
+                  <i class="fa-solid fa-list-check"></i> Corda a Corda
+                </button>
+              </div>
+              <button class="btn-outline" style="padding: 5px 12px; font-size: 11.5px; border-radius: 6px;" onclick="resetChordVerification()" title="Zerar status das cordas">
+                <i class="fa-solid fa-rotate-right"></i> Zerar
+              </button>
+            </div>
+
+            <div id="detection-tip" style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+              <i class="fa-solid fa-circle-info" style="color: var(--primary);"></i> <strong>Modo Batida:</strong> Toque todas as cordas necessárias de uma vez só com palheta ou polegar.
+            </div>
+
+            <table class="strings-status-table">
+              <thead>
+                <tr>
+                  <th>Corda</th>
+                  <th>Casa / Dedo</th>
+                  <th>Nota</th>
+                  <th>Status de Escuta</th>
+                </tr>
+              </thead>
+              <tbody id="strings-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="detector-box">
+          <div class="detector-header">
+            <h3><i class="fa-solid fa-wave-square" style="color: #00c6ff;"></i> Avaliação Sonora em Tempo Real</h3>
+            <span style="font-size: 12px; color: var(--text-muted);">Toque com clareza no violão ou guitarra</span>
+          </div>
+
+          <!-- AVISO MAC: ISOLAMENTO DE VOZ VS GUITARRA -->
+          <div class="mac-tip-banner" id="mac-mic-alert">
+            <div class="mac-tip-icon"><i class="fa-brands fa-apple"></i></div>
+            <div class="mac-tip-content">
+              <strong>Atenção (Mac): Captando a voz mas não o som das cordas da guitarra?</strong>
+              <span>O macOS costuma ativar o <b>"Isolamento de Voz"</b> por padrão, que apaga sons de guitarras e instrumentos musicais como se fossem ruído de fundo!</span>
+              <ol class="mac-tip-steps">
+                <li>Olhe no topo da tela do seu Mac (na barra de status perto do relógio) e clique no <b>ícone laranja de microfone 🟠</b> que aparece quando o microfone está ligado.</li>
+                <li>Em <b>"Modo do Microfone"</b>, mude de <span class="badge-hl">Isolamento de Voz</span> para <span class="badge-hl ok">Padrão</span> (ou <em>Espectro Amplo</em>).</li>
+                <li>Se suas cordas soarem baixas (guitarra desplugada), use o preset <b>Desplugada (4.5x)</b>.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="status-banner status-standby" id="status-banner">
+            <span>&#9898;</span> Microfone inativo. Clique em "Ativar Microfone" para avaliar seu acorde.
+          </div>
+
+          <!-- CONTROLES DE SENSIBILIDADE E DISPOSITIVO -->
+          <div class="detector-toolbar">
+            <div class="toolbar-group">
+              <span class="toolbar-label"><i class="fa-solid fa-sliders" style="color: #00c6ff;"></i> Sensibilidade (Ganho): <span id="gain-val" style="color: #00c6ff;">2.5x</span></span>
+              <input type="range" class="mic-gain-slider" id="mic-gain-slider" min="1" max="6" step="0.5" value="2.5" oninput="setMicGain(this.value)">
+              <div style="display: flex; gap: 4px;">
+                <button type="button" class="preset-btn" onclick="applyGainPreset(1.5, this)" title="Ideal para violão perto do microfone">Violão (1.5x)</button>
+                <button type="button" class="preset-btn active" onclick="applyGainPreset(2.5, this)" title="Padrão recomendado para violão ou guitarra">Guitarra (2.5x)</button>
+                <button type="button" class="preset-btn" onclick="applyGainPreset(4.5, this)" title="Ideal para guitarra desplugada / sinal baixo">Desplugada (4.5x)</button>
+              </div>
+            </div>
+
+            <div class="toolbar-group" id="device-select-container" style="display: none;">
+              <span class="toolbar-label"><i class="fa-solid fa-microphone-lines"></i> Dispositivo:</span>
+              <select id="audio-device-select" class="device-select" onchange="onAudioDeviceChange(this.value)"></select>
+            </div>
+          </div>
+
+          <!-- VU METER (NÍVEL DO SINAL EM TEMPO REAL) -->
+          <div class="vu-meter-wrap">
+            <div class="vu-info">
+              <span><i class="fa-solid fa-volume-high"></i> Nível do Sinal de Entrada (VU):</span>
+              <span id="vu-meter-pct">0%</span>
+            </div>
+            <div class="vu-bar-bg">
+              <div class="vu-bar-fill" id="vu-bar-fill"></div>
+            </div>
+          </div>
+
+          <canvas id="visualizer"></canvas>
+
+          <div class="pitch-metrics">
+            <div>Frequência Detectada: <span class="pitch-val" id="det-freq">-- Hz</span></div>
+            <div>Nota Mais Próxima: <span class="pitch-val" id="det-note">--</span></div>
+            <div>Precisão / Afinação: <span class="pitch-val" id="det-cents">--</span></div>
+            <div>Notas Identificadas: <span class="pitch-val" id="det-chord-match">--</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CHORDS = [{"id": "c_maj", "name": "C", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [-1, 3, 2, 0, 1, 0], "fingers": [0, 3, 2, 0, 1, 0], "notes": ["-", "C", "E", "G", "C", "E"], "rootString": 5, "startFret": 1, "pitchClasses": [0, 4, 7]}, {"id": "d_maj", "name": "D", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [-1, -1, 0, 2, 3, 2], "fingers": [0, 0, 0, 1, 3, 2], "notes": ["-", "-", "D", "A", "D", "F#"], "rootString": 4, "startFret": 1, "pitchClasses": [2, 6, 9]}, {"id": "e_maj", "name": "E", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [0, 2, 2, 1, 0, 0], "fingers": [0, 2, 3, 1, 0, 0], "notes": ["E", "B", "E", "G#", "B", "E"], "rootString": 6, "startFret": 1, "pitchClasses": [4, 8, 11]}, {"id": "f_maj", "name": "F", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [1, 3, 3, 2, 1, 1], "fingers": [1, 3, 4, 2, 1, 1], "barre": {"fret": 1, "start": 0, "end": 5}, "notes": ["F", "C", "F", "A", "C", "F"], "rootString": 6, "startFret": 1, "pitchClasses": [5, 9, 0]}, {"id": "g_maj", "name": "G", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [3, 2, 0, 0, 3, 3], "fingers": [2, 1, 0, 0, 3, 4], "notes": ["G", "B", "D", "G", "D", "G"], "rootString": 6, "startFret": 1, "pitchClasses": [7, 11, 2]}, {"id": "a_maj", "name": "A", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [-1, 0, 2, 2, 2, 0], "fingers": [0, 0, 1, 2, 3, 0], "notes": ["-", "A", "E", "A", "C#", "E"], "rootString": 5, "startFret": 1, "pitchClasses": [9, 1, 4]}, {"id": "b_maj", "name": "B", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [-1, 2, 4, 4, 4, 2], "fingers": [0, 1, 2, 3, 4, 1], "barre": {"fret": 2, "start": 1, "end": 5}, "notes": ["-", "B", "F#", "B", "D#", "F#"], "rootString": 5, "startFret": 2, "pitchClasses": [11, 3, 6]}, {"id": "cs_maj", "name": "C# ou Db", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [-1, 4, 3, 1, 2, 1], "fingers": [0, 4, 3, 1, 2, 1], "barre": {"fret": 1, "start": 3, "end": 5}, "notes": ["-", "C#", "F", "G#", "C#", "F"], "rootString": 5, "startFret": 1, "pitchClasses": [1, 5, 8]}, {"id": "ds_maj", "name": "D# ou Eb", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [-1, -1, 1, 3, 4, 3], "fingers": [0, 0, 1, 2, 4, 3], "notes": ["-", "-", "D#", "A#", "D#", "G"], "rootString": 4, "startFret": 1, "pitchClasses": [3, 7, 10]}, {"id": "fs_maj", "name": "F# ou Gb", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [2, 4, 4, 3, 2, 2], "fingers": [1, 3, 4, 2, 1, 1], "barre": {"fret": 2, "start": 0, "end": 5}, "notes": ["F#", "C#", "F#", "A#", "C#", "F#"], "rootString": 6, "startFret": 2, "pitchClasses": [6, 10, 1]}, {"id": "gs_maj", "name": "G# ou Ab", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [4, 6, 6, 5, 4, 4], "fingers": [1, 3, 4, 2, 1, 1], "barre": {"fret": 1, "start": 0, "end": 5}, "startFret": 4, "fretLabel": "4\u00aa", "notes": ["G#", "D#", "G#", "C", "D#", "G#"], "rootString": 6, "pitchClasses": [8, 0, 3]}, {"id": "as_maj", "name": "A# ou Bb", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [-1, 1, 3, 3, 3, 1], "fingers": [0, 1, 2, 3, 4, 1], "barre": {"fret": 1, "start": 1, "end": 5}, "notes": ["-", "A#", "F", "A#", "D", "F"], "rootString": 5, "startFret": 1, "pitchClasses": [10, 2, 5]}, {"id": "c_min", "name": "Cm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [-1, 3, 5, 5, 4, 3], "fingers": [0, 1, 3, 4, 2, 1], "barre": {"fret": 3, "start": 1, "end": 5}, "notes": ["-", "C", "G", "C", "Eb", "G"], "rootString": 5, "startFret": 3, "pitchClasses": [0, 3, 7]}, {"id": "d_min", "name": "Dm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [-1, -1, 0, 2, 3, 1], "fingers": [0, 0, 0, 2, 3, 1], "notes": ["-", "-", "D", "A", "D", "F"], "rootString": 4, "startFret": 1, "pitchClasses": [2, 5, 9]}, {"id": "e_min", "name": "Em", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [0, 2, 2, 0, 0, 0], "fingers": [0, 1, 2, 0, 0, 0], "notes": ["E", "B", "E", "G", "B", "E"], "rootString": 6, "startFret": 1, "pitchClasses": [4, 7, 11]}, {"id": "f_min", "name": "Fm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [1, 3, 3, 1, 1, 1], "fingers": [1, 3, 4, 1, 1, 1], "barre": {"fret": 1, "start": 0, "end": 5}, "notes": ["F", "C", "F", "Ab", "C", "F"], "rootString": 6, "startFret": 1, "pitchClasses": [5, 8, 0]}, {"id": "g_min", "name": "Gm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [3, 5, 5, 3, 3, 3], "fingers": [1, 3, 4, 1, 1, 1], "barre": {"fret": 3, "start": 0, "end": 5}, "notes": ["G", "D", "G", "Bb", "D", "G"], "rootString": 6, "startFret": 3, "pitchClasses": [7, 10, 2]}, {"id": "a_min", "name": "Am", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [-1, 0, 2, 2, 1, 0], "fingers": [0, 0, 2, 3, 1, 0], "notes": ["-", "A", "E", "A", "C", "E"], "rootString": 5, "startFret": 1, "pitchClasses": [9, 0, 4]}, {"id": "b_min", "name": "Bm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [-1, 2, 4, 4, 3, 2], "fingers": [0, 1, 3, 4, 2, 1], "barre": {"fret": 2, "start": 1, "end": 5}, "notes": ["-", "B", "F#", "B", "D", "F#"], "rootString": 5, "startFret": 2, "pitchClasses": [11, 2, 6]}, {"id": "cs_min", "name": "C#m ou Dbm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [-1, 4, 6, 6, 5, 4], "fingers": [0, 1, 3, 4, 2, 1], "barre": {"fret": 1, "start": 1, "end": 5}, "startFret": 4, "fretLabel": "4\u00aa", "notes": ["-", "C#", "G#", "C#", "E", "G#"], "rootString": 5, "pitchClasses": [1, 4, 8]}, {"id": "ds_min", "name": "D#m ou Ebm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [-1, -1, 1, 3, 4, 2], "fingers": [0, 0, 1, 3, 4, 2], "notes": ["-", "-", "D#", "A#", "D#", "F#"], "rootString": 4, "startFret": 1, "pitchClasses": [3, 6, 10]}, {"id": "fs_min", "name": "F#m ou Gbm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [2, 4, 4, 2, 2, 2], "fingers": [1, 3, 4, 1, 1, 1], "barre": {"fret": 2, "start": 0, "end": 5}, "notes": ["F#", "C#", "F#", "A", "C#", "F#"], "rootString": 6, "startFret": 2, "pitchClasses": [6, 9, 1]}, {"id": "gs_min", "name": "G#m ou Abm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [4, 6, 6, 4, 4, 4], "fingers": [1, 3, 4, 1, 1, 1], "barre": {"fret": 1, "start": 0, "end": 5}, "startFret": 4, "fretLabel": "4\u00aa", "notes": ["G#", "D#", "G#", "B", "D#", "G#"], "rootString": 6, "pitchClasses": [8, 11, 3]}, {"id": "as_min", "name": "A#m ou Bbm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [-1, 1, 3, 3, 2, 1], "fingers": [0, 1, 3, 4, 2, 1], "barre": {"fret": 1, "start": 1, "end": 5}, "notes": ["-", "A#", "F", "A#", "C#", "F"], "rootString": 5, "startFret": 1, "pitchClasses": [10, 1, 5]}, {"id": "c_aug", "name": "C(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [-1, 3, 2, 1, 1, 1], "fingers": [0, 4, 3, 0, 1, 2], "notes": ["-", "C", "E", "G#", "C", "E"], "rootString": 5, "startFret": 1, "pitchClasses": [0, 4, 8]}, {"id": "d_aug", "name": "D(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [-1, -1, 0, 3, 3, 2], "fingers": [0, 0, 0, 3, 4, 2], "notes": ["-", "-", "D", "A#", "D", "F#"], "rootString": 4, "startFret": 1, "pitchClasses": [2, 6, 10]}, {"id": "e_aug", "name": "E(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [0, -1, 2, 1, 1, 0], "fingers": [0, 0, 3, 0, 1, 2], "notes": ["E", "-", "E", "G#", "C", "E"], "rootString": 6, "startFret": 1, "pitchClasses": [4, 8, 0]}, {"id": "f_aug", "name": "F(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [1, 3, -1, 2, 2, -1], "fingers": [1, 4, 0, 2, 3, 0], "barre": {"fret": 1, "start": 0, "end": 5}, "notes": ["F", "C#", "-", "A", "C#", "-"], "rootString": 6, "startFret": 1, "pitchClasses": [5, 9, 1]}, {"id": "g_aug", "name": "G(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [3, 2, 1, 0, 0, 3], "fingers": [3, 2, 1, 0, 0, 4], "notes": ["G", "B", "D#", "G", "B", "G"], "rootString": 6, "startFret": 1, "pitchClasses": [7, 11, 3]}, {"id": "a_aug", "name": "A(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [-1, 0, 3, 2, 2, 1], "fingers": [0, 0, 4, 2, 3, 1], "notes": ["-", "A", "F", "A", "C#", "F"], "rootString": 5, "startFret": 1, "pitchClasses": [9, 1, 5]}, {"id": "b_aug", "name": "B(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [-1, 2, 5, 4, 4, 2], "fingers": [0, 1, 0, 3, 4, 2], "barre": {"fret": 2, "start": 1, "end": 5}, "notes": ["-", "B", "G", "B", "D#", "G"], "rootString": 5, "startFret": 2, "pitchClasses": [11, 3, 7]}, {"id": "cs_aug", "name": "C#(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [-1, 4, 3, 2, 2, 1], "fingers": [0, 4, 3, 1, 2, 1], "notes": ["-", "C#", "F", "A", "C#", "F"], "rootString": 5, "startFret": 1, "pitchClasses": [1, 5, 9]}, {"id": "eb_aug", "name": "Eb(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [-1, 6, 5, 4, 4, 3], "fingers": [0, 3, 4, 1, 0, 2], "notes": ["-", "Eb", "G", "B", "Eb", "G"], "rootString": 5, "startFret": 1, "pitchClasses": [3, 7, 11]}, {"id": "fs_aug", "name": "F#(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [2, 4, -1, 3, 3, -1], "fingers": [1, 4, 0, 2, 3, 0], "barre": {"fret": 2, "start": 0, "end": 5}, "notes": ["F#", "D", "-", "A#", "D", "-"], "rootString": 6, "startFret": 2, "pitchClasses": [6, 10, 2]}, {"id": "ab_aug", "name": "Ab(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [4, 6, -1, 5, 5, -1], "fingers": [1, 4, 0, 2, 3, 0], "barre": {"fret": 1, "start": 0, "end": 5}, "startFret": 4, "fretLabel": "4\u00aa", "notes": ["Ab", "E", "-", "C", "E", "-"], "rootString": 6, "pitchClasses": [8, 0, 4]}, {"id": "bb_aug", "name": "Bb(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [-1, 1, 4, 3, 3, 2], "fingers": [0, 1, 0, 3, 4, 2], "barre": {"fret": 1, "start": 1, "end": 5}, "notes": ["-", "Bb", "F#", "Bb", "D", "F#"], "rootString": 5, "startFret": 1, "pitchClasses": [10, 2, 6]}, {"id": "c_pwr", "name": "C5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [-1, 3, 5, 5, -1, -1], "fingers": [0, 1, 3, 4, 0, 0], "notes": ["-", "C", "G", "C", "-", "-"], "rootString": 5, "startFret": 1, "pitchClasses": [0, 7]}, {"id": "d_pwr", "name": "D5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [-1, 1, 3, 3, -1, -1], "fingers": [0, 1, 3, 4, 0, 0], "startFret": 5, "fretLabel": "5\u00aa", "notes": ["-", "D", "A", "D", "-", "-"], "rootString": 5, "pitchClasses": [2, 9]}, {"id": "e_pwr", "name": "E5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [-1, -1, 2, 4, 5, -1], "fingers": [0, 0, 1, 3, 4, 0], "notes": ["-", "-", "E", "B", "E", "-"], "rootString": 4, "startFret": 1, "pitchClasses": [4, 11]}, {"id": "f_pwr", "name": "F5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [1, 3, 3, -1, -1, -1], "fingers": [1, 3, 4, 0, 0, 0], "notes": ["F", "C", "F", "-", "-", "-"], "rootString": 6, "startFret": 1, "pitchClasses": [5, 0]}, {"id": "g_pwr", "name": "G5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [3, 5, 5, -1, -1, -1], "fingers": [1, 3, 4, 0, 0, 0], "notes": ["G", "D", "G", "-", "-", "-"], "rootString": 6, "startFret": 1, "pitchClasses": [7, 2]}, {"id": "a_pwr", "name": "A5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [1, 3, 3, -1, -1, -1], "fingers": [1, 3, 4, 0, 0, 0], "startFret": 5, "fretLabel": "5\u00aa", "notes": ["A", "E", "A", "-", "-", "-"], "rootString": 6, "pitchClasses": [9, 4]}, {"id": "b_pwr", "name": "B5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [-1, 2, 4, 4, -1, -1], "fingers": [0, 1, 3, 4, 0, 0], "notes": ["-", "B", "F#", "B", "-", "-"], "rootString": 5, "startFret": 1, "pitchClasses": [11, 6]}, {"id": "cs_pwr", "name": "C#5 ou Db5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [-1, 1, 3, 3, -1, -1], "fingers": [0, 1, 3, 4, 0, 0], "startFret": 4, "fretLabel": "4\u00aa", "notes": ["-", "C#", "G#", "C#", "-", "-"], "rootString": 5, "pitchClasses": [1, 8]}, {"id": "ds_pwr", "name": "D#5 ou Eb5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [-1, -1, 1, 3, 4, -1], "fingers": [0, 0, 1, 3, 4, 0], "notes": ["-", "-", "D#", "A#", "D#", "-"], "rootString": 4, "startFret": 1, "pitchClasses": [3, 10]}, {"id": "fs_pwr", "name": "F#5 ou Gb5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [2, 4, 4, -1, -1, -1], "fingers": [1, 3, 4, 0, 0, 0], "notes": ["F#", "C#", "F#", "-", "-", "-"], "rootString": 6, "startFret": 1, "pitchClasses": [6, 1]}, {"id": "gs_pwr", "name": "G#5 ou Ab5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [1, 3, 3, -1, -1, -1], "fingers": [1, 3, 4, 0, 0, 0], "startFret": 4, "fretLabel": "4\u00aa", "notes": ["G#", "D#", "G#", "-", "-", "-"], "rootString": 6, "pitchClasses": [8, 3]}, {"id": "as_pwr", "name": "A#5 ou Bb5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [-1, 1, 3, 3, -1, -1], "fingers": [0, 1, 3, 4, 0, 0], "notes": ["-", "A#", "F", "A#", "-", "-"], "rootString": 5, "startFret": 1, "pitchClasses": [10, 5]}];
+
+let currentChord = CHORDS[0];
+let currentFilter = 'all';
+let isListening = false;
+let audioCtx = null;
+let analyser = null;
+let synthAnalyser = null;
+let synthAnimFrame = null;
+let micStream = null;
+let animFrameId = null;
+let micGainNode = null;
+let currentMicGainValue = 2.5;
+let selectedAudioDeviceId = null;
+
+let noiseFloor = 0.003;
+let prevRms = 0.003;
+let strumAttackCooldown = 0;
+let strumWindowFrames = 0;
+
+let detectionMode = 'strum'; // 'strum' or 'single'
+let strumSuccessDebounce = false;
+
+let quizActive = false;
+let quizScore = 0;
+let quizTotal = 0;
+
+let stringVerifications = [false, false, false, false, false, false];
+
+const NOTE_STRINGS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const NOTE_NAME_TO_CLASS = {
+  "C": 0, "B#": 0,
+  "C#": 1, "Db": 1,
+  "D": 2,
+  "D#": 3, "Eb": 3,
+  "E": 4, "Fb": 4,
+  "F": 5, "E#": 5,
+  "F#": 6, "Gb": 6,
+  "G": 7,
+  "G#": 8, "Ab": 8,
+  "A": 9,
+  "A#": 10, "Bb": 10,
+  "B": 11, "Cb": 11
+};
+const STRING_BASE_FREQS = [82.41, 110.00, 146.83, 196.00, 246.94, 329.63];
+const STRING_NAMES = ["6ª (Mi grave)", "5ª (Lá)", "4ª (Ré)", "3ª (Sol)", "2ª (Si)", "1ª (Mi aguda)"];
+
+window.addEventListener('DOMContentLoaded', () => {
+  renderChordList();
+  selectChord(CHORDS[0].id);
+  drawRestingVisualizer();
+});
+
+function renderChordList() {
+  const container = document.getElementById('chord-list');
+  container.innerHTML = '';
+  const search = document.getElementById('search-input').value.toLowerCase().trim();
+
+  CHORDS.forEach(chord => {
+    if (currentFilter !== 'all' && chord.category !== currentFilter) return;
+    if (search && !chord.name.toLowerCase().includes(search)) return;
+
+    const btn = document.createElement('div');
+    btn.className = `chord-chip ${chord.id === currentChord.id ? 'active' : ''}`;
+    btn.textContent = chord.name;
+    btn.onclick = () => selectChord(chord.id);
+    container.appendChild(btn);
+  });
+}
+
+function filterCategory(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderChordList();
+}
+
+function filterChords() {
+  renderChordList();
+}
+
+function selectChord(id) {
+  const found = CHORDS.find(c => c.id === id);
+  if (!found) return;
+  currentChord = found;
+  resetChordVerification();
+
+  document.getElementById('view-name').textContent = found.name;
+  document.getElementById('view-category').textContent = found.category;
+  document.getElementById('view-formula').textContent = `Fórmula: ${found.formula}`;
+
+  renderChordSVG(found);
+  renderStringsTable(found);
+
+  document.querySelectorAll('.chord-chip').forEach(c => {
+    c.classList.toggle('active', c.textContent === found.name);
+  });
+
+  if (isListening) {
+    updateStatus("listening", `Escutando... toque o acorde ${found.name} no violão/guitarra!`);
+  }
+}
+
+function setDetectionMode(mode) {
+  detectionMode = mode;
+  const btnStrum = document.getElementById('btn-mode-strum');
+  const btnSingle = document.getElementById('btn-mode-single');
+  if (btnStrum) btnStrum.classList.toggle('active', mode === 'strum');
+  if (btnSingle) btnSingle.classList.toggle('active', mode === 'single');
+  const tip = document.getElementById('detection-tip');
+  if (tip) {
+    if (mode === 'strum') {
+      tip.innerHTML = '<i class="fa-solid fa-circle-info" style="color: var(--primary);"></i> <strong>Modo Batida:</strong> Toque todas as cordas necessárias de uma vez só com palheta ou polegar.';
+    } else {
+      tip.innerHTML = '<i class="fa-solid fa-circle-info" style="color: var(--accent);"></i> <strong>Modo Corda a Corda:</strong> Toque uma corda por vez (da mais grave para a aguda) para conferir a digitação de cada dedo.';
+    }
+  }
+}
+
+function resetChordVerification() {
+  stringVerifications = [false, false, false, false, false, false];
+  strumSuccessDebounce = false;
+  strumAttackCooldown = 0;
+  strumWindowFrames = 0;
+  currentChord.frets.forEach((fret, i) => {
+    const badge = document.getElementById(`verify-badge-${i}`);
+    if (badge) {
+      if (fret === -1) {
+        badge.className = 'verified-badge';
+        badge.innerHTML = 'Não toca';
+      } else {
+        badge.className = 'verified-badge';
+        badge.innerHTML = '○ Aguardando som';
+      }
+    }
+  });
+  if (isListening) {
+    updateStatus("listening", `Escutando... toque o acorde ${currentChord.name} no instrumento!`);
+  }
+}
+
+function renderChordSVG(chord) {
+  const container = document.getElementById('svg-container');
+  const width = 160;
+  const height = 195;
+  const padLeft = 32;
+  const padTop = 32;
+  const gridW = 100;
+  const gridH = 125;
+  const numStrings = 6;
+  const numFrets = 5;
+  const dx = gridW / (numStrings - 1);
+  const dy = gridH / numFrets;
+
+  let svg = [];
+  svg.push(`<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">`);
+
+  if (chord.fretLabel) {
+    svg.push(`<text x="${padLeft - 6}" y="${padTop + dy * 0.75}" font-family="sans-serif" font-size="12" font-weight="bold" fill="#00c6ff" text-anchor="end">${chord.fretLabel}</text>`);
+  }
+
+  const nutStroke = (chord.startFret === 1 && !chord.fretLabel) ? "4" : "1.5";
+  svg.push(`<line x1="${padLeft}" y1="${padTop}" x2="${padLeft + gridW}" y2="${padTop}" stroke="#ffffff" stroke-width="${nutStroke}" stroke-linecap="round"/>`);
+
+  for (let f = 1; f <= numFrets; f++) {
+    const y = padTop + f * dy;
+    svg.push(`<line x1="${padLeft}" y1="${y}" x2="${padLeft + gridW}" y2="${y}" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>`);
+  }
+
+  for (let s = 0; s < numStrings; s++) {
+    const x = padLeft + s * dx;
+    svg.push(`<line x1="${x}" y1="${padTop}" x2="${x}" y2="${padTop + gridH}" stroke="#8e8e99" stroke-width="1.2"/>`);
+  }
+
+  if (chord.barre) {
+    const f = chord.barre.fret;
+    const x1 = padLeft + chord.barre.start * dx - 4;
+    const x2 = padLeft + chord.barre.end * dx + 4;
+    const y = padTop + (f - 0.5) * dy;
+    svg.push(`<rect x="${Math.min(x1, x2)}" y="${y - 4.5}" width="${Math.abs(x2 - x1)}" height="9" rx="4.5" fill="#007aff" stroke="#00c6ff" stroke-width="1" opacity="0.95"/>`);
+  }
+
+  chord.frets.forEach((fret, sIdx) => {
+    const x = padLeft + sIdx * dx;
+    if (fret === -1) {
+      svg.push(`<text x="${x}" y="${padTop - 8}" font-family="sans-serif" font-size="13" font-weight="bold" fill="#8e8e99" text-anchor="middle">×</text>`);
+    } else if (fret === 0) {
+      svg.push(`<circle cx="${x}" cy="${padTop - 10}" r="3.8" fill="none" stroke="#8e8e99" stroke-width="1.3"/>`);
+    } else {
+      const y = padTop + (fret - 0.5) * dy;
+      const finger = chord.fingers ? chord.fingers[sIdx] : 0;
+      svg.push(`<circle cx="${x}" cy="${y}" r="7.5" fill="#007aff" stroke="#00c6ff" stroke-width="1.5"/>`);
+      if (finger > 0) {
+        svg.push(`<text x="${x}" y="${y + 4}" font-family="sans-serif" font-size="10" font-weight="bold" fill="#ffffff" text-anchor="middle">${finger}</text>`);
+      }
+    }
+  });
+
+  svg.push(`</svg>`);
+  container.innerHTML = svg.join('');
+}
+
+function renderStringsTable(chord) {
+  const tbody = document.getElementById('strings-tbody');
+  tbody.innerHTML = '';
+
+  for (let i = 0; i < 6; i++) {
+    const fret = chord.frets[i];
+    const finger = chord.fingers[i];
+    const note = chord.notes[i];
+    const isVerified = stringVerifications[i];
+
+    let fretDesc = '';
+    if (fret === -1) {
+      fretDesc = '<span style="color: #999;">Abafada (Não tocar)</span>';
+    } else if (fret === 0) {
+      fretDesc = 'Corda Solta (0)';
+    } else {
+      fretDesc = `Casa ${fret} (Dedo ${finger || '1'})`;
+    }
+
+    const tr = document.createElement('tr');
+    tr.id = `string-row-${i}`;
+    tr.innerHTML = `
+      <td><span class="string-pill">${STRING_NAMES[i]}</span></td>
+      <td>${fretDesc}</td>
+      <td><span class="note-pill">${note !== '-' ? note : '—'}</span></td>
+      <td>
+        <span class="verified-badge ${isVerified ? 'active' : ''}" id="verify-badge-${i}">
+          ${fret === -1 ? 'Não toca' : (isVerified ? '✓ Identificada' : '○ Aguardando som')}
+        </span>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+function getAudioContext() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    synthAnalyser = audioCtx.createAnalyser();
+    synthAnalyser.fftSize = 2048;
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+function getNoteFrequency(stringIndex, fret) {
+  if (fret < 0) return 0;
+  const baseFreq = STRING_BASE_FREQS[stringIndex];
+  return baseFreq * Math.pow(2, fret / 12);
+}
+
+function playGuitarString(freq, time, duration = 1.8) {
+  if (freq <= 0) return;
+  const ctx = getAudioContext();
+
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(freq, time);
+
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(freq * 5, time);
+  filter.frequency.exponentialRampToValueAtTime(freq * 1.2, time + 0.3);
+
+  gain.gain.setValueAtTime(0, time);
+  gain.gain.linearRampToValueAtTime(0.28, time + 0.005);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  if (synthAnalyser) {
+    gain.connect(synthAnalyser);
+  }
+
+  osc.start(time);
+  osc.stop(time + duration);
+}
+
+function playChordStrum() {
+  const ctx = getAudioContext();
+  const now = ctx.currentTime;
+  const strumSpeed = 0.035;
+
+  currentChord.frets.forEach((fret, i) => {
+    if (fret >= 0) {
+      const freq = getNoteFrequency(i, fret);
+      playGuitarString(freq, now + i * strumSpeed, 2.0);
+    }
+  });
+  startSynthVisualizerLoop(2.2);
+}
+
+function playChordArpeggio() {
+  const ctx = getAudioContext();
+  const now = ctx.currentTime;
+  const arpeggioInterval = 0.28;
+
+  let activeIdx = 0;
+  currentChord.frets.forEach((fret, i) => {
+    if (fret >= 0) {
+      const freq = getNoteFrequency(i, fret);
+      const playTime = now + activeIdx * arpeggioInterval;
+      playGuitarString(freq, playTime, 2.2);
+
+      setTimeout(() => {
+        const row = document.getElementById(`string-row-${i}`);
+        if (row) {
+          row.style.background = 'rgba(0, 198, 255, 0.22)';
+          setTimeout(() => row.style.background = '', 300);
+        }
+      }, activeIdx * arpeggioInterval * 1000);
+
+      activeIdx++;
+    }
+  });
+  startSynthVisualizerLoop(activeIdx * arpeggioInterval + 1.8);
+}
+
+function startSynthVisualizerLoop(durationSec = 2.5) {
+  if (isListening) return;
+  const canvas = document.getElementById('visualizer');
+  if (!canvas || !synthAnalyser) return;
+  const canvasCtx = canvas.getContext('2d');
+  canvas.width = canvas.clientWidth || 600;
+  canvas.height = canvas.clientHeight || 60;
+  const buf = new Float32Array(synthAnalyser.fftSize);
+
+  if (synthAnimFrame) cancelAnimationFrame(synthAnimFrame);
+  const endTime = performance.now() + durationSec * 1000;
+
+  function synthLoop() {
+    if (isListening) return;
+    synthAnalyser.getFloatTimeDomainData(buf);
+
+    canvasCtx.fillStyle = '#09090b';
+    canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+    canvasCtx.lineWidth = 2.5;
+    canvasCtx.strokeStyle = '#00c6ff';
+    canvasCtx.shadowColor = 'rgba(0, 198, 255, 0.8)';
+    canvasCtx.shadowBlur = 8;
+    canvasCtx.beginPath();
+    const sliceWidth = canvas.width / buf.length;
+    let x = 0;
+    for (let i = 0; i < buf.length; i++) {
+      const v = buf[i] * 40;
+      const y = canvas.height / 2 + v;
+      if (i === 0) canvasCtx.moveTo(x, y);
+      else canvasCtx.lineTo(x, y);
+      x += sliceWidth;
+    }
+    canvasCtx.stroke();
+    canvasCtx.shadowBlur = 0;
+
+    if (performance.now() < endTime) {
+      synthAnimFrame = requestAnimationFrame(synthLoop);
+    } else {
+      drawRestingVisualizer();
+    }
+  }
+  synthLoop();
+}
+
+function drawRestingVisualizer() {
+  const canvas = document.getElementById('visualizer');
+  if (!canvas) return;
+  const canvasCtx = canvas.getContext('2d');
+  canvas.width = canvas.clientWidth || 600;
+  canvas.height = canvas.clientHeight || 60;
+  canvasCtx.fillStyle = '#09090b';
+  canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+  canvasCtx.lineWidth = 1.5;
+  canvasCtx.strokeStyle = 'rgba(0, 198, 255, 0.35)';
+  canvasCtx.beginPath();
+  canvasCtx.moveTo(0, canvas.height / 2);
+  canvasCtx.lineTo(canvas.width, canvas.height / 2);
+  canvasCtx.stroke();
+}
+
+function setMicGain(val) {
+  currentMicGainValue = parseFloat(val);
+  const label = document.getElementById('gain-val');
+  if (label) label.textContent = `${currentMicGainValue.toFixed(1)}x`;
+  if (micGainNode && audioCtx) {
+    micGainNode.gain.setTargetAtTime(currentMicGainValue, audioCtx.currentTime, 0.05);
+  }
+}
+
+function applyGainPreset(val, btn) {
+  setMicGain(val);
+  const slider = document.getElementById('mic-gain-slider');
+  if (slider) slider.value = val;
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+async function updateAudioDeviceList() {
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const audioInputs = devices.filter(d => d.kind === 'audioinput');
+    const select = document.getElementById('audio-device-select');
+    const container = document.getElementById('device-select-container');
+    if (!select) return;
+    select.innerHTML = '';
+    audioInputs.forEach((device, index) => {
+      const opt = document.createElement('option');
+      opt.value = device.deviceId;
+      opt.textContent = device.label || `Microfone ${index + 1}`;
+      if (device.deviceId === selectedAudioDeviceId) opt.selected = true;
+      select.appendChild(opt);
+    });
+    if (audioInputs.length > 1 && container) {
+      container.style.display = 'flex';
+    }
+  } catch (e) {
+    console.warn("Dispositivos de áudio:", e);
+  }
+}
+
+async function onAudioDeviceChange(deviceId) {
+  selectedAudioDeviceId = deviceId;
+  if (isListening) {
+    stopListening();
+    await startListening();
+  }
+}
+
+async function toggleListening() {
+  if (isListening) {
+    stopListening();
+  } else {
+    await startListening();
+  }
+}
+
+async function startListening() {
+  try {
+    const ctx = getAudioContext();
+    const constraints = {
+      audio: {
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false
+      }
+    };
+    if (selectedAudioDeviceId) {
+      constraints.audio.deviceId = { exact: selectedAudioDeviceId };
+    }
+
+    micStream = await navigator.mediaDevices.getUserMedia(constraints);
+
+    const source = ctx.createMediaStreamSource(micStream);
+    micGainNode = ctx.createGain();
+    micGainNode.gain.value = currentMicGainValue;
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    source.connect(micGainNode);
+    micGainNode.connect(analyser);
+
+    isListening = true;
+    document.getElementById('btn-listen-toggle').classList.add('active');
+    document.getElementById('mic-label').textContent = 'Desativar Microfone';
+    updateStatus("listening", "Microfone ativo! Toque o acorde no seu instrumento...");
+
+    updateAudioDeviceList();
+    startAudioLoop();
+  } catch (err) {
+    alert("Não foi possível acessar o microfone. Verifique as permissões do navegador: " + err.message);
+    stopListening();
+  }
+}
+
+function stopListening() {
+  isListening = false;
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  if (micStream) {
+    micStream.getTracks().forEach(t => t.stop());
+    micStream = null;
+  }
+  document.getElementById('btn-listen-toggle').classList.remove('active');
+  document.getElementById('mic-label').textContent = 'Ativar Microfone';
+  updateStatus("standby", "Microfone inativo. Clique em 'Ativar Microfone' para avaliar seu acorde.");
+  resetDetectionDisplays();
+
+  strumAttackCooldown = 0;
+  strumWindowFrames = 0;
+  noiseFloor = 0.003;
+  prevRms = 0.003;
+
+  const vuBar = document.getElementById('vu-bar-fill');
+  if (vuBar) vuBar.style.width = '0%';
+  const vuPct = document.getElementById('vu-meter-pct');
+  if (vuPct) vuPct.textContent = '0%';
+}
+
+function resetDetectionDisplays() {
+  document.getElementById('det-freq').textContent = '-- Hz';
+  document.getElementById('det-note').textContent = '--';
+  document.getElementById('det-cents').textContent = '--';
+  document.getElementById('det-chord-match').textContent = '--';
+}
+
+function updateStatus(type, message) {
+  const banner = document.getElementById('status-banner');
+  banner.className = `status-banner status-${type}`;
+  let icon = '&#9898;';
+  if (type === 'listening') icon = '&#128066;';
+  if (type === 'correct') icon = '&#9989;';
+  if (type === 'error') icon = '&#9888;';
+  banner.innerHTML = `<span>${icon}</span> ${message}`;
+}
+
+function autoCorrelate(buf, sampleRate) {
+  const SIZE = buf.length;
+  let rms = 0;
+  for (let i = 0; i < SIZE; i++) {
+    const val = buf[i];
+    rms += val * val;
+  }
+  rms = Math.sqrt(rms / SIZE);
+  if (rms < 0.003) return -1;
+
+  let r1 = 0, r2 = SIZE - 1;
+  const thres = 0.1;
+  for (let i = 0; i < SIZE / 2; i++) {
+    if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+  }
+  for (let i = 1; i < SIZE / 2; i++) {
+    if (Math.abs(buf[SIZE - i]) < thres) { r2 = SIZE - i; break; }
+  }
+
+  const buf2 = buf.slice(r1, r2);
+  if (buf2.length < 150) return -1;
+
+  // Autocorrelação
+  const maxLag = Math.min(buf2.length, Math.round(sampleRate / 65)); // 65 Hz mín (Mi grave)
+  const c = new Array(maxLag).fill(0);
+  for (let i = 0; i < maxLag; i++) {
+    for (let j = 0; j < buf2.length - i; j++) {
+      c[i] = c[i] + buf2[j] * buf2[j + i];
+    }
+  }
+
+  // Ignora o primeiro pico trivial em lag 0
+  let d = 0;
+  while (d < maxLag - 1 && c[d] > c[d + 1]) d++;
+
+  let maxval = -1, maxpos = -1;
+  for (let i = d; i < maxLag; i++) {
+    if (c[i] > maxval) {
+      maxval = c[i];
+      maxpos = i;
+    }
+  }
+
+  // FILTRO ANTI-RUÍDO CALIBRADO:
+  // Ruído de fundo e chiado têm correlação periódica baixa (< 0.40).
+  // Notas reais de violão e guitarra acústica/elétrica têm ratio >= 0.48.
+  if (c[0] <= 0 || (maxval / c[0]) < 0.48 || maxpos <= 0) {
+    return -1;
+  }
+
+  // Interpolação parabólica para afinação fina (precisão sub-sample)
+  let T0 = maxpos;
+  if (T0 > 0 && T0 < maxLag - 1) {
+    const x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1];
+    const a = (x1 + x3 - 2 * x2) / 2;
+    const b = (x3 - x1) / 2;
+    if (a !== 0) {
+      T0 = T0 - b / (2 * a);
+    }
+  }
+
+  return sampleRate / T0;
+}
+
+function noteFromPitch(freq) {
+  const noteNum = 12 * (Math.log(freq / 440) / Math.log(2));
+  const rounded = Math.round(noteNum) + 69;
+  const noteName = NOTE_STRINGS[rounded % 12];
+  const octave = Math.floor(rounded / 12) - 1;
+  const cents = Math.floor((noteNum - Math.round(noteNum)) * 100);
+  return { noteNum: rounded % 12, fullName: `${noteName}${octave}`, pitchClass: rounded % 12, cents };
+}
+
+function startAudioLoop() {
+  const canvas = document.getElementById('visualizer');
+  const canvasCtx = canvas.getContext('2d');
+  canvas.width = canvas.clientWidth || 600;
+  canvas.height = canvas.clientHeight || 60;
+
+  const buf = new Float32Array(analyser.fftSize);
+  const freqData = new Uint8Array(analyser.frequencyBinCount);
+
+  function loop() {
+    if (!isListening) return;
+
+    analyser.getFloatTimeDomainData(buf);
+    analyser.getByteFrequencyData(freqData);
+
+    canvasCtx.fillStyle = '#09090b';
+    canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+    canvasCtx.lineWidth = 2.5;
+    canvasCtx.strokeStyle = '#00c6ff';
+    canvasCtx.shadowColor = 'rgba(0, 198, 255, 0.8)';
+    canvasCtx.shadowBlur = 8;
+    canvasCtx.beginPath();
+    const sliceWidth = canvas.width / buf.length;
+    let x = 0;
+    for (let i = 0; i < buf.length; i++) {
+      const v = buf[i] * 65;
+      const y = canvas.height / 2 + v;
+      if (i === 0) canvasCtx.moveTo(x, y);
+      else canvasCtx.lineTo(x, y);
+      x += sliceWidth;
+    }
+    canvasCtx.stroke();
+    canvasCtx.shadowBlur = 0;
+
+    let rms = 0;
+    for (let i = 0; i < buf.length; i++) {
+      rms += buf[i] * buf[i];
+    }
+    rms = Math.sqrt(rms / buf.length);
+
+    // Atualização em tempo real do Medidor de Volume (VU Meter)
+    const vuPct = Math.min(100, Math.round(rms * 900));
+    const vuBar = document.getElementById('vu-bar-fill');
+    const vuPctLabel = document.getElementById('vu-meter-pct');
+    if (vuBar) {
+      vuBar.style.width = `${vuPct}%`;
+      if (vuPct > 70) {
+        vuBar.style.background = 'linear-gradient(90deg, #30d158 0%, #ffd60a 70%, #ff453a 100%)';
+      } else if (vuPct > 20) {
+        vuBar.style.background = 'linear-gradient(90deg, #00c6ff 0%, #30d158 100%)';
+      } else {
+        vuBar.style.background = '#00c6ff';
+      }
+    }
+    if (vuPctLabel) {
+      vuPctLabel.textContent = `${vuPct}%`;
+    }
+
+    // 1. Rastreamento adaptativo do ruído ambiente de fundo (cooler do PC, chiado estático)
+    // Quando não houver batida em andamento, o piso se calibra suavemente ao ambiente
+    if (strumWindowFrames === 0 && strumAttackCooldown === 0) {
+      noiseFloor = noiseFloor * 0.96 + rms * 0.04;
+    }
+
+    // 2. Detecção de Ataque/Batida (Palhetada transitória)
+    // Uma batida real gera um salto repentino de energia bem acima do ruído estático
+    const isStrumAttack = (rms > noiseFloor * 1.5 + 0.006) && (rms > prevRms * 1.25) && (rms > 0.007);
+
+    if (strumAttackCooldown > 0) {
+      strumAttackCooldown--;
+    } else if (isStrumAttack) {
+      strumWindowFrames = 12; // Janela de ~200ms para capturar o espectro e ressonância do acorde
+      strumAttackCooldown = 35; // Cooldown de ~600ms para evitar disparos repetidos na mesma batida
+    }
+    prevRms = rms;
+
+    // 3. Detecção Monofônica (Nota única / corda a corda)
+    // Só analisa frequência se o sinal superar com clareza o ruído de fundo
+    if (rms > noiseFloor * 1.4 + 0.005) {
+      const freq = autoCorrelate(buf, audioCtx.sampleRate);
+      if (freq > 70 && freq < 1000) {
+        const noteInfo = noteFromPitch(freq);
+        document.getElementById('det-freq').textContent = `${freq.toFixed(1)} Hz`;
+        document.getElementById('det-note').textContent = noteInfo.fullName;
+        document.getElementById('det-cents').textContent = `${noteInfo.cents > 0 ? '+' : ''}${noteInfo.cents} cents`;
+        evaluateSingleNoteAgainstChord(freq, noteInfo);
+      }
+    } else if (rms < noiseFloor * 1.15) {
+      // Quando em repouso/silêncio, limpa leituras fantasmas
+      document.getElementById('det-freq').textContent = '-- Hz';
+      document.getElementById('det-note').textContent = '--';
+      document.getElementById('det-cents').textContent = '--';
+    }
+
+    // 4. Detecção Polifônica (Espectro FFT e Cromagrama para Batida do Acorde)
+    // SÓ executa durante a janela ativa de um ataque real de batida!
+    if (strumWindowFrames > 0) {
+      strumWindowFrames--;
+      evaluatePolyphonicStrum(freqData, rms);
+    }
+
+    animFrameId = requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+function markStringVerified(index) {
+  if (!stringVerifications[index]) {
+    stringVerifications[index] = true;
+    const badge = document.getElementById(`verify-badge-${index}`);
+    if (badge) {
+      badge.className = 'verified-badge active';
+      badge.innerHTML = '&#10003; Identificada!';
+    }
+  }
+}
+
+function evaluateSingleNoteAgainstChord(freq, noteInfo) {
+  const isChordPitch = currentChord.pitchClasses.includes(noteInfo.pitchClass);
+  const matchText = isChordPitch ? `${NOTE_STRINGS[noteInfo.pitchClass]} (Nota do acorde!)` : `${NOTE_STRINGS[noteInfo.pitchClass]} (Fora do acorde)`;
+  document.getElementById('det-chord-match').textContent = matchText;
+
+  if (!isChordPitch) return;
+
+  // Busca cordas ativas cujo tom coincide com a nota tocada
+  const candidateIndices = [];
+  currentChord.frets.forEach((fret, i) => {
+    if (fret >= 0) {
+      const noteClean = currentChord.notes[i].trim();
+      const expPitch = NOTE_NAME_TO_CLASS[noteClean];
+      if (expPitch === noteInfo.pitchClass) {
+        candidateIndices.push(i);
+      }
+    }
+  });
+
+  if (candidateIndices.length === 1) {
+    const idx = candidateIndices[0];
+    const expFreq = getNoteFrequency(idx, currentChord.frets[idx]);
+    const ratio = freq / expFreq;
+    const isHarmonic = (Math.abs(ratio - 1.0) <= 0.12) || (Math.abs(ratio - 2.0) <= 0.20) || (Math.abs(ratio - 0.5) <= 0.08);
+    if (isHarmonic && Math.abs(noteInfo.cents) <= 45) {
+      markStringVerified(idx);
+    }
+  } else if (candidateIndices.length > 1) {
+    // Desambiguação quando há a mesma nota em cordas diferentes (ex: Ré na 4ª e 2ª corda no acorde D)
+    let bestIdx = candidateIndices[0];
+    let bestDiff = 99999;
+    candidateIndices.forEach(idx => {
+      const expFreq = getNoteFrequency(idx, currentChord.frets[idx]);
+      const diff = Math.min(
+        Math.abs(freq - expFreq),
+        Math.abs(freq - expFreq * 2),
+        Math.abs(freq - expFreq / 2)
+      );
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = idx;
+      }
+    });
+
+    if (stringVerifications[bestIdx]) {
+      const unverified = candidateIndices.find(idx => !stringVerifications[idx]);
+      if (unverified !== undefined) {
+        bestIdx = unverified;
+      }
+    }
+    markStringVerified(bestIdx);
+  }
+
+  checkAllStringsCompletion();
+}
+
+function evaluatePolyphonicStrum(freqData, rms) {
+  const sampleRate = audioCtx.sampleRate;
+  const fftSize = analyser.fftSize;
+  const binRes = sampleRate / fftSize;
+
+  // 1. REJEIÇÃO DE RUÍDO DO MICROFONE (Diferença de Pico vs Média em Decibéis)
+  // Instrumentos formam picos acentuados com grande proeminência (peakDiff >= 24 dB).
+  // Atrito ou vento espalham ruído plano contínuo (peakDiff <= 19 dB).
+  const bMin = Math.max(2, Math.round(75 / binRes));
+  const bMax = Math.min(freqData.length - 1, Math.round(1200 / binRes));
+
+  let maxEnergy = 0;
+  let sumEnergy = 0;
+  for (let b = bMin; b <= bMax; b++) {
+    const val = freqData[b];
+    sumEnergy += val;
+    if (val > maxEnergy) maxEnergy = val;
+  }
+  const meanEnergy = sumEnergy / (bMax - bMin + 1);
+  const peakDiff = maxEnergy - meanEnergy;
+
+  // 1. REJEIÇÃO DE RUÍDO ESTÁTICO DO MICROFONE
+  // Instrumentos musicais geram picos harmônicos acentuados (peakDiff >= 20 dB).
+  // Chiado de microfone ou ruído plano espalham energia sem picos definidos.
+  if (peakDiff < 20 || maxEnergy < 24) {
+    return;
+  }
+
+  // 2. CROMAGRAMA (12 Semitons) com ponderação de potência
+  const chroma = new Array(12).fill(0);
+  for (let b = bMin; b <= bMax; b++) {
+    const mag = freqData[b];
+    if (mag > 20) {
+      const weight = Math.pow(10, mag / 120.0);
+      const freq = b * binRes;
+      const noteNum = 12 * Math.log2(freq / 440) + 69;
+      const rounded = Math.round(noteNum);
+      const dist = Math.abs(noteNum - rounded);
+      if (dist <= 0.44) {
+        const pc = ((rounded % 12) + 12) % 12;
+        chroma[pc] += weight;
+      }
+    }
+  }
+
+  let totalChroma = 0;
+  for (let i = 0; i < 12; i++) totalChroma += chroma[i];
+  if (totalChroma < 14) return;
+
+  let chordChroma = 0;
+  currentChord.pitchClasses.forEach(pc => {
+    chordChroma += chroma[pc] || 0;
+  });
+  const chordRatio = chordChroma / totalChroma;
+
+  // Notas essenciais do acorde presentes com destaque
+  let activeChordPCs = 0;
+  let maxChordPCVal = 0;
+  currentChord.pitchClasses.forEach(pc => {
+    if (chroma[pc] > maxChordPCVal) maxChordPCVal = chroma[pc];
+  });
+  currentChord.pitchClasses.forEach(pc => {
+    if (chroma[pc] > 0.18 * maxChordPCVal) {
+      activeChordPCs++;
+    }
+  });
+
+  // 3. AVALIAÇÃO INDIVIDUAL POR CORDA (Pico Local e Harmônicos)
+  let activeStringsCount = 0;
+  let individualStringsDetected = 0;
+
+  currentChord.frets.forEach((fret, i) => {
+    if (fret >= 0) {
+      activeStringsCount++;
+      const targetFreq = getNoteFrequency(i, fret);
+      const bin1 = Math.round(targetFreq / binRes);
+      const bin2 = Math.round((targetFreq * 2) / binRes);
+
+      let peak = 0;
+      for (let b = Math.max(0, bin1 - 2); b <= Math.min(freqData.length - 1, bin1 + 2); b++) {
+        if (freqData[b] > peak) peak = freqData[b];
+      }
+      for (let b = Math.max(0, bin2 - 2); b <= Math.min(freqData.length - 1, bin2 + 2); b++) {
+        if (freqData[b] > peak) peak = freqData[b];
+      }
+
+      // Piso local adjacente para calcular proeminência do pico
+      let floorSum = 0, floorCount = 0;
+      for (let b = Math.max(0, bin1 - 7); b <= Math.min(freqData.length - 1, bin1 + 7); b++) {
+        if (Math.abs(b - bin1) > 2) { floorSum += freqData[b]; floorCount++; }
+      }
+      const localFloor = floorCount > 0 ? (floorSum / floorCount) : 0;
+      const prominence = peak - localFloor;
+
+      // Corda confirmada no espectro por pico acentuado e proeminente (calibrado para dedilhado limpo)
+      if (prominence >= 10 && peak > 24) {
+        individualStringsDetected++;
+        if (detectionMode === 'single') {
+          markStringVerified(i);
+        }
+      }
+    }
+  });
+
+  // 4. MODO BATIDA (STRUM)
+  const minActivePCs = Math.min(2, currentChord.pitchClasses.length);
+  // Em uma batida real de violão ou guitarra, a energia concentrada nas notas do acorde é >= 48%
+  const isChordStrumMatch = (chordRatio >= 0.48 && activeChordPCs >= minActivePCs && peakDiff >= 20);
+
+  if (detectionMode === 'strum') {
+    if (isChordStrumMatch) {
+      currentChord.frets.forEach((fret, i) => {
+        if (fret >= 0) markStringVerified(i);
+      });
+      document.getElementById('det-chord-match').textContent = `${currentChord.name} (Batida identificada!)`;
+      strumWindowFrames = 0; // Encerra a janela de análise dessa batida
+      strumAttackCooldown = 45; // Evita re-disparo na ressonância contínua da mesma batida
+    }
+  }
+
+  checkAllStringsCompletion();
+}
+
+
+function checkAllStringsCompletion() {
+  const totalActive = currentChord.frets.filter(f => f >= 0).length;
+  const verifiedCount = stringVerifications.filter((v, i) => currentChord.frets[i] >= 0 && v).length;
+
+  if (verifiedCount === totalActive && !strumSuccessDebounce) {
+    strumSuccessDebounce = true;
+    updateStatus("correct", `&#127881; Acorde ${currentChord.name} tocado com perfeição! Todas as notas corretas!`);
+    playSuccessSound();
+    if (quizActive) {
+      handleQuizSuccess();
+    }
+    setTimeout(() => {
+      strumSuccessDebounce = false;
+      if (!quizActive && isListening) {
+        resetChordVerification();
+      }
+    }, 3000);
+  } else if (verifiedCount > 0 && verifiedCount < totalActive) {
+    updateStatus("listening", `Boa! ${verifiedCount} de ${totalActive} notas do acorde ${currentChord.name} identificadas...`);
+  }
+}
+
+function toggleQuizMode() {
+  quizActive = !quizActive;
+  const panel = document.getElementById('quiz-panel');
+  panel.classList.toggle('active', quizActive);
+  document.getElementById('btn-quiz').style.background = quizActive ? 'var(--primary)' : '';
+  document.getElementById('btn-quiz').style.color = quizActive ? '#fff' : '';
+
+  if (quizActive) {
+    quizScore = 0;
+    quizTotal = 0;
+    updateQuizScore();
+    nextQuizChord();
+    if (!isListening) startListening();
+  }
+}
+
+function nextQuizChord() {
+  const rand = CHORDS[Math.floor(Math.random() * CHORDS.length)];
+  selectChord(rand.id);
+  quizTotal++;
+  updateQuizScore();
+  updateStatus("listening", `Desafio: Toque o acorde ${rand.name}!`);
+}
+
+function handleQuizSuccess() {
+  quizScore++;
+  updateQuizScore();
+  playSuccessSound();
+  setTimeout(() => {
+    if (quizActive) nextQuizChord();
+  }, 1600);
+}
+
+function updateQuizScore() {
+  document.getElementById('quiz-score').textContent = `Pontos: ${quizScore} / ${quizTotal}`;
+}
+
+let trainerMidiAccess = null;
+let trainerHeldMidiNotes = new Set();
+
+async function toggleMidiInTrainer() {
+  const btn = document.getElementById('btn-midi-toggle');
+  const label = document.getElementById('midi-trainer-label');
+  if (!navigator.requestMIDIAccess) {
+    alert('Web MIDI não é suportado pelo seu navegador atual.');
+    return;
+  }
+  if (!trainerMidiAccess) {
+    try {
+      trainerMidiAccess = await navigator.requestMIDIAccess();
+      const inputs = Array.from(trainerMidiAccess.inputs.values());
+      inputs.forEach(input => {
+        input.onmidimessage = handleTrainerMidi;
+      });
+      trainerMidiAccess.onstatechange = () => {
+        const ins = Array.from(trainerMidiAccess.inputs.values());
+        ins.forEach(i => i.onmidimessage = handleTrainerMidi);
+      };
+      if (btn) {
+        btn.style.borderColor = 'var(--success)';
+        btn.style.color = 'var(--success)';
+      }
+      if (label) label.textContent = 'MIDI Conectado';
+      updateStatus('listening', '🎸 MIDI Ativo! Toque o acorde no seu instrumento.');
+    } catch (e) {
+      alert('Permissão MIDI não concedida.');
+    }
+  } else {
+    trainerMidiAccess = null;
+    if (btn) {
+      btn.style.borderColor = '';
+      btn.style.color = '';
+    }
+    if (label) label.textContent = 'Conectar MIDI';
+    updateStatus('info', 'MIDI Desconectado.');
+  }
+}
+
+function handleTrainerMidi(e) {
+  const [status, note, velocity] = e.data;
+  const cmd = status >> 4;
+  if (cmd === 9 && velocity > 0) {
+    trainerHeldMidiNotes.add(note);
+    checkMidiChordMatch();
+  } else if (cmd === 8 || (cmd === 9 && velocity === 0)) {
+    trainerHeldMidiNotes.delete(note);
+  }
+}
+
+function checkMidiChordMatch() {
+  if (!currentChord) return;
+  const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const playedPitches = new Set(Array.from(trainerHeldMidiNotes).map(n => noteNames[n % 12]));
+  const baseMidi = [40, 45, 50, 55, 59, 64];
+  
+  const targetPitches = new Set();
+  currentChord.diagram.forEach((f, idx) => {
+    if (f >= 0) {
+      targetPitches.add(noteNames[(baseMidi[idx] + f) % 12]);
+    }
+  });
+
+  let matchCount = 0;
+  targetPitches.forEach(p => {
+    if (playedPitches.has(p)) matchCount++;
+  });
+
+  if (matchCount >= Math.min(2, targetPitches.size)) {
+    updateStatus('success', 'Perfeito! Acorde ' + currentChord.name + ' reconhecido via MIDI!');
+    if (quizActive) {
+      handleQuizSuccess();
+    }
+  }
+}
+
+function playSuccessSound() {
+  const ctx = getAudioContext();
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(523.25, now);
+  osc.frequency.setValueAtTime(659.25, now + 0.1);
+  osc.frequency.setValueAtTime(783.99, now + 0.2);
+  gain.gain.setValueAtTime(0.2, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.5);
+}
+</script>
+
+</body>
+</html>
