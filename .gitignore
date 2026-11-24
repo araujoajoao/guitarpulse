@@ -7,26 +7,26 @@
 ehthumbs.db
 Thumbs.db
 
-# Python
+# Python & Node
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
 env/
-build/
-dist/
-*.egg-info/
-.venv
 venv/
+.venv
+node_modules/
+dist/
+build/
 
-# Project specifics
+# Logs and scratch scripts
+*.log
 scratch/
 extracted_svgs.txt
-*.log
+scripts/
 
 # Personal recordings and heavy course materials
 recordings/
 materials/
 docs/*.pdf
-scripts/archive/
