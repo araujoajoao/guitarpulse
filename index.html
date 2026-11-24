@@ -1786,6 +1786,39 @@ E|-------------------------------------------------|
                 <p>Práticas deliberadas para desenvolver sincronia motora, velocidade limpa com metrônomo, força nos dedos e palhetada alternada precisa.</p>
             </header>
 
+            <!-- Ações Rápidas de Navegação -->
+            <div class="crono-action-bar" style="margin-bottom: 24px;">
+                <div class="crono-quick-links">
+                    <button class="crono-action-btn secondary" onclick="showTab('cronograma')"><i class="fa-solid fa-calendar-days"></i> Cronograma de Estudos</button>
+                    <button class="crono-action-btn secondary" onclick="showTab('iconic-riffs')"><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
+                    <button class="crono-action-btn secondary" onclick="showTab('repertorio')"><i class="fa-solid fa-compact-disc"></i> Repertório</button>
+                    <button class="crono-action-btn secondary" onclick="showTab('treinador')"><i class="fa-solid fa-guitar"></i> Treinador de Acordes</button>
+                    <button class="crono-action-btn secondary" onclick="showTab('guitar-teacher')"><i class="fa-solid fa-chalkboard-user"></i> Professor Virtual</button>
+                </div>
+            </div>
+
+            <!-- Mini-HUD: Treino Técnico Diário -->
+            <div class="crono-global-hud" style="margin-bottom: 25px; padding: 18px 22px;">
+                <div class="hud-main-row">
+                    <div class="hud-stat-badge">
+                        <i class="fa-solid fa-dumbbell" style="color: var(--primary-color); font-size: 20px;"></i>
+                        <div>
+                            <span class="hud-label">Treino Técnico de Hoje</span>
+                            <strong class="hud-value" id="ex-progress-count">0 de 7 concluídos</strong>
+                        </div>
+                    </div>
+                    <div class="hud-progress-info">
+                        <span class="hud-pct" id="ex-progress-pct">0%</span>
+                    </div>
+                </div>
+                <div class="crono-progress-wrap" style="margin-top: 10px; margin-bottom: 6px;">
+                    <div class="crono-progress-bar" id="ex-progress-bar" style="width: 0%; background: linear-gradient(90deg, #30d158, #00c6ff);"></div>
+                </div>
+                <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
+                    <button class="crono-action-btn secondary" style="padding: 4px 10px; font-size: 11px;" onclick="resetExProgress()"><i class="fa-solid fa-rotate-left"></i> Resetar Treino Diário</button>
+                </div>
+            </div>
+
             <!-- Barra de Controles e Filtros de Exercícios -->
             <div class="riff-controls-bar">
                 <div class="riff-filter-group">
@@ -1813,7 +1846,7 @@ E|-------------------------------------------------|
 
             <div class="caged-grid" style="display: grid; grid-template-columns: 1fr; gap: 20px;">
                 <!-- Exercício 1: A Aranha Cromática (Spider 1-2-3-4) -->
-                <article class="tab-box ex-card" data-category="digitacao">
+                <article class="tab-box ex-card" id="card-ex-1" data-category="digitacao">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
                             <i class="fa-solid fa-spider" style="color: #38bdf8;"></i>
@@ -1821,6 +1854,9 @@ E|-------------------------------------------------|
                             <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
+                        <button class="crono-check-btn" id="btn-check-ex-1" onclick="toggleExCheck('ex-1')">
+                            <i class="fa-regular fa-circle-check"></i> Praticar Hoje
+                        </button>
                     </div>
                     <div class="tab-content">
                         <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
@@ -1848,7 +1884,7 @@ E|---------1-2-3-4-----------------------------------------|--------------------
                 </article>
 
                 <!-- Exercício 2: Palhetada Alternada Estrita em 6 Cordas -->
-                <article class="tab-box ex-card" data-category="palhetada">
+                <article class="tab-box ex-card" id="card-ex-2" data-category="palhetada">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
                             <i class="fa-solid fa-bolt" style="color: #eab308;"></i>
@@ -1856,6 +1892,9 @@ E|---------1-2-3-4-----------------------------------------|--------------------
                             <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
+                        <button class="crono-check-btn" id="btn-check-ex-2" onclick="toggleExCheck('ex-2')">
+                            <i class="fa-regular fa-circle-check"></i> Praticar Hoje
+                        </button>
                     </div>
                     <div class="tab-content">
                         <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
@@ -1881,7 +1920,7 @@ E|----------0-0-0-0-------------------------------------------|</pre>
                 </article>
 
                 <!-- Exercício 3: Pulo de Cordas (String Skipping) -->
-                <article class="tab-box ex-card" data-category="palhetada">
+                <article class="tab-box ex-card" id="card-ex-3" data-category="palhetada">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
                             <i class="fa-solid fa-water" style="color: #06b6d4;"></i>
@@ -1889,6 +1928,9 @@ E|----------0-0-0-0-------------------------------------------|</pre>
                             <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
+                        <button class="crono-check-btn" id="btn-check-ex-3" onclick="toggleExCheck('ex-3')">
+                            <i class="fa-regular fa-circle-check"></i> Praticar Hoje
+                        </button>
                     </div>
                     <div class="tab-content">
                         <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
@@ -1913,7 +1955,7 @@ E|---0--0--1--2-----2-----2---|--2--1--0-----0--0-----0----|</pre>
                 </article>
 
                 <!-- Exercício 4: Independência Motora Fina (Padrão 1-3-2-4) -->
-                <article class="tab-box ex-card" data-category="digitacao">
+                <article class="tab-box ex-card" id="card-ex-4" data-category="digitacao">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
                             <i class="fa-solid fa-hand" style="color: #a855f7;"></i>
@@ -1921,6 +1963,9 @@ E|---0--0--1--2-----2-----2---|--2--1--0-----0--0-----0----|</pre>
                             <span class="badge normal" style="margin-left: 8px;">NORMAL 🟡</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
+                        <button class="crono-check-btn" id="btn-check-ex-4" onclick="toggleExCheck('ex-4')">
+                            <i class="fa-regular fa-circle-check"></i> Praticar Hoje
+                        </button>
                     </div>
                     <div class="tab-content">
                         <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
@@ -1942,7 +1987,7 @@ E|-----------------1-3-2-4-----------------------------------------|</pre>
                 </article>
 
                 <!-- Exercício 5: Ligados Fluidos (Hammer-on & Pull-off) -->
-                <article class="tab-box ex-card" data-category="digitacao">
+                <article class="tab-box ex-card" id="card-ex-5" data-category="digitacao">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
                             <i class="fa-solid fa-link" style="color: #ec4899;"></i>
@@ -1950,6 +1995,9 @@ E|-----------------1-3-2-4-----------------------------------------|</pre>
                             <span class="badge normal" style="margin-left: 8px;">NORMAL 🟡</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
+                        <button class="crono-check-btn" id="btn-check-ex-5" onclick="toggleExCheck('ex-5')">
+                            <i class="fa-regular fa-circle-check"></i> Praticar Hoje
+                        </button>
                     </div>
                     <div class="tab-content">
                         <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
@@ -1972,7 +2020,7 @@ E|-------------------------------|---------------------------------|</pre>
                 </article>
 
                 <!-- Exercício 6: Power Chords & Palm Muting (Blitzkrieg Bop) -->
-                <article class="tab-box ex-card" data-category="ritmo">
+                <article class="tab-box ex-card" id="card-ex-6" data-category="ritmo">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
                             <i class="fa-solid fa-skull" style="color: #ef4444;"></i>
@@ -1980,6 +2028,9 @@ E|-------------------------------|---------------------------------|</pre>
                             <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
+                        <button class="crono-check-btn" id="btn-check-ex-6" onclick="toggleExCheck('ex-6')">
+                            <i class="fa-regular fa-circle-check"></i> Praticar Hoje
+                        </button>
                     </div>
                     <div class="tab-content">
                         <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
@@ -2005,7 +2056,7 @@ E|---5--5--5--5----|------------------|------------------|</pre>
                 </article>
 
                 <!-- Exercício 7: Troca Ágil de Acordes (Monta e Desmonta) -->
-                <article class="tab-box ex-card" data-category="acordes">
+                <article class="tab-box ex-card" id="card-ex-7" data-category="acordes">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
                             <i class="fa-solid fa-repeat" style="color: #10b981;"></i>
@@ -2013,6 +2064,9 @@ E|---5--5--5--5----|------------------|------------------|</pre>
                             <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
+                        <button class="crono-check-btn" id="btn-check-ex-7" onclick="toggleExCheck('ex-7')">
+                            <i class="fa-regular fa-circle-check"></i> Praticar Hoje
+                        </button>
                     </div>
                     <div class="tab-content">
                         <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
@@ -2047,10 +2101,20 @@ E|---5--5--5--5----|------------------|------------------|</pre>
         <!-- Módulo: Biblioteca de Tablaturas -->
         <section id="repertorio" class="card">
             <header class="card-header">
-                <h1>Central de Repertório</h1>
-                <p>Acervo de riffs clássicos. Pratique sempre com metrônomo, começando lento e aumentando gradualmente.
-                </p>
+                <h1><i class="fa-solid fa-compact-disc" style="color: var(--primary-color);"></i> Central de Repertório</h1>
+                <p>Acervo didático de músicas e clássicos divididos rigorosamente por nível técnico (🟢 Iniciante, 🟡 Intermediário, 🔴 Avançado). Pratique com metrônomo, respeitando a digitação e a palhetada sugerida.</p>
             </header>
+
+            <!-- Ações Rápidas de Navegação -->
+            <div class="crono-action-bar" style="margin-bottom: 24px;">
+                <div class="crono-quick-links">
+                    <button class="crono-action-btn secondary" onclick="showTab('cronograma')"><i class="fa-solid fa-calendar-days"></i> Cronograma</button>
+                    <button class="crono-action-btn secondary" onclick="showTab('exercicios')"><i class="fa-solid fa-dumbbell"></i> Exercícios</button>
+                    <button class="crono-action-btn secondary" onclick="showTab('iconic-riffs')"><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
+                    <button class="crono-action-btn secondary" onclick="showTab('guitar-teacher')"><i class="fa-solid fa-chalkboard-user"></i> Professor Virtual</button>
+                    <button class="crono-action-btn secondary" onclick="showTab('treinador')"><i class="fa-solid fa-guitar"></i> Treinador de Acordes</button>
+                </div>
+            </div>
 
             <!-- Barra de Filtros e Busca no Repertório -->
             <div class="riff-controls-bar" style="margin-bottom: 25px;">
@@ -2462,6 +2526,22 @@ E|---3------3---0----------------0---|</pre>
                             </div>
                             <span class="badge easy">EASY 🟢</span>
                         </div>
+                        <div class="tab-content">
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"><strong>Como
+                                    tocar:</strong><br>
+                                &bull; <strong>Groove:</strong> Use a escala pentatônica de Blues. Muito vibrato no
+                                final.<br>
+                                &bull; <strong>Tempo:</strong> Foco no tempo exato de cada descida cromática.</p>
+                            <pre>
+e|--------------------------------|
+B|--------------------------------|
+G|--------------------------------|
+D|-12--12--10--12-----------------|
+A|-----------------12--11--10-----|
+E|-----------------------------13-10-|</pre>
+                        </div>
+                    </article>
+                </div>
 
 <div class="tab-grid" style="margin-bottom: 1.5rem;">
                     <article class="tab-box">
@@ -2472,6 +2552,23 @@ E|---3------3---0----------------0---|</pre>
                             </div>
                             <span class="badge easy">EASY 🟢</span>
                         </div>
+                        <div class="tab-content">
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"><strong>Como
+                                    tocar:</strong><br>
+                                &bull; <strong>Power Chords:</strong> A música toda é montada sobre Power Chords.
+                                Mantenha a fôrma travada na mão esquerda.<br>
+                                &bull; <strong>Slide (/ e \):</strong> Deslize os dedos para as casas marcadas sem parar
+                                de pressionar as cordas, para deixar as notas "chorarem".</p>
+                            <pre>
+e|-------------------------------------------------|
+B|-------------------------------------------------|
+G|-------------------------------------------------|
+D|-4---7--7---9--9---12-11-12-11-12-11--7-7--9-9---|
+A|-2---5--5---7--7---10-9--10-9--10-9---5-5--7-7---|
+E|-------------------------------------------------|</pre>
+                        </div>
+                    </article>
+                </div>
 
                 <div class="tab-grid" style="margin-bottom: 1.5rem;">
                     <article class="tab-box">
@@ -2776,42 +2873,6 @@ G|-----------------------------------|-----------------------------|
 D|-----------------------------------|-----------------------------|
 A|--2-2-2-2-5-5-5-5-9-9-9-7---7-5-7--|-2-2-2-2-5-5-5---------------|
 E|--0-0-0-0-3-3-3-3-7-7-7-5---5-3-5--|-0-0-0-0-3-3-3-7-7-10-7-5~~~-|</pre>
-                        </div>
-                    </article>
-                </div>
-
-                
-                        <div class="tab-content">
-                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"><strong>Como
-                                    tocar:</strong><br>
-                                &bull; <strong>Power Chords:</strong> A música toda é montada sobre Power Chords.
-                                Mantenha a fôrma travada na mão esquerda.<br>
-                                &bull; <strong>Slide (/ e \):</strong> Deslize os dedos para as casas marcadas sem parar
-                                de pressionar as cordas, para deixar as notas "chorarem".</p>
-                            <pre>
-e|-------------------------------------------------|
-B|-------------------------------------------------|
-G|-------------------------------------------------|
-D|-4---7--7---9--9---12-11-12-11-12-11--7-7--9-9---|
-A|-2---5--5---7--7---10-9--10-9--10-9---5-5--7-7---|
-E|-------------------------------------------------|</pre>
-                        </div>
-                    </article>
-                </div>
-                
-                        <div class="tab-content">
-                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"><strong>Como
-                                    tocar:</strong><br>
-                                &bull; <strong>Groove:</strong> Use a escala pentatônica de Blues. Muito vibrato no
-                                final.<br>
-                                &bull; <strong>Tempo:</strong> Foco no tempo exato de cada descida cromática.</p>
-                            <pre>
-e|--------------------------------|
-B|--------------------------------|
-G|--------------------------------|
-D|-12--12--10--12-----------------|
-A|-----------------12--11--10-----|
-E|-----------------------------13-10-|</pre>
                         </div>
                     </article>
                 </div>
@@ -3423,9 +3484,42 @@ E|----------------------------------------------------|</pre>
         <!-- Módulo: Riffs Icônicos -->
         <section id="iconic-riffs" class="card">
             <header class="card-header">
-                <h1>🎸 Riffs Icônicos da Guitarra</h1>
-                <p>Os riffs mais lendários do Rock, Metal e Pop: do nível mais acessível ao intermediário, validados com os materiais do curso e tablaturas precisas com dicas didáticas de palhetada, digitação e articulação.</p>
+                <h1><i class="fa-solid fa-bolt" style="color: var(--primary-color);"></i> Riffs Icônicos & Metrônomo</h1>
+                <p>Os riffs mais lendários do Rock, Metal e Pop com tablaturas precisas, metrônomo integrado e dicas dos 4 eixos didáticos do Professor (palhetada, digitação, dinâmica e andamento).</p>
             </header>
+
+            <!-- Ações Rápidas de Navegação -->
+            <div class="crono-action-bar" style="margin-bottom: 24px;">
+                <div class="crono-quick-links">
+                    <button class="crono-action-btn secondary" onclick="showTab('cronograma')"><i class="fa-solid fa-calendar-days"></i> Cronograma</button>
+                    <button class="crono-action-btn secondary" onclick="showTab('exercicios')"><i class="fa-solid fa-dumbbell"></i> Exercícios</button>
+                    <button class="crono-action-btn secondary" onclick="showTab('repertorio')"><i class="fa-solid fa-compact-disc"></i> Repertório</button>
+                    <button class="crono-action-btn secondary" onclick="showTab('guitar-teacher')"><i class="fa-solid fa-chalkboard-user"></i> Professor Virtual</button>
+                    <button class="crono-action-btn secondary" onclick="showTab('treinador')"><i class="fa-solid fa-guitar"></i> Treinador de Acordes</button>
+                </div>
+            </div>
+
+            <!-- Mini-HUD: Maestria de Riffs Icônicos -->
+            <div class="crono-global-hud" style="margin-bottom: 25px; padding: 18px 22px;">
+                <div class="hud-main-row">
+                    <div class="hud-stat-badge">
+                        <i class="fa-solid fa-trophy" style="color: #ffd60a; font-size: 20px;"></i>
+                        <div>
+                            <span class="hud-label">Maestria de Riffs Icônicos</span>
+                            <strong class="hud-value" id="riffs-mastery-count">0 de 42 dominados</strong>
+                        </div>
+                    </div>
+                    <div class="hud-progress-info">
+                        <span class="hud-pct" id="riffs-mastery-pct">0%</span>
+                    </div>
+                </div>
+                <div class="crono-progress-wrap" style="margin-top: 10px; margin-bottom: 6px;">
+                    <div class="crono-progress-bar" id="riffs-mastery-bar" style="width: 0%; background: linear-gradient(90deg, #ffd60a, #ff9500);"></div>
+                </div>
+                <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
+                    <button class="crono-action-btn secondary" style="padding: 4px 10px; font-size: 11px;" onclick="resetRiffsMastery()"><i class="fa-solid fa-rotate-left"></i> Resetar Marcações</button>
+                </div>
+            </div>
 
             <!-- Metrônomo de Prática Interativo -->
             <div id="metronome-box" class="metronome-box">
@@ -3474,7 +3568,7 @@ E|----------------------------------------------------|</pre>
             <!-- Grade de Riffs -->
             <div class="riffs-container">
                 <!-- Riff: Smoke On The Water - Deep Purple -->
-                <article class="riff-card" data-difficulty="easy" data-title="Smoke On The Water" data-artist="Deep Purple">
+                <article class="riff-card" id="card-riff-1" data-difficulty="easy" data-title="Smoke On The Water" data-artist="Deep Purple">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Smoke On The Water</h3>
@@ -3489,7 +3583,11 @@ E|----------------------------------------------------|</pre>
                         
                             <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(1)" style="padding: 4px 10px; font-size: 11.5px;" title="Praticar nota a nota com feedback no Professor Virtual">
                                 <i class="fa-solid fa-chalkboard-user"></i> Professor Virtual
-                            </button></div>
+                            </button>
+                            <button class="riff-mastery-btn" id="btn-master-riff-1" onclick="toggleRiffMastery('riff-1')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
+                        </div>
                     </header>
                     <div class="riff-body">
                         <div class="riff-tab-block">
@@ -3544,7 +3642,7 @@ E|---------------------------------------------------------|</pre>
                     </div>
                 </article>
                 <!-- Riff: Seven Nation Army - The White Stripes -->
-                <article class="riff-card" data-difficulty="easy" data-title="Seven Nation Army" data-artist="The White Stripes">
+                <article class="riff-card" id="card-riff-2" data-difficulty="easy" data-title="Seven Nation Army" data-artist="The White Stripes">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Seven Nation Army</h3>
@@ -3559,7 +3657,11 @@ E|---------------------------------------------------------|</pre>
                         
                             <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(3)" style="padding: 4px 10px; font-size: 11.5px;" title="Praticar nota a nota com feedback no Professor Virtual">
                                 <i class="fa-solid fa-chalkboard-user"></i> Professor Virtual
-                            </button></div>
+                            </button>
+                            <button class="riff-mastery-btn" id="btn-master-riff-2" onclick="toggleRiffMastery('riff-2')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
+                        </div>
                     </header>
                     <div class="riff-body">
                         <div class="riff-tab-block">
@@ -3600,7 +3702,7 @@ E|---------------------------------------------------------|</pre>
                     </div>
                 </article>
                 <!-- Riff: Come As You Are - Nirvana -->
-                <article class="riff-card" data-difficulty="easy" data-title="Come As You Are" data-artist="Nirvana">
+                <article class="riff-card" id="card-riff-3" data-difficulty="easy" data-title="Come As You Are" data-artist="Nirvana">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Come As You Are</h3>
@@ -3615,7 +3717,11 @@ E|---------------------------------------------------------|</pre>
                         
                             <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(2)" style="padding: 4px 10px; font-size: 11.5px;" title="Praticar nota a nota com feedback no Professor Virtual">
                                 <i class="fa-solid fa-chalkboard-user"></i> Professor Virtual
-                            </button></div>
+                            </button>
+                            <button class="riff-mastery-btn" id="btn-master-riff-3" onclick="toggleRiffMastery('riff-3')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
+                        </div>
                     </header>
                     <div class="riff-body">
                         <div class="riff-tab-block">
@@ -3668,7 +3774,7 @@ E|---0--0--1--2-----2-----2---|--2--1--0-----0--0-----0----|</pre>
                     </div>
                 </article>
                 <!-- Riff: (I Can't Get No) Satisfaction - The Rolling Stones -->
-                <article class="riff-card" data-difficulty="easy" data-title="(I Can't Get No) Satisfaction" data-artist="The Rolling Stones">
+                <article class="riff-card" id="card-riff-4" data-difficulty="easy" data-title="(I Can't Get No) Satisfaction" data-artist="The Rolling Stones">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> (I Can't Get No) Satisfaction</h3>
@@ -3680,6 +3786,10 @@ E|---0--0--1--2-----2-----2---|--2--1--0-----0--0-----0----|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(95)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 95 BPM (Orig: 136)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-4" onclick="toggleRiffMastery('riff-4')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -3713,7 +3823,7 @@ E|---------------------------------------------------------|
                     </div>
                 </article>
                 <!-- Riff: Iron Man - Black Sabbath -->
-                <article class="riff-card" data-difficulty="easy" data-title="Iron Man" data-artist="Black Sabbath">
+                <article class="riff-card" id="card-riff-5" data-difficulty="easy" data-title="Iron Man" data-artist="Black Sabbath">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Iron Man</h3>
@@ -3725,6 +3835,10 @@ E|---------------------------------------------------------|
                             <span class="riff-bpm-tag" onclick="setRiffBpm(64)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 64 BPM (Orig: 74)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-5" onclick="toggleRiffMastery('riff-5')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -3766,7 +3880,7 @@ E|---0---3---3---5---5----8/7--8/7--8/7---3---3---5--------|</pre>
                     </div>
                 </article>
                 <!-- Riff: Eye Of The Tiger - Survivor -->
-                <article class="riff-card" data-difficulty="easy" data-title="Eye Of The Tiger" data-artist="Survivor">
+                <article class="riff-card" id="card-riff-6" data-difficulty="easy" data-title="Eye Of The Tiger" data-artist="Survivor">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Eye Of The Tiger</h3>
@@ -3778,6 +3892,10 @@ E|---0---3---3---5---5----8/7--8/7--8/7---3---3---5--------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(85)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 85 BPM (Orig: 109)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-6" onclick="toggleRiffMastery('riff-6')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -3812,7 +3930,7 @@ E|-----------------------------------------------4---------|
                     </div>
                 </article>
                 <!-- Riff: Under Pressure - Queen & David Bowie -->
-                <article class="riff-card" data-difficulty="easy" data-title="Under Pressure" data-artist="Queen & David Bowie">
+                <article class="riff-card" id="card-riff-7" data-difficulty="easy" data-title="Under Pressure" data-artist="Queen & David Bowie">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Under Pressure</h3>
@@ -3824,6 +3942,10 @@ E|-----------------------------------------------4---------|
                             <span class="riff-bpm-tag" onclick="setRiffBpm(90)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 90 BPM (Orig: 114)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-7" onclick="toggleRiffMastery('riff-7')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -3865,7 +3987,7 @@ E|---------------------------------------------------------|</pre>
                     </div>
                 </article>
                 <!-- Riff: American Jesus - Bad Religion -->
-                <article class="riff-card" data-difficulty="easy" data-title="American Jesus" data-artist="Bad Religion">
+                <article class="riff-card" id="card-riff-8" data-difficulty="easy" data-title="American Jesus" data-artist="Bad Religion">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> American Jesus</h3>
@@ -3877,6 +3999,10 @@ E|---------------------------------------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(95)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 95 BPM (Orig: 135)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-8" onclick="toggleRiffMastery('riff-8')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -3939,7 +4065,7 @@ E|---1-1-1-1-1-1-1-1---------3-3-3-3-3-3-3-3---------------|
                     </div>
                 </article>
                 <!-- Riff: Molly's Lips - Nirvana -->
-                <article class="riff-card" data-difficulty="easy" data-title="Molly's Lips" data-artist="Nirvana">
+                <article class="riff-card" id="card-riff-9" data-difficulty="easy" data-title="Molly's Lips" data-artist="Nirvana">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Molly's Lips</h3>
@@ -3951,6 +4077,10 @@ E|---1-1-1-1-1-1-1-1---------3-3-3-3-3-3-3-3---------------|
                             <span class="riff-bpm-tag" onclick="setRiffBpm(110)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 110 BPM (Orig: 160)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-9" onclick="toggleRiffMastery('riff-9')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -3984,7 +4114,7 @@ E|---3-------3-------0-------------------------------0-----|</pre>
                     </div>
                 </article>
                 <!-- Riff: Boys Don't Cry - The Cure -->
-                <article class="riff-card" data-difficulty="easy" data-title="Boys Don't Cry" data-artist="The Cure">
+                <article class="riff-card" id="card-riff-10" data-difficulty="easy" data-title="Boys Don't Cry" data-artist="The Cure">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Boys Don't Cry</h3>
@@ -3996,6 +4126,10 @@ E|---3-------3-------0-------------------------------0-----|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(110)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 110 BPM (Orig: 168)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-10" onclick="toggleRiffMastery('riff-10')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4037,7 +4171,7 @@ E|---------------------------|-----------------------------|</pre>
                     </div>
                 </article>
                 <!-- Riff: Sunshine Of Your Love - Cream -->
-                <article class="riff-card" data-difficulty="easy" data-title="Sunshine Of Your Love" data-artist="Cream">
+                <article class="riff-card" id="card-riff-11" data-difficulty="easy" data-title="Sunshine Of Your Love" data-artist="Cream">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Sunshine Of Your Love</h3>
@@ -4049,6 +4183,10 @@ E|---------------------------|-----------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(85)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 85 BPM (Orig: 115)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-11" onclick="toggleRiffMastery('riff-11')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4081,7 +4219,7 @@ E|-------------------------------10--10--------------10----|</pre>
                     </div>
                 </article>
                 <!-- Riff: Oh, Pretty Woman - Roy Orbison -->
-                <article class="riff-card" data-difficulty="easy" data-title="Oh, Pretty Woman" data-artist="Roy Orbison">
+                <article class="riff-card" id="card-riff-12" data-difficulty="easy" data-title="Oh, Pretty Woman" data-artist="Roy Orbison">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Oh, Pretty Woman</h3>
@@ -4093,6 +4231,10 @@ E|-------------------------------10--10--------------10----|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(90)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 90 BPM (Orig: 130)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-12" onclick="toggleRiffMastery('riff-12')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4125,7 +4267,7 @@ E|---0---4-------------------------------------------------|</pre>
                     </div>
                 </article>
                 <!-- Riff: Numb - Linkin Park -->
-                <article class="riff-card" data-difficulty="easy" data-title="Numb" data-artist="Linkin Park">
+                <article class="riff-card" id="card-riff-13" data-difficulty="easy" data-title="Numb" data-artist="Linkin Park">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Numb</h3>
@@ -4137,6 +4279,10 @@ E|---0---4-------------------------------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(85)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 85 BPM (Orig: 110)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-13" onclick="toggleRiffMastery('riff-13')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4179,7 +4325,7 @@ E|-------2-----------------------------------------------0-|</pre>
                     </div>
                 </article>
                 <!-- Riff: Breaking The Law - Judas Priest -->
-                <article class="riff-card" data-difficulty="easy" data-title="Breaking The Law" data-artist="Judas Priest">
+                <article class="riff-card" id="card-riff-14" data-difficulty="easy" data-title="Breaking The Law" data-artist="Judas Priest">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Breaking The Law</h3>
@@ -4191,6 +4337,10 @@ E|-------2-----------------------------------------------0-|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(95)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 95 BPM (Orig: 136)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-14" onclick="toggleRiffMastery('riff-14')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4232,7 +4382,7 @@ E|---------------------------------------1-------3---------|</pre>
                     </div>
                 </article>
                 <!-- Riff: Back In Black - AC/DC -->
-                <article class="riff-card" data-difficulty="medium" data-title="Back In Black" data-artist="AC/DC">
+                <article class="riff-card" id="card-riff-15" data-difficulty="medium" data-title="Back In Black" data-artist="AC/DC">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Back In Black</h3>
@@ -4244,6 +4394,10 @@ E|---------------------------------------1-------3---------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(75)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 75 BPM (Orig: 90)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-15" onclick="toggleRiffMastery('riff-15')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4287,7 +4441,7 @@ E|---------0-----------------------------------------------|</pre>
                     </div>
                 </article>
                 <!-- Riff: Sweet Child O' Mine - Guns N' Roses -->
-                <article class="riff-card" data-difficulty="medium" data-title="Sweet Child O' Mine" data-artist="Guns N' Roses">
+                <article class="riff-card" id="card-riff-16" data-difficulty="medium" data-title="Sweet Child O' Mine" data-artist="Guns N' Roses">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Sweet Child O' Mine</h3>
@@ -4299,6 +4453,10 @@ E|---------0-----------------------------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(85)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 85 BPM (Orig: 125)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-16" onclick="toggleRiffMastery('riff-16')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4348,7 +4506,7 @@ E|---------------------------------------------------------|</pre>
                     </div>
                 </article>
                 <!-- Riff: Enter Sandman - Metallica -->
-                <article class="riff-card" data-difficulty="hard" data-title="Enter Sandman" data-artist="Metallica">
+                <article class="riff-card" id="card-riff-17" data-difficulty="hard" data-title="Enter Sandman" data-artist="Metallica">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Enter Sandman</h3>
@@ -4360,6 +4518,10 @@ E|---------------------------------------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(90)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 90 BPM (Orig: 123)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-17" onclick="toggleRiffMastery('riff-17')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4402,7 +4564,7 @@ E|---0---0-------6-------5-----------0---0-------6-------5-|
                     </div>
                 </article>
                 <!-- Riff: Crazy Train - Ozzy Osbourne (Randy Rhoads) -->
-                <article class="riff-card" data-difficulty="medium" data-title="Crazy Train" data-artist="Ozzy Osbourne (Randy Rhoads)">
+                <article class="riff-card" id="card-riff-18" data-difficulty="medium" data-title="Crazy Train" data-artist="Ozzy Osbourne (Randy Rhoads)">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Crazy Train</h3>
@@ -4414,6 +4576,10 @@ E|---0---0-------6-------5-----------0---0-------6-------5-|
                             <span class="riff-bpm-tag" onclick="setRiffBpm(95)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 95 BPM (Orig: 138)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-18" onclick="toggleRiffMastery('riff-18')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4447,7 +4613,7 @@ E|---2-2---2---2---2---2---4-0-2---2---4-0-2---2-4-0-------|
                     </div>
                 </article>
                 <!-- Riff: Do I Wanna Know? - Arctic Monkeys -->
-                <article class="riff-card" data-difficulty="medium" data-title="Do I Wanna Know?" data-artist="Arctic Monkeys">
+                <article class="riff-card" id="card-riff-19" data-difficulty="medium" data-title="Do I Wanna Know?" data-artist="Arctic Monkeys">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Do I Wanna Know?</h3>
@@ -4459,6 +4625,10 @@ E|---2-2---2---2---2---2---4-0-2---2---4-0-2---2-4-0-------|
                             <span class="riff-bpm-tag" onclick="setRiffBpm(70)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 70 BPM (Orig: 85)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-19" onclick="toggleRiffMastery('riff-19')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4491,7 +4661,7 @@ E|---1---3-------3---1---3---------------------3---3/5--3-1|</pre>
                     </div>
                 </article>
                 <!-- Riff: Beat It - Michael Jackson (Eddie Van Halen) -->
-                <article class="riff-card" data-difficulty="hard" data-title="Beat It" data-artist="Michael Jackson (Eddie Van Halen)">
+                <article class="riff-card" id="card-riff-20" data-difficulty="hard" data-title="Beat It" data-artist="Michael Jackson (Eddie Van Halen)">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Beat It</h3>
@@ -4503,6 +4673,10 @@ E|---1---3-------3---1---3---------------------3---3/5--3-1|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(95)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 95 BPM (Orig: 138)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-20" onclick="toggleRiffMastery('riff-20')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4535,7 +4709,7 @@ E|---0---3-------------------------------------------------|</pre>
                     </div>
                 </article>
                 <!-- Riff: Day Tripper - The Beatles -->
-                <article class="riff-card" data-difficulty="medium" data-title="Day Tripper" data-artist="The Beatles">
+                <article class="riff-card" id="card-riff-21" data-difficulty="medium" data-title="Day Tripper" data-artist="The Beatles">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Day Tripper</h3>
@@ -4547,6 +4721,10 @@ E|---0---3-------------------------------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(100)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 100 BPM (Orig: 138)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-21" onclick="toggleRiffMastery('riff-21')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4579,7 +4757,7 @@ E|---0---3-4-----------------------------------------------|</pre>
                     </div>
                 </article>
                 <!-- Riff: When I Come Around - Green Day -->
-                <article class="riff-card" data-difficulty="medium" data-title="When I Come Around" data-artist="Green Day">
+                <article class="riff-card" id="card-riff-22" data-difficulty="medium" data-title="When I Come Around" data-artist="Green Day">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> When I Come Around</h3>
@@ -4591,6 +4769,10 @@ E|---0---3-4-----------------------------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(80)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 80 BPM (Orig: 98)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-22" onclick="toggleRiffMastery('riff-22')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4636,7 +4818,7 @@ E|---3-3-3-3-----------------------------------------------|
                     </div>
                 </article>
                 <!-- Riff: Self Esteem - The Offspring -->
-                <article class="riff-card" data-difficulty="medium" data-title="Self Esteem" data-artist="The Offspring">
+                <article class="riff-card" id="card-riff-23" data-difficulty="medium" data-title="Self Esteem" data-artist="The Offspring">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Self Esteem</h3>
@@ -4648,6 +4830,10 @@ E|---3-3-3-3-----------------------------------------------|
                             <span class="riff-bpm-tag" onclick="setRiffBpm(85)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 85 BPM (Orig: 104)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-23" onclick="toggleRiffMastery('riff-23')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4681,7 +4867,7 @@ E|---5--5-------X-X-X-X------------------------------X-X-X-X----3--3-|</pre>
                     </div>
                 </article>
                 <!-- Riff: Rock You Like A Hurricane - Scorpions -->
-                <article class="riff-card" data-difficulty="medium" data-title="Rock You Like A Hurricane" data-artist="Scorpions">
+                <article class="riff-card" id="card-riff-24" data-difficulty="medium" data-title="Rock You Like A Hurricane" data-artist="Scorpions">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Rock You Like A Hurricane</h3>
@@ -4693,6 +4879,10 @@ E|---5--5-------X-X-X-X------------------------------X-X-X-X----3--3-|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(95)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 95 BPM (Orig: 126)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-24" onclick="toggleRiffMastery('riff-24')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4726,7 +4916,7 @@ E|---0---0-0-----3---3-3-----5-5---------------------------|</pre>
                     </div>
                 </article>
                 <!-- Riff: For Whom The Bell Tolls - Metallica -->
-                <article class="riff-card" data-difficulty="medium" data-title="For Whom The Bell Tolls" data-artist="Metallica">
+                <article class="riff-card" id="card-riff-25" data-difficulty="medium" data-title="For Whom The Bell Tolls" data-artist="Metallica">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> For Whom The Bell Tolls</h3>
@@ -4738,6 +4928,10 @@ E|---0---0-0-----3---3-3-----5-5---------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(90)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 90 BPM (Orig: 118)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-25" onclick="toggleRiffMastery('riff-25')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4779,7 +4973,7 @@ E|---10--10-10----9---9--9----8---8--8---7---7-7-----------|</pre>
                     </div>
                 </article>
                 <!-- Riff: Cocaine - Eric Clapton -->
-                <article class="riff-card" data-difficulty="medium" data-title="Cocaine" data-artist="Eric Clapton">
+                <article class="riff-card" id="card-riff-26" data-difficulty="medium" data-title="Cocaine" data-artist="Eric Clapton">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Cocaine</h3>
@@ -4791,6 +4985,10 @@ E|---10--10-10----9---9--9----8---8--8---7---7-7-----------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(85)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 85 BPM (Orig: 108)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-26" onclick="toggleRiffMastery('riff-26')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4824,7 +5022,7 @@ E|---------------------------------------------------------|</pre>
                     </div>
                 </article>
                 <!-- Riff: Otherside - Red Hot Chili Peppers (John Frusciante) -->
-                <article class="riff-card" data-difficulty="medium" data-title="Otherside" data-artist="Red Hot Chili Peppers (John Frusciante)">
+                <article class="riff-card" id="card-riff-27" data-difficulty="medium" data-title="Otherside" data-artist="Red Hot Chili Peppers (John Frusciante)">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Otherside</h3>
@@ -4836,6 +5034,10 @@ E|---------------------------------------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(90)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 90 BPM (Orig: 123)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-27" onclick="toggleRiffMastery('riff-27')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4878,7 +5080,7 @@ E|-----------------3---3---3---3---------------------------|</pre>
                 </article>
 
                 <!-- Riff: Wicked Game - Chris Isaak -->
-                <article class="riff-card" data-difficulty="medium" data-title="Wicked Game" data-artist="Chris Isaak">
+                <article class="riff-card" id="card-riff-28" data-difficulty="medium" data-title="Wicked Game" data-artist="Chris Isaak">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-moon" style="color: var(--primary-color);"></i> Wicked Game</h3>
@@ -4890,6 +5092,10 @@ E|-----------------3---3---3---3---------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(112)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 112 BPM
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-28" onclick="toggleRiffMastery('riff-28')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -4932,7 +5138,7 @@ E|----------------------------------------------------|</pre>
                 </article>
 
                 <!-- Riff: Behind Blue Eyes - Limp Bizkit -->
-                <article class="riff-card" data-difficulty="medium" data-title="Behind Blue Eyes" data-artist="Limp Bizkit">
+                <article class="riff-card" id="card-riff-29" data-difficulty="medium" data-title="Behind Blue Eyes" data-artist="Limp Bizkit">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-eye" style="color: var(--primary-color);"></i> Behind Blue Eyes</h3>
@@ -4947,7 +5153,11 @@ E|----------------------------------------------------|</pre>
                         
                             <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(0)" style="padding: 4px 10px; font-size: 11.5px;" title="Praticar nota a nota com feedback no Professor Virtual">
                                 <i class="fa-solid fa-chalkboard-user"></i> Professor Virtual
-                            </button></div>
+                            </button>
+                            <button class="riff-mastery-btn" id="btn-master-riff-29" onclick="toggleRiffMastery('riff-29')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
+                        </div>
                     </header>
                     <div class="riff-body">
                         <div class="riff-tab-block">
@@ -5006,7 +5216,7 @@ E|----------------------------------------|</pre>
                     </div>
                 </article>
 <!-- Riff: Sinfonia Nº9 (Ode à Alegria) - Beethoven -->
-                <article class="riff-card" data-difficulty="easy" data-title="Sinfonia Nº9 (Ode à Alegria)" data-artist="Beethoven">
+                <article class="riff-card" id="card-riff-30" data-difficulty="easy" data-title="Sinfonia Nº9 (Ode à Alegria)" data-artist="Beethoven">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Sinfonia Nº9 (Ode à Alegria)</h3>
@@ -5018,6 +5228,10 @@ E|----------------------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(85)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 85 BPM (Orig: 120)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-30" onclick="toggleRiffMastery('riff-30')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -5058,7 +5272,7 @@ E|-------------------------|---------------------------|</pre>
                 </article>
 
                 <!-- Riff: Tempo Perdido - Legião Urbana -->
-                <article class="riff-card" data-difficulty="easy" data-title="Tempo Perdido" data-artist="Legião Urbana">
+                <article class="riff-card" id="card-riff-31" data-difficulty="easy" data-title="Tempo Perdido" data-artist="Legião Urbana">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Tempo Perdido</h3>
@@ -5070,6 +5284,10 @@ E|-------------------------|---------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(85)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 85 BPM (Orig: 125)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-31" onclick="toggleRiffMastery('riff-31')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -5103,7 +5321,7 @@ E|-------------------------|-------------------------|</pre>
                 </article>
 
                 <!-- Riff: Falling Away From Me - Korn -->
-                <article class="riff-card" data-difficulty="medium" data-title="Falling Away From Me" data-artist="Korn">
+                <article class="riff-card" id="card-riff-32" data-difficulty="medium" data-title="Falling Away From Me" data-artist="Korn">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Falling Away From Me</h3>
@@ -5115,6 +5333,10 @@ E|-------------------------|-------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(90)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 90 BPM (Orig: 102)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-32" onclick="toggleRiffMastery('riff-32')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -5148,7 +5370,7 @@ E|----------------------------------------------|</pre>
                 </article>
 
                 <!-- Riff: Let It Happen (Solo) - Tame Impala -->
-                <article class="riff-card" data-difficulty="medium" data-title="Let It Happen (Solo)" data-artist="Tame Impala">
+                <article class="riff-card" id="card-riff-33" data-difficulty="medium" data-title="Let It Happen (Solo)" data-artist="Tame Impala">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Let It Happen (Solo)</h3>
@@ -5160,6 +5382,10 @@ E|----------------------------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(100)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 100 BPM (Orig: 125)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-33" onclick="toggleRiffMastery('riff-33')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -5193,7 +5419,7 @@ E|----------------------------------------------|</pre>
                 </article>
 
                 <!-- Riff: Black No. 1 - Type O Negative -->
-                <article class="riff-card" data-difficulty="medium" data-title="Black No. 1" data-artist="Type O Negative">
+                <article class="riff-card" id="card-riff-34" data-difficulty="medium" data-title="Black No. 1" data-artist="Type O Negative">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Black No. 1</h3>
@@ -5205,6 +5431,10 @@ E|----------------------------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(80)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 80 BPM (Orig: 95)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-34" onclick="toggleRiffMastery('riff-34')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -5238,7 +5468,7 @@ E|---0-0-0-0-3-3-3-3-7-7-7-5---5-3-5-|-0-0-0-0-3-3-3-3-7-7-10-7-5-----|</pre>
                 </article>
 
                 <!-- Riff: Black Dog - Led Zeppelin -->
-                <article class="riff-card" data-difficulty="hard" data-title="Black Dog" data-artist="Led Zeppelin">
+                <article class="riff-card" id="card-riff-35" data-difficulty="hard" data-title="Black Dog" data-artist="Led Zeppelin">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Black Dog</h3>
@@ -5250,6 +5480,10 @@ E|---0-0-0-0-3-3-3-3-7-7-7-5---5-3-5-|-0-0-0-0-3-3-3-3-7-7-10-7-5-----|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(85)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 85 BPM (Orig: 112)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-35" onclick="toggleRiffMastery('riff-35')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -5283,7 +5517,7 @@ E|-------------------------------------------------------------------------|</pr
                 </article>
 
                 <!-- Riff: Smells Like Teen Spirit - Nirvana -->
-                <article class="riff-card" data-difficulty="easy" data-title="Smells Like Teen Spirit" data-artist="Nirvana">
+                <article class="riff-card" id="card-riff-36" data-difficulty="easy" data-title="Smells Like Teen Spirit" data-artist="Nirvana">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Smells Like Teen Spirit</h3>
@@ -5298,7 +5532,11 @@ E|-------------------------------------------------------------------------|</pr
                         
                             <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(4)" style="padding: 4px 10px; font-size: 11.5px;" title="Praticar nota a nota com feedback no Professor Virtual">
                                 <i class="fa-solid fa-chalkboard-user"></i> Professor Virtual
-                            </button></div>
+                            </button>
+                            <button class="riff-mastery-btn" id="btn-master-riff-36" onclick="toggleRiffMastery('riff-36')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
+                        </div>
                     </header>
                     <div class="riff-body">
                         <div class="riff-tab-block">
@@ -5332,7 +5570,7 @@ E|----1--1-1-X-X-X--------------------4--4-4-X-X-X-----------------|</pre>
                 </article>
 
                 <!-- Riff: In The End - Linkin Park -->
-                <article class="riff-card" data-difficulty="easy" data-title="In The End" data-artist="Linkin Park">
+                <article class="riff-card" id="card-riff-37" data-difficulty="easy" data-title="In The End" data-artist="Linkin Park">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> In The End</h3>
@@ -5347,7 +5585,11 @@ E|----1--1-1-X-X-X--------------------4--4-4-X-X-X-----------------|</pre>
                         
                             <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(5)" style="padding: 4px 10px; font-size: 11.5px;" title="Praticar nota a nota com feedback no Professor Virtual">
                                 <i class="fa-solid fa-chalkboard-user"></i> Professor Virtual
-                            </button></div>
+                            </button>
+                            <button class="riff-mastery-btn" id="btn-master-riff-37" onclick="toggleRiffMastery('riff-37')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
+                        </div>
                     </header>
                     <div class="riff-body">
                         <div class="riff-tab-block">
@@ -5380,7 +5622,7 @@ E|-----------------------------------------------------------------|</pre>
                 </article>
 
                 <!-- Riff: Killing In The Name - Rage Against The Machine -->
-                <article class="riff-card" data-difficulty="easy" data-title="Killing In The Name" data-artist="Rage Against The Machine">
+                <article class="riff-card" id="card-riff-38" data-difficulty="easy" data-title="Killing In The Name" data-artist="Rage Against The Machine">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Killing In The Name</h3>
@@ -5392,6 +5634,10 @@ E|-----------------------------------------------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(89)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 89 BPM (Estudo: 60)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-38" onclick="toggleRiffMastery('riff-38')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -5426,7 +5672,7 @@ D|----0-0-0-----0--2-3-2--------0-0-0-------0--2-3-2---------------|</pre>
                 </article>
 
                 <!-- Riff: Aerials - System of a Down -->
-                <article class="riff-card" data-difficulty="easy" data-title="Aerials" data-artist="System of a Down">
+                <article class="riff-card" id="card-riff-39" data-difficulty="easy" data-title="Aerials" data-artist="System of a Down">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Aerials</h3>
@@ -5438,6 +5684,10 @@ D|----0-0-0-----0--2-3-2--------0-0-0-------0--2-3-2---------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(85)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 85 BPM (Estudo: 60)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-39" onclick="toggleRiffMastery('riff-39')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -5471,7 +5721,7 @@ C|-----------------------------------------------------------------|</pre>
                 </article>
 
                 <!-- Riff: Paranoid - Black Sabbath -->
-                <article class="riff-card" data-difficulty="medium" data-title="Paranoid" data-artist="Black Sabbath">
+                <article class="riff-card" id="card-riff-40" data-difficulty="medium" data-title="Paranoid" data-artist="Black Sabbath">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Paranoid</h3>
@@ -5483,6 +5733,10 @@ C|-----------------------------------------------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(160)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 160 BPM (Estudo: 95)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-40" onclick="toggleRiffMastery('riff-40')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -5516,7 +5770,7 @@ E|---12----------------12----------------12------------------------|</pre>
                 </article>
 
                 <!-- Riff: My Own Summer (Shove It) - Deftones -->
-                <article class="riff-card" data-difficulty="medium" data-title="My Own Summer (Shove It)" data-artist="Deftones">
+                <article class="riff-card" id="card-riff-41" data-difficulty="medium" data-title="My Own Summer (Shove It)" data-artist="Deftones">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> My Own Summer (Shove It)</h3>
@@ -5528,6 +5782,10 @@ E|---12----------------12----------------12------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(74)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 74 BPM (Estudo: 50)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-41" onclick="toggleRiffMastery('riff-41')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -5561,7 +5819,7 @@ D|---0--11-12--0--11\8--0--8--0--8--0--8---5-5-------------------|</pre>
                 </article>
 
                 <!-- Riff: Symphony of Destruction - Megadeth -->
-                <article class="riff-card" data-difficulty="medium" data-title="Symphony of Destruction" data-artist="Megadeth">
+                <article class="riff-card" id="card-riff-42" data-difficulty="medium" data-title="Symphony of Destruction" data-artist="Megadeth">
                     <header class="riff-card-header">
                         <div class="riff-title-area">
                             <h3><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Symphony of Destruction</h3>
@@ -5573,6 +5831,10 @@ D|---0--11-12--0--11\8--0--8--0--8--0--8---5-5-------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(140)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 140 BPM (Estudo: 85)
                             </span>
+                        
+                            <button class="riff-mastery-btn" id="btn-master-riff-42" onclick="toggleRiffMastery('riff-42')" title="Marcar riff como dominado">
+                                <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
+                            </button>
                         </div>
                     </header>
                     <div class="riff-body">
@@ -5614,6 +5876,17 @@ E|---1-3-1--1p0-0--1p0-0----1-3-1--1p0-0---------------------------|</pre>
                 <h1><i class="fa-solid fa-chalkboard-user" style="color: var(--primary-color);"></i> Professor de Guitarra Virtual</h1>
                 <p>Treine em tempo real com feedback instantâneo de notas, digitação e ritmo via <strong>Web MIDI API</strong> e <strong>Microfone</strong> com visualização interativa nota a nota.</p>
             </header>
+
+            <!-- Ações Rápidas de Navegação -->
+            <div class="crono-action-bar" style="margin-bottom: 24px;">
+                <div class="crono-quick-links">
+                    <button class="crono-action-btn secondary" onclick="showTab('cronograma')"><i class="fa-solid fa-calendar-days"></i> Cronograma</button>
+                    <button class="crono-action-btn secondary" onclick="showTab('exercicios')"><i class="fa-solid fa-dumbbell"></i> Exercícios</button>
+                    <button class="crono-action-btn secondary" onclick="showTab('iconic-riffs')"><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
+                    <button class="crono-action-btn secondary" onclick="showTab('repertorio')"><i class="fa-solid fa-compact-disc"></i> Repertório</button>
+                    <button class="crono-action-btn secondary" onclick="showTab('treinador')"><i class="fa-solid fa-guitar"></i> Treinador de Acordes</button>
+                </div>
+            </div>
 
             <div class="teacher-container">
                 <!-- HUD Superior: Feedback do Professor + Monitor de Entrada MIDI -->
@@ -5759,7 +6032,7 @@ E|---1-3-1--1p0-0--1p0-0----1-3-1--1p0-0---------------------------|</pre>
         <section id="treinador" class="card">
   <header class="app-header">
     <div class="title-area">
-      <h1><i class="fa-solid fa-guitar" style="color: var(--primary);"></i> Treinador & Afinador de Acordes</h1>
+      <h1><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Treinador & Afinador de Acordes</h1>
       <p>Prática interativa de digitação, escuta sintetizada e detecção em tempo real via microfone</p>
     </div>
     <div class="header-actions">
@@ -5777,6 +6050,17 @@ E|---1-3-1--1p0-0--1p0-0----1-3-1--1p0-0---------------------------|</pre>
       <span id="quiz-score">Pontos: 0 / 0</span>
     </div>
     <button class="btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="nextQuizChord()">&#8635; Sortear Próximo Acorde</button>
+  </div>
+
+  <!-- Ações Rápidas de Navegação -->
+  <div class="crono-action-bar" style="margin-bottom: 20px;">
+    <div class="crono-quick-links">
+      <button class="crono-action-btn secondary" onclick="showTab('cronograma')"><i class="fa-solid fa-calendar-days"></i> Cronograma de Estudos</button>
+      <button class="crono-action-btn secondary" onclick="showTab('exercicios')"><i class="fa-solid fa-dumbbell"></i> Academia de Exercícios</button>
+      <button class="crono-action-btn secondary" onclick="showTab('iconic-riffs')"><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
+      <button class="crono-action-btn secondary" onclick="showTab('repertorio')"><i class="fa-solid fa-compact-disc"></i> Repertório</button>
+      <button class="crono-action-btn secondary" onclick="showTab('guitar-teacher')"><i class="fa-solid fa-chalkboard-user"></i> Professor Virtual</button>
+    </div>
   </div>
 
   <div class="app-layout">

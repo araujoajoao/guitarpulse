@@ -38,6 +38,19 @@
         renderAllProgress();
         applyMode(currentMode);
         initChallengeKeyListeners();
+
+        // Inicializa Exercicios e Riffs
+        loadExState();
+        for (let i = 1; i <= TOTAL_EXERCICIOS; i++) {
+            updateExVisual('ex-' + i, !!exProgress['ex-' + i]);
+        }
+        updateExHUD();
+
+        loadRiffsState();
+        for (let i = 1; i <= TOTAL_RIFFS; i++) {
+            updateRiffVisual('riff-' + i, !!riffsMastery['riff-' + i]);
+        }
+        updateRiffsHUD();
     });
 
     // Carrega dados do LocalStorage
@@ -486,4 +499,163 @@
             toast.style.transform = 'translateY(12px)';
         }, 3200);
     }
+
+    // ==========================================================================
+    // Módulo: Treino Técnico Diário (Exercícios)
+    // ==========================================================================
+    const STORAGE_KEY_EX = "guitarpulse_ex_progress_v1";
+    const TOTAL_EXERCICIOS = 7;
+    let exProgress = {};
+
+    function loadExState() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY_EX);
+            if (saved) exProgress = JSON.parse(saved);
+        } catch (e) {
+            console.warn("Erro ao carregar exProgress:", e);
+        }
+    }
+
+    function saveExState() {
+        try {
+            localStorage.setItem(STORAGE_KEY_EX, JSON.stringify(exProgress));
+        } catch (e) {
+            console.warn("Erro ao salvar exProgress:", e);
+        }
+    }
+
+    window.toggleExCheck = function (exId) {
+        exProgress[exId] = !exProgress[exId];
+        saveExState();
+        updateExVisual(exId, exProgress[exId]);
+        updateExHUD();
+
+        if (exProgress[exId]) {
+            showCronoToast("Exercício marcado como praticado hoje!", "success");
+        }
+    };
+
+    function updateExVisual(exId, isDone) {
+        const card = document.getElementById("card-" + exId);
+        const btn = document.getElementById("btn-check-" + exId);
+        if (card) {
+            if (isDone) card.classList.add("is-completed");
+            else card.classList.remove("is-completed");
+        }
+        if (btn) {
+            if (isDone) {
+                btn.classList.add("checked");
+                btn.innerHTML = "<i class="fa-solid fa-circle-check"></i> Praticado Hoje!";
+            } else {
+                btn.classList.remove("checked");
+                btn.innerHTML = "<i class="fa-regular fa-circle-check"></i> Praticar Hoje";
+            }
+        }
+    }
+
+    function updateExHUD() {
+        let completed = 0;
+        for (let i = 1; i <= TOTAL_EXERCICIOS; i++) {
+            if (exProgress["ex-" + i]) completed++;
+        }
+        const pct = Math.round((completed / TOTAL_EXERCICIOS) * 100);
+        const countEl = document.getElementById("ex-progress-count");
+        const pctEl = document.getElementById("ex-progress-pct");
+        const barEl = document.getElementById("ex-progress-bar");
+        if (countEl) countEl.textContent = `${completed} de ${TOTAL_EXERCICIOS} concluídos`;
+        if (pctEl) pctEl.textContent = `${pct}%`;
+        if (barEl) barEl.style.width = `${pct}%`;
+    }
+
+    window.resetExProgress = function () {
+        if (confirm("Deseja resetar as marcações de exercícios praticados hoje?")) {
+            exProgress = {};
+            saveExState();
+            for (let i = 1; i <= TOTAL_EXERCICIOS; i++) {
+                updateExVisual("ex-" + i, false);
+            }
+            updateExHUD();
+            showCronoToast("Marcações diárias de exercícios resetadas.", "info");
+        }
+    };
+
+    // ==========================================================================
+    // Módulo: Maestria de Riffs Icônicos
+    // ==========================================================================
+    const STORAGE_KEY_RIFFS = "guitarpulse_riffs_mastery_v1";
+    const TOTAL_RIFFS = 42;
+    let riffsMastery = {};
+
+    function loadRiffsState() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY_RIFFS);
+            if (saved) riffsMastery = JSON.parse(saved);
+        } catch (e) {
+            console.warn("Erro ao carregar riffsMastery:", e);
+        }
+    }
+
+    function saveRiffsState() {
+        try {
+            localStorage.setItem(STORAGE_KEY_RIFFS, JSON.stringify(riffsMastery));
+        } catch (e) {
+            console.warn("Erro ao salvar riffsMastery:", e);
+        }
+    }
+
+    window.toggleRiffMastery = function (riffId) {
+        riffsMastery[riffId] = !riffsMastery[riffId];
+        saveRiffsState();
+        updateRiffVisual(riffId, riffsMastery[riffId]);
+        updateRiffsHUD();
+
+        if (riffsMastery[riffId]) {
+            showCronoToast("★ Riff dominado! Parabéns pela dedicação!", "gold");
+        }
+    };
+
+    function updateRiffVisual(riffId, isDone) {
+        const card = document.getElementById("card-" + riffId);
+        const btn = document.getElementById("btn-master-" + riffId);
+        if (card) {
+            if (isDone) card.classList.add("is-mastered");
+            else card.classList.remove("is-mastered");
+        }
+        if (btn) {
+            if (isDone) {
+                btn.classList.add("mastered");
+                btn.innerHTML = "<i class="fa-solid fa-trophy"></i> <span>Dominado!</span>";
+            } else {
+                btn.classList.remove("mastered");
+                btn.innerHTML = "<i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>";
+            }
+        }
+    }
+
+    function updateRiffsHUD() {
+        let count = 0;
+        for (let i = 1; i <= TOTAL_RIFFS; i++) {
+            if (riffsMastery["riff-" + i]) count++;
+        }
+        const pct = Math.round((count / TOTAL_RIFFS) * 100);
+        const countEl = document.getElementById("riffs-mastery-count");
+        const pctEl = document.getElementById("riffs-mastery-pct");
+        const barEl = document.getElementById("riffs-mastery-bar");
+        if (countEl) countEl.textContent = `${count} de ${TOTAL_RIFFS} dominados`;
+        if (pctEl) pctEl.textContent = `${pct}%`;
+        if (barEl) barEl.style.width = `${pct}%`;
+    }
+
+    window.resetRiffsMastery = function () {
+        if (confirm("Tem certeza que deseja resetar todas as marcações de maestria de riffs?")) {
+            riffsMastery = {};
+            saveRiffsState();
+            for (let i = 1; i <= TOTAL_RIFFS; i++) {
+                updateRiffVisual("riff-" + i, false);
+            }
+            updateRiffsHUD();
+            showCronoToast("Marcações de riffs resetadas.", "info");
+        }
+    };
+
 })();

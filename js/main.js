@@ -62,7 +62,10 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+let currentRepLevel = 'easy';
+
 function showRep(level) {
+    currentRepLevel = level;
     document.querySelectorAll('.rep-view').forEach(view => view.style.display = 'none');
     document.querySelectorAll('.rep-btn').forEach(btn => {
         btn.classList.remove('active');
@@ -70,8 +73,17 @@ function showRep(level) {
         btn.style.color = '';
     });
     
-    document.getElementById('rep-' + level).style.display = 'block'; 
-    document.getElementById('btn-rep-' + level).classList.add('active');
+    const target = document.getElementById('rep-' + level);
+    const btn = document.getElementById('btn-rep-' + level);
+    if (target) target.style.display = 'block'; 
+    if (btn) btn.classList.add('active');
+
+    const input = document.getElementById('rep-search-input');
+    if (input && input.value.trim() !== '') {
+        searchRepertorio();
+    } else {
+        document.querySelectorAll('#repertorio .tab-box').forEach(art => art.style.display = 'block');
+    }
 }
 
 function showCrono(dia) {
@@ -170,14 +182,34 @@ function applyExFilters() {
 function searchRepertorio() {
     const input = document.getElementById('rep-search-input');
     const val = (input ? input.value : '').toLowerCase().trim();
+    const views = document.querySelectorAll('.rep-view');
     const articles = document.querySelectorAll('#repertorio .tab-box');
+
+    if (!val) {
+        views.forEach(v => v.style.display = 'none');
+        const activeView = document.getElementById('rep-' + currentRepLevel);
+        if (activeView) activeView.style.display = 'block';
+        articles.forEach(art => art.style.display = 'block');
+        return;
+    }
+
+    views.forEach(v => v.style.display = 'block');
 
     articles.forEach(art => {
         const text = art.innerText.toLowerCase();
-        if (!val || text.includes(val)) {
+        if (text.includes(val)) {
             art.style.display = 'block';
         } else {
             art.style.display = 'none';
+        }
+    });
+
+    views.forEach(v => {
+        const visibleCards = v.querySelectorAll('.tab-box:not([style*="display: none"])');
+        if (visibleCards.length === 0) {
+            v.style.display = 'none';
+        } else {
+            v.style.display = 'block';
         }
     });
 }
