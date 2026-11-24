@@ -1779,95 +1779,265 @@ E|-------------------------------------------------|
         </section>
 
         <!-- Módulo: Biblioteca de Exercícios -->
+                <!-- Módulo: Academia de Exercícios Técnicos -->
         <section id="exercicios" class="card">
             <header class="card-header">
-                <h1>Biblioteca de Exercícios</h1>
-                <p>Práticas extras de palhetada, independência dos dedos e trocas de acordes.</p>
+                <h1><i class="fa-solid fa-dumbbell" style="color: var(--primary-color);"></i> Academia de Exercícios Técnicos</h1>
+                <p>Práticas deliberadas para desenvolver sincronia motora, velocidade limpa com metrônomo, força nos dedos e palhetada alternada precisa.</p>
             </header>
 
+            <!-- Barra de Controles e Filtros de Exercícios -->
+            <div class="riff-controls-bar">
+                <div class="riff-filter-group">
+                    <button class="riff-filter-btn active" onclick="filterExercicios('all', this)">
+                        <i class="fa-solid fa-layer-group"></i> Todos (7)
+                    </button>
+                    <button class="riff-filter-btn" onclick="filterExercicios('palhetada', this)">
+                        <i class="fa-solid fa-bolt"></i> Palhetada Alternada ⚡
+                    </button>
+                    <button class="riff-filter-btn" onclick="filterExercicios('digitacao', this)">
+                        <i class="fa-solid fa-hand"></i> Digitação & Agilidade 🖐️
+                    </button>
+                    <button class="riff-filter-btn" onclick="filterExercicios('acordes', this)">
+                        <i class="fa-solid fa-guitar"></i> Acordes & Trocas 🎸
+                    </button>
+                    <button class="riff-filter-btn" onclick="filterExercicios('ritmo', this)">
+                        <i class="fa-solid fa-drum"></i> Ritmo & Palm Muting 🥁
+                    </button>
+                </div>
+                <div class="riff-search-wrapper">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="ex-search-input" class="riff-search-input" placeholder="Buscar exercício técnico..." oninput="searchExercicios()">
+                </div>
+            </div>
+
             <div class="caged-grid" style="display: grid; grid-template-columns: 1fr; gap: 20px;">
-                <!-- Palhetada Alternada -->
-                <article class="tab-box">
+                <!-- Exercício 1: A Aranha Cromática (Spider 1-2-3-4) -->
+                <article class="tab-box ex-card" data-category="digitacao">
                     <div class="tab-title-bar">
-                        <i class="fa-solid fa-bolt"></i>
-                        <h3 class="tab-title">Treino de Palhetada Alternada 1</h3>
+                        <div class="tab-title-group">
+                            <i class="fa-solid fa-spider" style="color: #38bdf8;"></i>
+                            <h3 class="tab-title">1. A Aranha Cromática (Spider 1-2-3-4)</h3>
+                            <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
+                            <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
+                        </div>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"><strong>Como
-                                executar:</strong> Alterne o sentido da palheta (baixo/cima) para cada nota tocada.</p>
-                        <pre>
-e|-------------------------------------------0-0-0-0---| 
-B|-----------------------------------0-0-0-0-----------| 
-G|---------------------------0-0-0-0-------------------| 
-D|-------------------0-0-0-0---------------------------| 
-A|-----------0-0-0-0-----------------------------------| 
-E|---0-0-0-0-------------------------------------------|</pre>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                            <strong>Objetivo:</strong> O exercício mais consagrado do mundo para sincronia e independência (Petrucci / Kiko Loureiro). Cada dedo é responsável por uma casa (Dedo 1 na casa 1, 2 na 2, 3 na 3, 4 na 4).
+                        </p>
+                        <p style="color: #38bdf8; font-size: 0.85rem; margin-bottom: 8px;">
+                            <strong>Regra de Ouro:</strong> Nunca retire os dedos anteriores ao colocar o próximo! Pouse o dedo 1; mantenha-o no braço ao colocar o 2; mantenha 1 e 2 ao colocar o 3; e assim por diante.
+                        </p>
+                        <pre style="overflow-x: auto;">
+e|-------------------------------------------------1-2-3-4-|-4-3-2-1-------------------------------------------------|
+B|-----------------------------------------1-2-3-4---------|---------4-3-2-1-----------------------------------------|
+G|---------------------------------1-2-3-4-----------------|-----------------4-3-2-1---------------------------------|
+D|-------------------------1-2-3-4-------------------------|-------------------------4-3-2-1-------------------------|
+A|-----------------1-2-3-4---------------------------------|---------------------------------4-3-2-1-----------------|
+E|---------1-2-3-4-----------------------------------------|-----------------------------------------4-3-2-1---------|</pre>
+                        <div class="crono-action-bar">
+                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(60)">
+                                <i class="fa-solid fa-stopwatch"></i> Metrônomo Inicial (60 BPM)
+                            </button>
+                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(85)">
+                                <i class="fa-solid fa-forward"></i> Meta Média (85 BPM)
+                            </button>
+                        </div>
                     </div>
                 </article>
 
-                <!-- Come as you are -->
-                <article class="tab-box">
+                <!-- Exercício 2: Palhetada Alternada Estrita em 6 Cordas -->
+                <article class="tab-box ex-card" data-category="palhetada">
                     <div class="tab-title-bar">
-                        <i class="fa-solid fa-water"></i>
-                        <h3 class="tab-title">Exercício Módulo 2: Come As You Are</h3>
+                        <div class="tab-title-group">
+                            <i class="fa-solid fa-bolt" style="color: #eab308;"></i>
+                            <h3 class="tab-title">2. Palhetada Alternada Estrita em 6 Cordas (Down-Up)</h3>
+                            <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
+                            <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
+                        </div>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"><strong>Como
-                                executar:</strong> Treine a introdução focando na precisão da palhetada nas cordas
-                            graves.</p>
-                        <pre>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                            <strong>Como executar:</strong> Alterne rigorosamente o sentido da palheta (↓ baixo, ↑ cima) para cada nota tocada. Nunca dê dois toques seguidos para baixo. Mantenha o pulso relaxado.
+                        </p>
+                        <pre style="overflow-x: auto;">
+    ↓ ↑ ↓ ↑   ↓ ↑ ↓ ↑   ↓ ↑ ↓ ↑   ↓ ↑ ↓ ↑   ↓ ↑ ↓ ↑   ↓ ↑ ↓ ↑
+e|--------------------------------------------------0-0-0-0---| 
+B|------------------------------------------0-0-0-0-----------| 
+G|----------------------------------0-0-0-0-------------------| 
+D|--------------------------0-0-0-0---------------------------| 
+A|------------------0-0-0-0-----------------------------------| 
+E|----------0-0-0-0-------------------------------------------|</pre>
+                        <div class="crono-action-bar">
+                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(70)">
+                                <i class="fa-solid fa-stopwatch"></i> Metrônomo (70 BPM)
+                            </button>
+                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(100)">
+                                <i class="fa-solid fa-gauge-high"></i> Meta Rápida (100 BPM)
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Exercício 3: Pulo de Cordas (String Skipping) -->
+                <article class="tab-box ex-card" data-category="palhetada">
+                    <div class="tab-title-bar">
+                        <div class="tab-title-group">
+                            <i class="fa-solid fa-water" style="color: #06b6d4;"></i>
+                            <h3 class="tab-title">3. Pulo de Cordas & Precisão Espacial (Come As You Are Intro)</h3>
+                            <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
+                            <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
+                        </div>
+                    </div>
+                    <div class="tab-content">
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                            <strong>Foco Motor:</strong> Alternar com precisão cirúrgica entre a 6ª e a 5ª cordas sem olhar para a mão da palheta. Domine a localização espacial das cordas.
+                        </p>
+                        <pre style="overflow-x: auto;">
 e|----------------------------|----------------------------|
 B|----------------------------|----------------------------|
 G|----------------------------|----------------------------|
 D|----------------------------|----------------------------|
 A|---------------0-----0------|-----------2--------2-------|
 E|---0--0--1--2-----2-----2---|--2--1--0-----0--0-----0----|</pre>
+                        <div class="crono-action-bar">
+                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(80)">
+                                <i class="fa-solid fa-stopwatch"></i> Metrônomo (80 BPM)
+                            </button>
+                            <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(2)">
+                                <i class="fa-solid fa-chalkboard-user"></i> Praticar no Professor Virtual
+                            </button>
+                        </div>
                     </div>
                 </article>
 
-                <!-- Blitzkrieg Bop -->
-                <article class="tab-box">
+                <!-- Exercício 4: Independência Motora Fina (Padrão 1-3-2-4) -->
+                <article class="tab-box ex-card" data-category="digitacao">
                     <div class="tab-title-bar">
-                        <i class="fa-solid fa-skull"></i>
-                        <h3 class="tab-title">Exercício Módulo 2: Blitzkrieg Bop</h3>
+                        <div class="tab-title-group">
+                            <i class="fa-solid fa-hand" style="color: #a855f7;"></i>
+                            <h3 class="tab-title">4. Independência dos 4 Dedos (Padrão 1-3-2-4)</h3>
+                            <span class="badge normal" style="margin-left: 8px;">NORMAL 🟡</span>
+                            <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
+                        </div>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"><strong>Como
-                                executar:</strong> Treino focado em resistência de Power Chords na 6ª e 5ª cordas.</p>
-                        <pre>
-  A5                D5         E5
-e|-----------------|----------|----------|
-B|-----------------|----------|----------|
-G|-----------------|---7------|---9------|
-D|---7-------------|---7------|---9------|
-A|---7-------------|---5------|---7------|
-E|---5-------------|----------|----------|</pre>
-                    </div>
-                </article>
-
-                <!-- Troca de Acordes -->
-                <article class="tab-box">
-                    <div class="tab-title-bar">
-                        <i class="fa-solid fa-repeat"></i>
-                        <h3 class="tab-title">Exercício Módulo 2/3: Troca de Acordes</h3>
-                    </div>
-                    <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"><strong>Como
-                                executar:</strong> Exercício "Monta e Desmonta". Foque em não deixar cordas abafadas.
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                            <strong>Mão Esquerda:</strong> Treino clássico de Troy Stetina. Quebra o vício de movimentar os dedos 3 e 4 juntos em bloco, fortalecendo a independência individual de cada tendão.
                         </p>
-                        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-                            <div
-                                style="flex: 1; min-width: 200px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); padding: 15px; border-radius: 6px; text-align: center;">
+                        <pre style="overflow-x: auto;">
+e|---------------------------------------------------------1-3-2-4-|
+B|-------------------------------------------------1-3-2-4---------|
+G|-----------------------------------------1-3-2-4-----------------|
+D|---------------------------------1-3-2-4-------------------------|
+A|-------------------------1-3-2-4---------------------------------|
+E|-----------------1-3-2-4-----------------------------------------|</pre>
+                        <div class="crono-action-bar">
+                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(65)">
+                                <i class="fa-solid fa-stopwatch"></i> Metrônomo (65 BPM)
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Exercício 5: Ligados Fluidos (Hammer-on & Pull-off) -->
+                <article class="tab-box ex-card" data-category="digitacao">
+                    <div class="tab-title-bar">
+                        <div class="tab-title-group">
+                            <i class="fa-solid fa-link" style="color: #ec4899;"></i>
+                            <h3 class="tab-title">5. Ligados Fluidos (Hammer-on 'h' & Pull-off 'p')</h3>
+                            <span class="badge normal" style="margin-left: 8px;">NORMAL 🟡</span>
+                            <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
+                        </div>
+                    </div>
+                    <div class="tab-content">
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                            <strong>Técnica:</strong> No <strong>Hammer-on</strong>, bata a ponta do dedo com firmeza como um martelo. No <strong>Pull-off</strong>, dê um leve "beliscão" para baixo ao soltar para fazer a nota soada vibrar sem nova palhetada.
+                        </p>
+                        <pre style="overflow-x: auto;">
+      h       p       h   p       h       p       h   p
+e|---5h7-----7p5-----5h7p5-------|---7h9-----9p7-----7h9p7---------|
+B|---5h7-----7p5-----5h7p5-------|---7h9-----9p7-----7h9p7---------|
+G|-------------------------------|---------------------------------|
+D|-------------------------------|---------------------------------|
+A|-------------------------------|---------------------------------|
+E|-------------------------------|---------------------------------|</pre>
+                        <div class="crono-action-bar">
+                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(75)">
+                                <i class="fa-solid fa-stopwatch"></i> Metrônomo (75 BPM)
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Exercício 6: Power Chords & Palm Muting (Blitzkrieg Bop) -->
+                <article class="tab-box ex-card" data-category="ritmo">
+                    <div class="tab-title-bar">
+                        <div class="tab-title-group">
+                            <i class="fa-solid fa-skull" style="color: #ef4444;"></i>
+                            <h3 class="tab-title">6. Power Chords & Palm Muting Cerrado (Blitzkrieg Bop)</h3>
+                            <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
+                            <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
+                        </div>
+                    </div>
+                    <div class="tab-content">
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                            <strong>Palm Mute (P.M.):</strong> Apoie a borda carnuda da palma da mão direita bem em cima dos carrinhos da ponte. A palhetada deve soar percussiva, pesada e abafada:
+                        </p>
+                        <pre style="overflow-x: auto;">
+  A5 (P.M.)--------|    D5 (P.M.)----|   E5 (P.M.)----|
+e|-----------------|------------------|------------------|
+B|-----------------|------------------|------------------|
+G|-----------------|---7--7--7--7-----|---9--9--9--9-----|
+D|---7--7--7--7----|---7--7--7--7-----|---9--9--9--9-----|
+A|---7--7--7--7----|---5--5--5--5-----|---7--7--7--7-----|
+E|---5--5--5--5----|------------------|------------------|</pre>
+                        <div class="crono-action-bar">
+                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(95)">
+                                <i class="fa-solid fa-stopwatch"></i> Metrônomo (95 BPM)
+                            </button>
+                            <button class="crono-action-btn btn-trainer" onclick="openChordInTrainer('A5')">
+                                <i class="fa-solid fa-guitar"></i> Treinar Power Chords no Treinador
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Exercício 7: Troca Ágil de Acordes (Monta e Desmonta) -->
+                <article class="tab-box ex-card" data-category="acordes">
+                    <div class="tab-title-bar">
+                        <div class="tab-title-group">
+                            <i class="fa-solid fa-repeat" style="color: #10b981;"></i>
+                            <h3 class="tab-title">7. Troca Ágil de Acordes: O Método "Monta e Desmonta"</h3>
+                            <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
+                            <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
+                        </div>
+                    </div>
+                    <div class="tab-content">
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                            <strong>Mecânica:</strong> Monte o acorde, toque corda a corda para checar clareza, levante a mão do braço abrindo os dedos no ar e monte o próximo acorde pousando todos os dedos <em>simultaneamente</em>.
+                        </p>
+                        <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 12px;">
+                            <div style="flex: 1; min-width: 200px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); padding: 15px; border-radius: 8px; text-align: center;">
                                 <h4 style="color: var(--accent-color); margin-bottom: 5px;">Módulo 2 (Am ➔ Em)</h4>
-                                <span class="badge" style="background: var(--primary-color); font-size: 0.75rem;">Foco:
-                                    Dedo 2 e 3 descem 1 corda</span>
+                                <span class="badge" style="background: var(--primary-color); font-size: 0.75rem;">Foco: Dedo 2 e 3 sobem 1 corda</span>
                             </div>
-                            <div
-                                style="flex: 1; min-width: 200px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); padding: 15px; border-radius: 6px; text-align: center;">
+                            <div style="flex: 1; min-width: 200px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); padding: 15px; border-radius: 8px; text-align: center;">
                                 <h4 style="color: var(--accent-color); margin-bottom: 5px;">Módulo 3 (C ➔ G)</h4>
-                                <span class="badge" style="background: var(--primary-color); font-size: 0.75rem;">Foco:
-                                    Postura arqueada dos dedos</span>
+                                <span class="badge" style="background: var(--primary-color); font-size: 0.75rem;">Foco: Postura arqueada dos dedos</span>
                             </div>
+                        </div>
+                        <div class="crono-action-bar">
+                            <button class="crono-action-btn btn-trainer" onclick="openChordInTrainer('Am')">
+                                <i class="fa-solid fa-crosshairs"></i> Testar [Am] no Treinador
+                            </button>
+                            <button class="crono-action-btn btn-trainer" onclick="openChordInTrainer('C')">
+                                <i class="fa-solid fa-crosshairs"></i> Testar [C] no Treinador
+                            </button>
+                            <button class="crono-action-btn btn-teacher" onclick="showTab('cronograma')">
+                                <i class="fa-solid fa-stopwatch"></i> Ir para o Desafio de 1 Minuto no Cronograma
+                            </button>
                         </div>
                     </div>
                 </article>
@@ -1882,16 +2052,23 @@ E|---5-------------|----------|----------|</pre>
                 </p>
             </header>
 
-            <h2
-                style="color: var(--primary-color); margin: 2rem 0 1rem; font-size: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">
-                Níveis de Dificuldade
-            </h2>
-
-            <div style="display: flex; gap: 10px; margin-bottom: 2rem; flex-wrap: wrap;">
-                <button class="nav-btn rep-btn active" id="btn-rep-easy" onclick="showRep('easy')">Iniciante 🟢</button>
-                <button class="nav-btn rep-btn" id="btn-rep-normal" onclick="showRep('normal')">Intermediário
-                    🟡</button>
-                <button class="nav-btn rep-btn" id="btn-rep-hard" onclick="showRep('hard')">Avançado 🔴</button>
+            <!-- Barra de Filtros e Busca no Repertório -->
+            <div class="riff-controls-bar" style="margin-bottom: 25px;">
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="nav-btn rep-btn active" id="btn-rep-easy" onclick="showRep('easy')">
+                        <i class="fa-solid fa-seedling"></i> Iniciante 🟢 (20)
+                    </button>
+                    <button class="nav-btn rep-btn" id="btn-rep-normal" onclick="showRep('normal')">
+                        <i class="fa-solid fa-bolt"></i> Intermediário 🟡 (19)
+                    </button>
+                    <button class="nav-btn rep-btn" id="btn-rep-hard" onclick="showRep('hard')">
+                        <i class="fa-solid fa-fire"></i> Avançado 🔴 (3)
+                    </button>
+                </div>
+                <div class="riff-search-wrapper">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="rep-search-input" class="riff-search-input" placeholder="Buscar música ou artista no repertório..." oninput="searchRepertorio()">
+                </div>
             </div>
 
             <!-- TAB EASY -->
@@ -1941,7 +2118,12 @@ D|--2--2--3--5--5--3--2----|-----------2---------------|
 A|-----------------------5-|--3--3--5-----5--3--3------| 
 E|-------------------------|---------------------------|</pre>
                         </div>
-                    </article>
+                    
+                            <div class="crono-action-bar">
+                                <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(90)">
+                                    <i class="fa-solid fa-stopwatch"></i> Metrônomo (90 BPM)
+                                </button>
+                            </div></article>
                 </div>
 
                 <div class="tab-grid" style="margin-bottom: 1.5rem;">
@@ -1972,7 +2154,15 @@ D|-----0-----3-----5-------3-----0-------------------------|
 A|---------------------------------------------------------|
 E|---------------------------------------------------------|</pre>
                         </div>
-                    </article>
+                    
+                            <div class="crono-action-bar">
+                                <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(112)">
+                                    <i class="fa-solid fa-stopwatch"></i> Metrônomo (112 BPM)
+                                </button>
+                                <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(1)">
+                                    <i class="fa-solid fa-chalkboard-user"></i> Professor Virtual
+                                </button>
+                            </div></article>
                 </div>
                 <div class="tab-grid" style="margin-bottom: 1.5rem;">
                     <article class="tab-box">
@@ -2059,7 +2249,15 @@ D|-------------------------|
 A|-7----7--10--7--5--3---2-|
 E|-------------------------|</pre>
                         </div>
-                    </article>
+                    
+                            <div class="crono-action-bar">
+                                <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(85)">
+                                    <i class="fa-solid fa-stopwatch"></i> Metrônomo (85 BPM)
+                                </button>
+                                <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(3)">
+                                    <i class="fa-solid fa-chalkboard-user"></i> Professor Virtual
+                                </button>
+                            </div></article>
                 </div>
                 <div class="tab-grid" style="margin-bottom: 1.5rem;">
                     <article class="tab-box">
@@ -2085,7 +2283,15 @@ D|----------------------------|----------------------------|
 A|---------------0-----0------|-----------2--------2-------|
 E|---0--0--1--2-----2-----2---|--2--1--0-----0--0-----0----|</pre>
                         </div>
-                    </article>
+                    
+                            <div class="crono-action-bar">
+                                <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(120)">
+                                    <i class="fa-solid fa-stopwatch"></i> Metrônomo (120 BPM)
+                                </button>
+                                <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(2)">
+                                    <i class="fa-solid fa-chalkboard-user"></i> Professor Virtual
+                                </button>
+                            </div></article>
                 </div>
                 <div class="tab-grid" style="margin-bottom: 1.5rem;">
                     <article class="tab-box">
@@ -2652,7 +2858,12 @@ D|---------7--7--7--14--14--14--------------|
 A|-7--7--7---------------------14--14--14-14| 
 E|------------------------------------------|</pre>
                         </div>
-                    </article>
+                    
+                            <div class="crono-action-bar">
+                                <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(123)">
+                                    <i class="fa-solid fa-stopwatch"></i> Metrônomo (123 BPM)
+                                </button>
+                            </div></article>
                 </div>
                 <div class="tab-grid" style="margin-bottom: 1.5rem;">
                     <article class="tab-box">
@@ -2903,7 +3114,15 @@ Progressão: Bm &bull; C &bull; D &bull; E (1ª vez)  |  Bm &bull; C &bull; D (2
 
 Dica de transição: No Bm você pode usar pestana na casa 2 (x24432) ou a versão simplificada Bm7 (x20230).</pre>
                         </div>
-                    </article>
+                    
+                            <div class="crono-action-bar">
+                                <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(65)">
+                                    <i class="fa-solid fa-stopwatch"></i> Metrônomo (65 BPM)
+                                </button>
+                                <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(0)">
+                                    <i class="fa-solid fa-chalkboard-user"></i> Professor Virtual
+                                </button>
+                            </div></article>
                 </div>
 
             
@@ -3113,7 +3332,12 @@ D|---5-6-7-------7--------------7-7-------7--5-7-7-------------2-----------|
 A|-7-------7----------------------------------------5-7--3-5--0--0---------|
 E|-------------------------------------------------------------------------|</pre>
                         </div>
-                    </article>
+                    
+                            <div class="crono-action-bar">
+                                <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(82)">
+                                    <i class="fa-solid fa-stopwatch"></i> Metrônomo (82 BPM)
+                                </button>
+                            </div></article>
                 </div>
 
 
@@ -3141,7 +3365,12 @@ D|-------5---------------|
 A|----7-----------7------|
 E|-0--------6--5-----0---|</pre>
                         </div>
-                    </article>
+                    
+                            <div class="crono-action-bar">
+                                <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(123)">
+                                    <i class="fa-solid fa-stopwatch"></i> Metrônomo (123 BPM)
+                                </button>
+                            </div></article>
                 </div>
                 <div class="tab-grid" style="margin-bottom: 1.5rem;">
                     <article class="tab-box">
@@ -3176,7 +3405,12 @@ D|------------5--2------2h4----2----------------------|
 A|---------2----------------------5-------------------| 
 E|----------------------------------------------------|</pre>
                         </div>
-                    </article>
+                    
+                            <div class="crono-action-bar">
+                                <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(138)">
+                                    <i class="fa-solid fa-stopwatch"></i> Metrônomo (138 BPM)
+                                </button>
+                            </div></article>
                 </div>
 
 
@@ -3252,11 +3486,14 @@ E|----------------------------------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(80)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 80 BPM (Orig: 112)
                             </span>
-                        </div>
+                        
+                            <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(1)" style="padding: 4px 10px; font-size: 11.5px;" title="Praticar nota a nota com feedback no Professor Virtual">
+                                <i class="fa-solid fa-chalkboard-user"></i> Professor Virtual
+                            </button></div>
                     </header>
                     <div class="riff-body">
                         <div class="riff-tab-block">
-                            <pre class="riff-pre">[Versão 1 Corda - Método Vini Ambrose (PDF Oficial)]:
+                            <pre class="riff-pre">[Versão 1 Corda - GuitarPulse Didático]:
 e|---------------------------------------------------------|
 B|---------------------------------------------------------|
 G|-----0-----3-----5-------0-----3-----6--5----------------|
@@ -3319,7 +3556,10 @@ E|---------------------------------------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(90)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 90 BPM (Orig: 120)
                             </span>
-                        </div>
+                        
+                            <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(3)" style="padding: 4px 10px; font-size: 11.5px;" title="Praticar nota a nota com feedback no Professor Virtual">
+                                <i class="fa-solid fa-chalkboard-user"></i> Professor Virtual
+                            </button></div>
                     </header>
                     <div class="riff-body">
                         <div class="riff-tab-block">
@@ -3372,7 +3612,10 @@ E|---------------------------------------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(85)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 85 BPM (Orig: 120)
                             </span>
-                        </div>
+                        
+                            <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(2)" style="padding: 4px 10px; font-size: 11.5px;" title="Praticar nota a nota com feedback no Professor Virtual">
+                                <i class="fa-solid fa-chalkboard-user"></i> Professor Virtual
+                            </button></div>
                     </header>
                     <div class="riff-body">
                         <div class="riff-tab-block">
@@ -3585,7 +3828,7 @@ E|-----------------------------------------------4---------|
                     </header>
                     <div class="riff-body">
                         <div class="riff-tab-block">
-                            <pre class="riff-pre">[Riff Principal de Abertura - Método Vini Ambrose (PDF Oficial)]:
+                            <pre class="riff-pre">[Riff Principal de Abertura]:
 e|---------------------------------------------------------|
 B|---------------------------------------------------------|
 G|---------------------------------------------------------|
@@ -3757,7 +4000,7 @@ E|---3-------3-------0-------------------------------0-----|</pre>
                     </header>
                     <div class="riff-body">
                         <div class="riff-tab-block">
-                            <pre class="riff-pre">[Parte 1 (Intro Melódica) - Método Vini Ambrose (PDF Oficial)]:
+                            <pre class="riff-pre">[Parte 1 (Intro Melódica)]:
 e|-----------------------0---|-----------------------0-----|
 B|-------2-------2---3-------|-------2-------2---3---------|
 G|---------------------------|-----------------------------|
@@ -3898,7 +4141,7 @@ E|---0---4-------------------------------------------------|</pre>
                     </header>
                     <div class="riff-body">
                         <div class="riff-tab-block">
-                            <pre class="riff-pre">[Melodia da Introdução - Método Vini Ambrose (PDF Oficial)]:
+                            <pre class="riff-pre">[Melodia da Introdução]:
 e|-------------------14------17--16----------17--16--------|
 B|-------14--17--14------------------14--17----------17----|
 G|---------------------------------------------------------|
@@ -4499,7 +4742,7 @@ E|---0---0-0-----3---3-3-----5-5---------------------------|</pre>
                     </header>
                     <div class="riff-body">
                         <div class="riff-tab-block">
-                            <pre class="riff-pre">[Melodia da Introdução - Método Vini Ambrose (PDF Oficial)]:
+                            <pre class="riff-pre">[Melodia da Introdução]:
 e|---------------------------------------------------------|
 B|---------------------------------------------------------|
 G|---7---6---5---4-------------------7---------------------|
@@ -4701,7 +4944,10 @@ E|----------------------------------------------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(65)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 65 BPM
                             </span>
-                        </div>
+                        
+                            <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(0)" style="padding: 4px 10px; font-size: 11.5px;" title="Praticar nota a nota com feedback no Professor Virtual">
+                                <i class="fa-solid fa-chalkboard-user"></i> Professor Virtual
+                            </button></div>
                     </header>
                     <div class="riff-body">
                         <div class="riff-tab-block">
@@ -5049,7 +5295,10 @@ E|-------------------------------------------------------------------------|</pr
                             <span class="riff-bpm-tag" onclick="setRiffBpm(116)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 116 BPM (Estudo: 75)
                             </span>
-                        </div>
+                        
+                            <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(4)" style="padding: 4px 10px; font-size: 11.5px;" title="Praticar nota a nota com feedback no Professor Virtual">
+                                <i class="fa-solid fa-chalkboard-user"></i> Professor Virtual
+                            </button></div>
                     </header>
                     <div class="riff-body">
                         <div class="riff-tab-block">
@@ -5095,7 +5344,10 @@ E|----1--1-1-X-X-X--------------------4--4-4-X-X-X-----------------|</pre>
                             <span class="riff-bpm-tag" onclick="setRiffBpm(105)" title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> 105 BPM (Estudo: 70)
                             </span>
-                        </div>
+                        
+                            <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(5)" style="padding: 4px 10px; font-size: 11.5px;" title="Praticar nota a nota com feedback no Professor Virtual">
+                                <i class="fa-solid fa-chalkboard-user"></i> Professor Virtual
+                            </button></div>
                     </header>
                     <div class="riff-body">
                         <div class="riff-tab-block">

@@ -127,6 +127,61 @@ function applyRiffFilters() {
     });
 }
 
+// ========================================================
+// Exercícios Técnicos: Filtros por Categoria e Busca
+// ========================================================
+let currentExFilter = 'all';
+
+function filterExercicios(cat, btn) {
+    currentExFilter = cat;
+    document.querySelectorAll('#exercicios .riff-filter-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    applyExFilters();
+}
+
+function searchExercicios() {
+    applyExFilters();
+}
+
+function applyExFilters() {
+    const searchInput = document.getElementById('ex-search-input');
+    const searchVal = (searchInput ? searchInput.value : '').toLowerCase().trim();
+    const cards = document.querySelectorAll('#exercicios .ex-card');
+
+    cards.forEach(card => {
+        const category = card.getAttribute('data-category') || '';
+        const title = (card.querySelector('.tab-title') ? card.querySelector('.tab-title').innerText : '').toLowerCase();
+        const content = card.innerText.toLowerCase();
+
+        const matchesCat = (currentExFilter === 'all') || (category === currentExFilter);
+        const matchesSearch = !searchVal || title.includes(searchVal) || content.includes(searchVal);
+
+        if (matchesCat && matchesSearch) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+// ========================================================
+// Repertório: Busca Instantânea
+// ========================================================
+function searchRepertorio() {
+    const input = document.getElementById('rep-search-input');
+    const val = (input ? input.value : '').toLowerCase().trim();
+    const articles = document.querySelectorAll('#repertorio .tab-box');
+
+    articles.forEach(art => {
+        const text = art.innerText.toLowerCase();
+        if (!val || text.includes(val)) {
+            art.style.display = 'block';
+        } else {
+            art.style.display = 'none';
+        }
+    });
+}
+
 // Metrônomo com Web Audio API
 let audioCtx = null;
 let metroBpm = 100;
