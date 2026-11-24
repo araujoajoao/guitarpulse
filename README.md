@@ -29,7 +29,6 @@ O **GuitarPulse** é um hub de aprendizado acelerado e prática diária para gui
 - ⚡ **42 Riffs Icônicos & Metrônomo One-Click:** Clássicos do Rock, Heavy Metal, Grunge e Nu Metal tabulados com os 4 Eixos Didáticos.
 - 🤖 **Guitar Teacher Interativo:** Treinador com feedback em tempo real via **Web MIDI** e microfone (**Autocorrelação Espectral**).
 - 🎯 **Afinador & Treinador de Acordes:** Módulo dedicado com osciloscópio e síntese física de cordas.
-- 📚 **Biblioteca Oficial:** Apostilas e guias teóricos essenciais para download e consulta.
 
 ---
 
@@ -91,11 +90,6 @@ Módulo especializado ([treinador_acordes.html](https://guitarpulse-smoky.vercel
 - Verificação corda a corda do acorde com detecção espectral via microfone.
 - Osciloscópio visual em tempo real com controle de ganho de entrada.
 - Síntese física de cordas de nylon e aço.
-
----
-
-### 7. 📚 Biblioteca de Materiais Oficiais
-Acesso a mais de 45 apostilas, métodos e tablaturas em PDF com visualização e download em um clique.
 
 ---
 

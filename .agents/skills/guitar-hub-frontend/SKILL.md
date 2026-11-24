@@ -21,7 +21,7 @@ Este documento define as regras de estilo, design, didática e o **Sistema do Pr
 
 ## 2. Estrutura e Navegação (HTML/JS)
 - **Single Page Application (SPA):** Evite recarregamentos de página. O fluxo principal é gerenciado via Javascript com sistemas de abas:
-  - Navegação global: `showTab('cronograma')`, `showTab('exercicios')`, `showTab('dicionario')`, `showTab('repertorio')`, `showTab('iconic-riffs')`, `showTab('biblioteca')`.
+  - Navegação global: `showTab('cronograma')`, `showTab('exercicios')`, `showTab('dicionario')`, `showTab('repertorio')`, `showTab('iconic-riffs')`, `showTab('guitar-teacher')`.
   - Sub-abas de cronograma: `showCrono('1')`, `showCrono('2')`, etc.
   - Sub-abas de repertório: `showRep('easy')`, `showRep('normal')`, `showRep('hard')`.
 - **Navegação Unificada:** Minimize a complexidade. A teoria deve estar integrada à aba da prática correspondente (ex: Dia 1 = Teoria + Exercícios) para centralizar a atenção do aluno.
