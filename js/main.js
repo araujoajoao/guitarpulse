@@ -1,30 +1,37 @@
 function showTab(tabId) {
-    if (tabId === 'treinador') {
-        window.location.href = 'treinador_acordes.html';
-        return;
-    }
-
-    document.querySelectorAll('.card').forEach(card => {
-        card.classList.remove('active');
-        card.style.opacity = '0';
-    });
-    document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
-    
+    const cards = document.querySelectorAll('.card');
     const targetCard = document.getElementById(tabId);
-    if (targetCard) {
-        targetCard.classList.add('active');
-        void targetCard.offsetWidth;
-        targetCard.style.opacity = '1';
-    }
-    
-    document.querySelectorAll(".nav-link[onclick*='" + tabId + "']").forEach(el => el.classList.add('active'));
+    if (!targetCard) return;
 
-    // Inicialização do Professor Virtual
+    // Desativa abas anteriores
+    cards.forEach(card => {
+        card.classList.remove('active');
+        card.style.opacity = '';
+    });
+
+    // Atualiza links de navegação ativos
+    document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+    document.querySelectorAll(`.nav-link[onclick*="'${tabId}'"]`).forEach(el => el.classList.add('active'));
+
+    // Ativa aba alvo com animação CSS suave
+    targetCard.classList.add('active');
+
+    // Scroll suave para o topo caso a página esteja rolada
+    if (window.scrollY > 80) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Inicialização do Professor Virtual quando a aba for selecionada
     if (tabId === 'guitar-teacher' && window.guitarTeacher) {
         window.guitarTeacher.renderRiffSteps();
         if (!window.guitarTeacher.isFlatReady) {
             window.guitarTeacher.initFlatEmbed();
         }
+    }
+
+    // Atualiza hash da URL sem causar reload
+    if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, null, '#' + tabId);
     }
 }
 

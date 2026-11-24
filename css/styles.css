@@ -62,25 +62,38 @@
 
         .nav-links {
             display: flex;
-            gap: 25px;
+            gap: 8px;
+            align-items: center;
         }
 
         .nav-link {
-            color: rgba(255, 255, 255, 0.6);
+            color: rgba(255, 255, 255, 0.65);
             text-decoration: none;
-            font-size: 12px;
+            font-size: 13px;
             letter-spacing: -0.01em;
             cursor: pointer;
-            transition: color 0.3s ease;
+            padding: 7px 13px;
+            border-radius: 8px;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: transparent;
         }
 
         .nav-link:hover {
             color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-1px);
         }
 
         .nav-link.active {
             color: #fff;
             font-weight: 600;
+            background: rgba(0, 242, 254, 0.15);
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            box-shadow: 0 0 16px rgba(0, 242, 254, 0.2);
         }
 
         /* Área Principal */
@@ -93,20 +106,46 @@
             box-sizing: border-box;
         }
 
-        /* Fixed the animation jump by removing the translate */
+        /* Transição fluida entre abas principais */
         .card {
             display: none;
             opacity: 0;
-            animation: fadein 0.3s ease forwards;
-        }
-
-        @keyframes fadein {
-            from { opacity: 0; }
-            to { opacity: 1; }
+            transform: translateY(10px);
+            transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
         }
 
         .card.active {
             display: block;
+            animation: tabFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes tabFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Animações suaves para sub-abas (Cronograma, Repertório, Dicionário) */
+        .crono-view, .rep-view, .dic-view {
+            animation: subTabFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            will-change: opacity, transform;
+        }
+
+        @keyframes subTabFade {
+            0% {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .card-header {

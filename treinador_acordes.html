@@ -14,7 +14,26 @@
   <link rel="shortcut icon" href="favicon.ico">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;600&family=New+Rocker&display=swap">
+  <script>
+    if (window.self !== window.top || window.location.search.includes('embed=true')) {
+      document.documentElement.classList.add('is-embedded');
+      window.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('a[href^="index.html#"]').forEach(a => {
+          a.addEventListener('click', (e) => {
+            if (window.top && window.top.showTab) {
+              e.preventDefault();
+              const tab = a.getAttribute('href').split('#')[1];
+              window.top.showTab(tab);
+            }
+          });
+        });
+      });
+    }
+  </script>
   <style>
+    .is-embedded .global-nav { display: none !important; }
+    .is-embedded body { background: transparent !important; padding-top: 0 !important; }
+    .is-embedded .container { padding-top: 10px !important; max-width: 100% !important; }
     :root {
       --primary: #007aff;
       --primary-hover: #0062cc;
@@ -729,10 +748,10 @@
       <a class="nav-link" href="index.html#cronograma">Cronograma</a>
       <a class="nav-link" href="index.html#exercicios">Exercícios</a>
       <a class="nav-link" href="index.html#dicionario">Dicionário</a>
-      <a class="nav-link active" href="treinador_acordes.html">Treinador</a>
-      <a class="nav-link" href="index.html#guitar-teacher">Guitar Teacher</a>
       <a class="nav-link" href="index.html#repertorio">Repertório</a>
       <a class="nav-link" href="index.html#iconic-riffs">Iconic Riffs</a>
+      <a class="nav-link" href="index.html#guitar-teacher"><i class="fa-solid fa-chalkboard-user"></i> Guitar Teacher</a>
+      <a class="nav-link active" href="treinador_acordes.html"><i class="fa-solid fa-guitar"></i> Treinador</a>
     </div>
   </div>
 </header>
