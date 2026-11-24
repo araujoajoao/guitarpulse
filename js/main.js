@@ -53,18 +53,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-function showDic(nota) {
-    document.querySelectorAll('.dic-view').forEach(view => view.style.display = 'none');
-    document.querySelectorAll('.dic-btn').forEach(btn => {
-        btn.classList.remove('active');
-        btn.style.background = '';
-        btn.style.color = '';
-    });
-    
-    document.getElementById('dic-' + nota).style.display = 'grid'; 
-    document.getElementById('btn-dic-' + nota).classList.add('active');
-}
-
 function showRep(level) {
     document.querySelectorAll('.rep-view').forEach(view => view.style.display = 'none');
     document.querySelectorAll('.rep-btn').forEach(btn => {

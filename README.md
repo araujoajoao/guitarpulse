@@ -24,7 +24,6 @@ Acesse a plataforma diretamente pelo navegador (desktop ou mobile):
 O **GuitarPulse** é um hub de aprendizado acelerado e prática diária para guitarristas e violonistas. Desenvolvido sob as diretrizes do **Professor de Guitarra**, o ambiente reúne em uma interface única (*Tech Dark com Glassmorphism*) todo o ecossistema didático necessário para evoluir da iniciação à técnica avançada:
 
 - 📅 **Cronograma Diário de Treino:** Metodologia guiada passo a passo (60 min e versão express de 30 min).
-- 📖 **Dicionário CAGED Interativo:** Mapeamento visual das 5 fôrmas mestras em todo o braço do instrumento.
 - 🎼 **Central de Repertório Escalonado:** Músicas classificadas com rigor pedagógico em Iniciante, Médio e Avançado.
 - ⚡ **42 Riffs Icônicos & Metrônomo One-Click:** Clássicos do Rock, Heavy Metal, Grunge e Nu Metal tabulados com os 4 Eixos Didáticos.
 - 🤖 **Guitar Teacher Interativo:** Treinador com feedback em tempo real via **Web MIDI** e microfone (**Autocorrelação Espectral**).
@@ -44,15 +43,7 @@ Rotina estruturada em **5 Dias de Prática** balanceados para ganho de coordena�
 
 ---
 
-### 2. 📖 Dicionário de Acordes CAGED
-Visualizador interativo de acordes maiores, menores e com extensões baseado no sistema **CAGED**:
-- **5 Fôrmas Mestras:** C (Dó), A (Lá), G (Sol), E (Mi) e D (Ré).
-- **Diagramas Didáticos:** Casas demarcadas, dedos recomendados (1 ao 4), pestanas em destaque, cordas soltas (`o`) e cordas que não devem soar (`x`).
-- **Reprodução Sonora:** Ouça cada acorde dedilhado corda a corda ou batido com síntese de áudio realista.
-
----
-
-### 3. 🎼 Repertório Escalonado por Nível
+### 2. 🎼 Repertório Escalonado por Nível
 Todas as músicas possuem categorização didática visual com badges coloridas:
 
 - 🟢 **Iniciante (`easy`):** 1 a 2 cordas, fôrmas abertas sem pestana, casas 0 a 5, até 90 BPM.  
@@ -64,7 +55,7 @@ Todas as músicas possuem categorização didática visual com badges coloridas:
 
 ---
 
-### 4. ⚡ Catálogo de 42 Riffs Icônicos & Metrônomo Integrado
+### 3. ⚡ Catálogo de 42 Riffs Icônicos & Metrônomo Integrado
 Coleção completa dos riffs mais lendários do Rock, Heavy Metal, Grunge e Nu Metal tabulados e alinhados com o padrão Ultimate Guitar. Cada riff conta com:
 - **One-Click BPM:** Clique na badge de BPM para programar e acionar o metrônomo interativo instantaneamente.
 - **Os 4 Eixos Didáticos do Professor de Guitarra:**
@@ -75,7 +66,7 @@ Coleção completa dos riffs mais lendários do Rock, Heavy Metal, Grunge e Nu M
 
 ---
 
-### 5. 🤖 Mestre Virtual de Guitarra (Interativo)
+### 4. 🤖 Mestre Virtual de Guitarra (Interativo)
 Treinador com gamificação e correção em tempo real:
 - **Web MIDI API:** Conecte guitarras USB, pedaleiras e interfaces para captura instantânea de notas tocadas com sensibilidade (*velocity*).
 - **Detecção via Microfone:** Algoritmo nativo de **Autocorrelação Temporal** (65 Hz a 1100 Hz) que ouve e identifica a nota fundamental do seu violão ou guitarra acústica/amplificada sem fios.
@@ -84,7 +75,7 @@ Treinador com gamificação e correção em tempo real:
 
 ---
 
-### 6. 🎯 Afinador & Treinador de Acordes
+### 5. 🎯 Afinador & Treinador de Acordes
 Módulo especializado ([treinador_acordes.html](https://guitarpulse-smoky.vercel.app/treinador_acordes.html)):
 - Afinador cromático de alta precisão com indicador de centavos (cents) e frequência em Hertz (Hz).
 - Verificação corda a corda do acorde com detecção espectral via microfone.
