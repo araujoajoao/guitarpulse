@@ -75,13 +75,21 @@
     border-radius: 12px;
     padding: 16px 20px;
     font-size: 14px;
-    line-height: 1.55;
-    color: var(--text-color);
+    line-height: 1.65;
+    color: #e2e8f0;
     position: relative;
-    min-height: 70px;
-    display: flex;
-    align-items: center;
+    min-height: 64px;
+    display: block;
+    word-break: normal;
+    overflow-wrap: break-word;
+    white-space: normal;
     transition: all 0.3s ease;
+}
+
+.teacher-speech strong {
+    font-weight: 700;
+    color: #38bdf8;
+    display: inline;
 }
 
 .teacher-speech.success {

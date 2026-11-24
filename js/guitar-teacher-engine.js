@@ -487,7 +487,7 @@ class GuitarTeacherEngine {
         const avatarEl = document.getElementById('teacher-avatar-icon');
         if (!msgEl) return;
 
-        msgEl.innerHTML = msgHtml;
+        msgEl.innerHTML = `<p style="margin: 0; line-height: 1.65;">${msgHtml}</p>`;
         msgEl.className = `teacher-speech ${type}`;
 
         if (avatarEl) {
