@@ -21,6 +21,18 @@ function showTab(tabId) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // Inicialização do Treinador Nativo se for a aba dele
+    if (tabId === 'treinador' && typeof renderChordList === 'function') {
+        renderChordList();
+        if (typeof currentChord !== 'undefined' && currentChord) {
+            renderChordSVG(currentChord);
+            renderStringsTable(currentChord);
+        }
+        if (typeof drawRestingVisualizer === 'function') {
+            drawRestingVisualizer();
+        }
+    }
+
     // Inicialização do Professor Virtual quando a aba for selecionada
     if (tabId === 'guitar-teacher' && window.guitarTeacher) {
         window.guitarTeacher.renderRiffSteps();
