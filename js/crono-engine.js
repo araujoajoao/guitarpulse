@@ -8,6 +8,12 @@
     const STORAGE_KEY_PROGRESS = 'guitarpulse_crono_progress_v1';
     const STORAGE_KEY_MODE = 'guitarpulse_crono_mode_v1';
     const STORAGE_KEY_RECORDS = 'guitarpulse_crono_records_v1';
+    const STORAGE_KEY_EX = 'guitarpulse_ex_progress_v1';
+    const TOTAL_EXERCICIOS = 7;
+    let exProgress = {};
+    const STORAGE_KEY_RIFFS = 'guitarpulse_riffs_mastery_v1';
+    const TOTAL_RIFFS = 42;
+    let riffsMastery = {};
 
     // Definição de etapas por dia (5 etapas por dia)
     const DAY_STEPS = {
@@ -32,8 +38,8 @@
         isRunning: false
     };
 
-    // Inicialização ao carregar o DOM
-    window.addEventListener('DOMContentLoaded', () => {
+    // Inicialização ao carregar o DOM (seguro contra readyState)
+    function initAll() {
         loadState();
         renderAllProgress();
         applyMode(currentMode);
@@ -51,7 +57,13 @@
             updateRiffVisual('riff-' + i, !!riffsMastery['riff-' + i]);
         }
         updateRiffsHUD();
-    });
+    }
+
+    if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', initAll);
+    } else {
+        initAll();
+    }
 
     // Carrega dados do LocalStorage
     function loadState() {
@@ -503,9 +515,7 @@
     // ==========================================================================
     // Módulo: Treino Técnico Diário (Exercícios)
     // ==========================================================================
-    const STORAGE_KEY_EX = "guitarpulse_ex_progress_v1";
-    const TOTAL_EXERCICIOS = 7;
-    let exProgress = {};
+
 
     function loadExState() {
         try {
@@ -545,10 +555,10 @@
         if (btn) {
             if (isDone) {
                 btn.classList.add("checked");
-                btn.innerHTML = "<i class="fa-solid fa-circle-check"></i> Praticado Hoje!";
+                btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Praticado Hoje!';
             } else {
                 btn.classList.remove("checked");
-                btn.innerHTML = "<i class="fa-regular fa-circle-check"></i> Praticar Hoje";
+                btn.innerHTML = '<i class="fa-regular fa-circle-check"></i> Praticar Hoje';
             }
         }
     }
@@ -582,9 +592,7 @@
     // ==========================================================================
     // Módulo: Maestria de Riffs Icônicos
     // ==========================================================================
-    const STORAGE_KEY_RIFFS = "guitarpulse_riffs_mastery_v1";
-    const TOTAL_RIFFS = 42;
-    let riffsMastery = {};
+
 
     function loadRiffsState() {
         try {
@@ -624,10 +632,10 @@
         if (btn) {
             if (isDone) {
                 btn.classList.add("mastered");
-                btn.innerHTML = "<i class="fa-solid fa-trophy"></i> <span>Dominado!</span>";
+                btn.innerHTML = '<i class="fa-solid fa-trophy"></i> <span>Dominado!</span>';
             } else {
                 btn.classList.remove("mastered");
-                btn.innerHTML = "<i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>";
+                btn.innerHTML = '<i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>';
             }
         }
     }
