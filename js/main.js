@@ -36,9 +36,6 @@ function showTab(tabId) {
     // Inicialização do Professor Virtual quando a aba for selecionada
     if (tabId === 'guitar-teacher' && window.guitarTeacher) {
         window.guitarTeacher.renderRiffSteps();
-        if (!window.guitarTeacher.isFlatReady) {
-            window.guitarTeacher.initFlatEmbed();
-        }
     }
 
     // Atualiza hash da URL sem causar reload

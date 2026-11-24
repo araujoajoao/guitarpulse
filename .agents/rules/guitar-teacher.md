@@ -22,5 +22,5 @@ Toda vez que o usuário pedir para adicionar, editar ou postar uma nova música,
 4. **Retorno Didático ao Usuário:**
    - Explicar o motivo da classificação e apresentar as dicas de forma motivadora e clara.
 
-5. **Treino Interativo Híbrido (Web MIDI API + Flat.io Embed SDK):**
-   - A aba **Guitar Teacher** (`#guitar-teacher` em `index.html`) e o **Treinador de Acordes** (`treinador_acordes.html`) contam com integração com a **Web MIDI API** (para captura de notas/acordes/velocity em tempo real) e **Flat.io Embed SDK** (para partituras/tablaturas interativas com cursor sincronizado e áudio), além de fallback para microfone via Web Audio API. Mantenha essa infraestrutura sempre atualizada quando novos recursos interativos forem adicionados.
+5. **Treino Interativo Nativo (Web MIDI API & Web Audio API / Microfone):**
+   - A aba **Guitar Teacher** (`#guitar-teacher` em `index.html`) e o **Treinador de Acordes** (`#treinador`) contam com integração nativa com a **Web MIDI API** (para captura de notas/acordes/velocity em tempo real) e **Detecção por Microfone (Web Audio API)** com visualização interativa nota a nota e braço digital em tempo real. Mantenha essa infraestrutura sempre atualizada quando novos recursos interativos forem adicionados.

@@ -14,5 +14,5 @@ Sempre que for adicionada, editada ou postada qualquer nova música, riff ou tab
 3. **Sincronização Dupla:**
    - Inserir na sub-aba apropriada de `#repertorio` (`rep-easy`, `rep-normal` ou `rep-hard`).
    - Inserir o card em `#iconic-riffs` com tags de tom e BPM para o metrônomo interativo, grid de dicas e atualização dos contadores de filtro.
-4. **Treinador Interativo Híbrido (Web MIDI API & Flat.io Embed SDK):**
-   - O projeto possui o módulo de feedback em tempo real com **Web MIDI API** e **Flat.io Embed** em `#guitar-teacher` e no `treinador_acordes.html`.
+4. **Treinador Interativo Nativo (Web MIDI API & Web Audio API / Microfone):**
+   - O projeto possui o módulo de feedback em tempo real com **Web MIDI API** e detecção por **Microfone** em `#guitar-teacher` e no módulo `#treinador` (SPA nativa).
