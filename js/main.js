@@ -354,3 +354,22 @@ function tapTempo() {
     }
 }
 
+
+
+// ==========================================================================
+// Exportações Globais Seguras para Handlers Inline do HTML
+// ==========================================================================
+window.showTab = showTab;
+window.showCrono = showCrono;
+window.showRep = showRep;
+window.filterIconicRiffs = filterIconicRiffs;
+window.searchIconicRiffs = searchIconicRiffs;
+window.filterExercicios = filterExercicios;
+window.searchExercicios = searchExercicios;
+window.searchRepertorio = searchRepertorio;
+window.updateMetroBpm = updateMetroBpm;
+window.toggleMetronome = toggleMetronome;
+window.startMetronome = startMetronome;
+window.tapTempo = tapTempo;
+window.setRiffBpm = setRiffBpm;
+window.selectRiffTab = selectRiffTab;
