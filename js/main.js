@@ -219,7 +219,7 @@ function searchRepertorio() {
 }
 
 // Metrônomo com Web Audio API
-let audioCtx = null;
+let metroAudioCtx = null;
 let metroBpm = 100;
 let isMetroPlaying = false;
 let metroInterval = null;
@@ -227,31 +227,32 @@ let metroBeatCount = 0;
 let tapTimes = [];
 
 function initAudioContext() {
-    if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContext();
+    if (!metroAudioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        metroAudioCtx = new AudioContextClass();
     }
-    if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+    if (metroAudioCtx.state === 'suspended') {
+        metroAudioCtx.resume();
     }
+    return metroAudioCtx;
 }
 
 function playClick(accent = false) {
-    initAudioContext();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+    const ctx = initAudioContext();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
 
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(accent ? 1200 : 800, audioCtx.currentTime);
+    osc.frequency.setValueAtTime(accent ? 1200 : 800, ctx.currentTime);
 
-    gain.gain.setValueAtTime(1, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+    gain.gain.setValueAtTime(1, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
 
     osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    gain.connect(ctx.destination);
 
     osc.start();
-    osc.stop(audioCtx.currentTime + 0.05);
+    osc.stop(ctx.currentTime + 0.05);
 
     // Efeito visual no indicador de pulso
     const pulseDot = document.getElementById('metro-pulse');
