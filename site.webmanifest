@@ -1,0 +1,21 @@
+{
+  "name": "GuitarPulse",
+  "short_name": "GuitarPulse",
+  "description": "Plataforma Interativa de Guitarra - Do Zero ao Avançado",
+  "icons": [
+    {
+      "src": "assets/favicon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/favicon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0a0c",
+  "theme_color": "#00f2fe"
+}
