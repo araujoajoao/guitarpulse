@@ -22,14 +22,18 @@ function showTab(tabId) {
     }
 
     // Inicialização do Treinador Nativo se for a aba dele
-    if (tabId === 'treinador' && typeof renderChordList === 'function') {
-        renderChordList();
-        if (typeof currentChord !== 'undefined' && currentChord) {
-            renderChordSVG(currentChord);
-            renderStringsTable(currentChord);
-        }
-        if (typeof drawRestingVisualizer === 'function') {
-            drawRestingVisualizer();
+    if (tabId === 'treinador') {
+        if (typeof initTrainer === 'function') {
+            initTrainer();
+        } else if (typeof renderChordList === 'function') {
+            renderChordList();
+            if (typeof currentChord !== 'undefined' && currentChord) {
+                if (typeof renderChordSVG === 'function') renderChordSVG(currentChord);
+                if (typeof renderStringsTable === 'function') renderStringsTable(currentChord);
+            }
+            if (typeof drawRestingVisualizer === 'function') {
+                drawRestingVisualizer();
+            }
         }
     }
 

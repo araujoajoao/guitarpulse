@@ -407,6 +407,9 @@
                     c.name.toLowerCase().startsWith(target)
                 );
                 if (found) {
+                    if (typeof filterCategory === 'function') {
+                        filterCategory('all');
+                    }
                     selectChord(found.id);
                     if (typeof renderChordList === 'function') renderChordList();
                     showCronoToast(`Acorde ${found.name} carregado no Treinador!`, 'success');

@@ -1,5 +1,4 @@
 const CHORDS = [{"id": "c_maj", "name": "C", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [-1, 3, 2, 0, 1, 0], "fingers": [0, 3, 2, 0, 1, 0], "notes": ["-", "C", "E", "G", "C", "E"], "rootString": 5, "startFret": 1, "pitchClasses": [0, 4, 7]}, {"id": "d_maj", "name": "D", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [-1, -1, 0, 2, 3, 2], "fingers": [0, 0, 0, 1, 3, 2], "notes": ["-", "-", "D", "A", "D", "F#"], "rootString": 4, "startFret": 1, "pitchClasses": [2, 6, 9]}, {"id": "e_maj", "name": "E", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [0, 2, 2, 1, 0, 0], "fingers": [0, 2, 3, 1, 0, 0], "notes": ["E", "B", "E", "G#", "B", "E"], "rootString": 6, "startFret": 1, "pitchClasses": [4, 8, 11]}, {"id": "f_maj", "name": "F", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [1, 3, 3, 2, 1, 1], "fingers": [1, 3, 4, 2, 1, 1], "barre": {"fret": 1, "start": 0, "end": 5}, "notes": ["F", "C", "F", "A", "C", "F"], "rootString": 6, "startFret": 1, "pitchClasses": [5, 9, 0]}, {"id": "g_maj", "name": "G", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [3, 2, 0, 0, 3, 3], "fingers": [2, 1, 0, 0, 3, 4], "notes": ["G", "B", "D", "G", "D", "G"], "rootString": 6, "startFret": 1, "pitchClasses": [7, 11, 2]}, {"id": "a_maj", "name": "A", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [-1, 0, 2, 2, 2, 0], "fingers": [0, 0, 1, 2, 3, 0], "notes": ["-", "A", "E", "A", "C#", "E"], "rootString": 5, "startFret": 1, "pitchClasses": [9, 1, 4]}, {"id": "b_maj", "name": "B", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [-1, 2, 4, 4, 4, 2], "fingers": [0, 1, 2, 3, 4, 1], "barre": {"fret": 2, "start": 1, "end": 5}, "notes": ["-", "B", "F#", "B", "D#", "F#"], "rootString": 5, "startFret": 2, "pitchClasses": [11, 3, 6]}, {"id": "cs_maj", "name": "C# ou Db", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [-1, 4, 3, 1, 2, 1], "fingers": [0, 4, 3, 1, 2, 1], "barre": {"fret": 1, "start": 3, "end": 5}, "notes": ["-", "C#", "F", "G#", "C#", "F"], "rootString": 5, "startFret": 1, "pitchClasses": [1, 5, 8]}, {"id": "ds_maj", "name": "D# ou Eb", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [-1, -1, 1, 3, 4, 3], "fingers": [0, 0, 1, 2, 4, 3], "notes": ["-", "-", "D#", "A#", "D#", "G"], "rootString": 4, "startFret": 1, "pitchClasses": [3, 7, 10]}, {"id": "fs_maj", "name": "F# ou Gb", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [2, 4, 4, 3, 2, 2], "fingers": [1, 3, 4, 2, 1, 1], "barre": {"fret": 2, "start": 0, "end": 5}, "notes": ["F#", "C#", "F#", "A#", "C#", "F#"], "rootString": 6, "startFret": 2, "pitchClasses": [6, 10, 1]}, {"id": "gs_maj", "name": "G# ou Ab", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [4, 6, 6, 5, 4, 4], "fingers": [1, 3, 4, 2, 1, 1], "barre": {"fret": 1, "start": 0, "end": 5}, "startFret": 4, "fretLabel": "4\u00aa", "notes": ["G#", "D#", "G#", "C", "D#", "G#"], "rootString": 6, "pitchClasses": [8, 0, 3]}, {"id": "as_maj", "name": "A# ou Bb", "family": "maior", "category": "Maiores", "formula": "1 - 3M - 5J", "frets": [-1, 1, 3, 3, 3, 1], "fingers": [0, 1, 2, 3, 4, 1], "barre": {"fret": 1, "start": 1, "end": 5}, "notes": ["-", "A#", "F", "A#", "D", "F"], "rootString": 5, "startFret": 1, "pitchClasses": [10, 2, 5]}, {"id": "c_min", "name": "Cm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [-1, 3, 5, 5, 4, 3], "fingers": [0, 1, 3, 4, 2, 1], "barre": {"fret": 3, "start": 1, "end": 5}, "notes": ["-", "C", "G", "C", "Eb", "G"], "rootString": 5, "startFret": 3, "pitchClasses": [0, 3, 7]}, {"id": "d_min", "name": "Dm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [-1, -1, 0, 2, 3, 1], "fingers": [0, 0, 0, 2, 3, 1], "notes": ["-", "-", "D", "A", "D", "F"], "rootString": 4, "startFret": 1, "pitchClasses": [2, 5, 9]}, {"id": "e_min", "name": "Em", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [0, 2, 2, 0, 0, 0], "fingers": [0, 1, 2, 0, 0, 0], "notes": ["E", "B", "E", "G", "B", "E"], "rootString": 6, "startFret": 1, "pitchClasses": [4, 7, 11]}, {"id": "f_min", "name": "Fm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [1, 3, 3, 1, 1, 1], "fingers": [1, 3, 4, 1, 1, 1], "barre": {"fret": 1, "start": 0, "end": 5}, "notes": ["F", "C", "F", "Ab", "C", "F"], "rootString": 6, "startFret": 1, "pitchClasses": [5, 8, 0]}, {"id": "g_min", "name": "Gm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [3, 5, 5, 3, 3, 3], "fingers": [1, 3, 4, 1, 1, 1], "barre": {"fret": 3, "start": 0, "end": 5}, "notes": ["G", "D", "G", "Bb", "D", "G"], "rootString": 6, "startFret": 3, "pitchClasses": [7, 10, 2]}, {"id": "a_min", "name": "Am", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [-1, 0, 2, 2, 1, 0], "fingers": [0, 0, 2, 3, 1, 0], "notes": ["-", "A", "E", "A", "C", "E"], "rootString": 5, "startFret": 1, "pitchClasses": [9, 0, 4]}, {"id": "b_min", "name": "Bm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [-1, 2, 4, 4, 3, 2], "fingers": [0, 1, 3, 4, 2, 1], "barre": {"fret": 2, "start": 1, "end": 5}, "notes": ["-", "B", "F#", "B", "D", "F#"], "rootString": 5, "startFret": 2, "pitchClasses": [11, 2, 6]}, {"id": "cs_min", "name": "C#m ou Dbm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [-1, 4, 6, 6, 5, 4], "fingers": [0, 1, 3, 4, 2, 1], "barre": {"fret": 1, "start": 1, "end": 5}, "startFret": 4, "fretLabel": "4\u00aa", "notes": ["-", "C#", "G#", "C#", "E", "G#"], "rootString": 5, "pitchClasses": [1, 4, 8]}, {"id": "ds_min", "name": "D#m ou Ebm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [-1, -1, 1, 3, 4, 2], "fingers": [0, 0, 1, 3, 4, 2], "notes": ["-", "-", "D#", "A#", "D#", "F#"], "rootString": 4, "startFret": 1, "pitchClasses": [3, 6, 10]}, {"id": "fs_min", "name": "F#m ou Gbm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [2, 4, 4, 2, 2, 2], "fingers": [1, 3, 4, 1, 1, 1], "barre": {"fret": 2, "start": 0, "end": 5}, "notes": ["F#", "C#", "F#", "A", "C#", "F#"], "rootString": 6, "startFret": 2, "pitchClasses": [6, 9, 1]}, {"id": "gs_min", "name": "G#m ou Abm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [4, 6, 6, 4, 4, 4], "fingers": [1, 3, 4, 1, 1, 1], "barre": {"fret": 1, "start": 0, "end": 5}, "startFret": 4, "fretLabel": "4\u00aa", "notes": ["G#", "D#", "G#", "B", "D#", "G#"], "rootString": 6, "pitchClasses": [8, 11, 3]}, {"id": "as_min", "name": "A#m ou Bbm", "family": "menor", "category": "Menores", "formula": "1 - 3m - 5J", "frets": [-1, 1, 3, 3, 2, 1], "fingers": [0, 1, 3, 4, 2, 1], "barre": {"fret": 1, "start": 1, "end": 5}, "notes": ["-", "A#", "F", "A#", "C#", "F"], "rootString": 5, "startFret": 1, "pitchClasses": [10, 1, 5]}, {"id": "c_aug", "name": "C(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [-1, 3, 2, 1, 1, 1], "fingers": [0, 4, 3, 0, 1, 2], "notes": ["-", "C", "E", "G#", "C", "E"], "rootString": 5, "startFret": 1, "pitchClasses": [0, 4, 8]}, {"id": "d_aug", "name": "D(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [-1, -1, 0, 3, 3, 2], "fingers": [0, 0, 0, 3, 4, 2], "notes": ["-", "-", "D", "A#", "D", "F#"], "rootString": 4, "startFret": 1, "pitchClasses": [2, 6, 10]}, {"id": "e_aug", "name": "E(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [0, -1, 2, 1, 1, 0], "fingers": [0, 0, 3, 0, 1, 2], "notes": ["E", "-", "E", "G#", "C", "E"], "rootString": 6, "startFret": 1, "pitchClasses": [4, 8, 0]}, {"id": "f_aug", "name": "F(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [1, 3, -1, 2, 2, -1], "fingers": [1, 4, 0, 2, 3, 0], "barre": {"fret": 1, "start": 0, "end": 5}, "notes": ["F", "C#", "-", "A", "C#", "-"], "rootString": 6, "startFret": 1, "pitchClasses": [5, 9, 1]}, {"id": "g_aug", "name": "G(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [3, 2, 1, 0, 0, 3], "fingers": [3, 2, 1, 0, 0, 4], "notes": ["G", "B", "D#", "G", "B", "G"], "rootString": 6, "startFret": 1, "pitchClasses": [7, 11, 3]}, {"id": "a_aug", "name": "A(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [-1, 0, 3, 2, 2, 1], "fingers": [0, 0, 4, 2, 3, 1], "notes": ["-", "A", "F", "A", "C#", "F"], "rootString": 5, "startFret": 1, "pitchClasses": [9, 1, 5]}, {"id": "b_aug", "name": "B(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [-1, 2, 5, 4, 4, 2], "fingers": [0, 1, 0, 3, 4, 2], "barre": {"fret": 2, "start": 1, "end": 5}, "notes": ["-", "B", "G", "B", "D#", "G"], "rootString": 5, "startFret": 2, "pitchClasses": [11, 3, 7]}, {"id": "cs_aug", "name": "C#(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [-1, 4, 3, 2, 2, 1], "fingers": [0, 4, 3, 1, 2, 1], "notes": ["-", "C#", "F", "A", "C#", "F"], "rootString": 5, "startFret": 1, "pitchClasses": [1, 5, 9]}, {"id": "eb_aug", "name": "Eb(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [-1, 6, 5, 4, 4, 3], "fingers": [0, 3, 4, 1, 0, 2], "notes": ["-", "Eb", "G", "B", "Eb", "G"], "rootString": 5, "startFret": 1, "pitchClasses": [3, 7, 11]}, {"id": "fs_aug", "name": "F#(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [2, 4, -1, 3, 3, -1], "fingers": [1, 4, 0, 2, 3, 0], "barre": {"fret": 2, "start": 0, "end": 5}, "notes": ["F#", "D", "-", "A#", "D", "-"], "rootString": 6, "startFret": 2, "pitchClasses": [6, 10, 2]}, {"id": "ab_aug", "name": "Ab(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [4, 6, -1, 5, 5, -1], "fingers": [1, 4, 0, 2, 3, 0], "barre": {"fret": 1, "start": 0, "end": 5}, "startFret": 4, "fretLabel": "4\u00aa", "notes": ["Ab", "E", "-", "C", "E", "-"], "rootString": 6, "pitchClasses": [8, 0, 4]}, {"id": "bb_aug", "name": "Bb(#5)", "family": "aumentado", "category": "Aumentados", "formula": "1 - 3M - 5A (#5)", "frets": [-1, 1, 4, 3, 3, 2], "fingers": [0, 1, 0, 3, 4, 2], "barre": {"fret": 1, "start": 1, "end": 5}, "notes": ["-", "Bb", "F#", "Bb", "D", "F#"], "rootString": 5, "startFret": 1, "pitchClasses": [10, 2, 6]}, {"id": "c_pwr", "name": "C5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [-1, 3, 5, 5, -1, -1], "fingers": [0, 1, 3, 4, 0, 0], "notes": ["-", "C", "G", "C", "-", "-"], "rootString": 5, "startFret": 1, "pitchClasses": [0, 7]}, {"id": "d_pwr", "name": "D5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [-1, 1, 3, 3, -1, -1], "fingers": [0, 1, 3, 4, 0, 0], "startFret": 5, "fretLabel": "5\u00aa", "notes": ["-", "D", "A", "D", "-", "-"], "rootString": 5, "pitchClasses": [2, 9]}, {"id": "e_pwr", "name": "E5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [-1, -1, 2, 4, 5, -1], "fingers": [0, 0, 1, 3, 4, 0], "notes": ["-", "-", "E", "B", "E", "-"], "rootString": 4, "startFret": 1, "pitchClasses": [4, 11]}, {"id": "f_pwr", "name": "F5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [1, 3, 3, -1, -1, -1], "fingers": [1, 3, 4, 0, 0, 0], "notes": ["F", "C", "F", "-", "-", "-"], "rootString": 6, "startFret": 1, "pitchClasses": [5, 0]}, {"id": "g_pwr", "name": "G5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [3, 5, 5, -1, -1, -1], "fingers": [1, 3, 4, 0, 0, 0], "notes": ["G", "D", "G", "-", "-", "-"], "rootString": 6, "startFret": 1, "pitchClasses": [7, 2]}, {"id": "a_pwr", "name": "A5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [1, 3, 3, -1, -1, -1], "fingers": [1, 3, 4, 0, 0, 0], "startFret": 5, "fretLabel": "5\u00aa", "notes": ["A", "E", "A", "-", "-", "-"], "rootString": 6, "pitchClasses": [9, 4]}, {"id": "b_pwr", "name": "B5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [-1, 2, 4, 4, -1, -1], "fingers": [0, 1, 3, 4, 0, 0], "notes": ["-", "B", "F#", "B", "-", "-"], "rootString": 5, "startFret": 1, "pitchClasses": [11, 6]}, {"id": "cs_pwr", "name": "C#5 ou Db5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [-1, 1, 3, 3, -1, -1], "fingers": [0, 1, 3, 4, 0, 0], "startFret": 4, "fretLabel": "4\u00aa", "notes": ["-", "C#", "G#", "C#", "-", "-"], "rootString": 5, "pitchClasses": [1, 8]}, {"id": "ds_pwr", "name": "D#5 ou Eb5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [-1, -1, 1, 3, 4, -1], "fingers": [0, 0, 1, 3, 4, 0], "notes": ["-", "-", "D#", "A#", "D#", "-"], "rootString": 4, "startFret": 1, "pitchClasses": [3, 10]}, {"id": "fs_pwr", "name": "F#5 ou Gb5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [2, 4, 4, -1, -1, -1], "fingers": [1, 3, 4, 0, 0, 0], "notes": ["F#", "C#", "F#", "-", "-", "-"], "rootString": 6, "startFret": 1, "pitchClasses": [6, 1]}, {"id": "gs_pwr", "name": "G#5 ou Ab5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [1, 3, 3, -1, -1, -1], "fingers": [1, 3, 4, 0, 0, 0], "startFret": 4, "fretLabel": "4\u00aa", "notes": ["G#", "D#", "G#", "-", "-", "-"], "rootString": 6, "pitchClasses": [8, 3]}, {"id": "as_pwr", "name": "A#5 ou Bb5", "family": "power", "category": "Power Chords", "formula": "1 - 5J - 8J", "frets": [-1, 1, 3, 3, -1, -1], "fingers": [0, 1, 3, 4, 0, 0], "notes": ["-", "A#", "F", "A#", "-", "-"], "rootString": 5, "startFret": 1, "pitchClasses": [10, 5]}, {"id": "c_7", "name": "C7", "family": "setima", "category": "Com 7ª", "formula": "1 - 3M - 5J - 7m", "frets": [-1, 3, 2, 3, 1, 0], "fingers": [0, 3, 2, 4, 1, 0], "notes": ["-", "C", "E", "Bb", "C", "E"], "rootString": 5, "startFret": 1, "pitchClasses": [0, 4, 7, 10]}, {"id": "d_7", "name": "D7", "family": "setima", "category": "Com 7ª", "formula": "1 - 3M - 5J - 7m", "frets": [-1, -1, 0, 2, 1, 2], "fingers": [0, 0, 0, 2, 1, 3], "notes": ["-", "-", "D", "A", "C", "F#"], "rootString": 4, "startFret": 1, "pitchClasses": [2, 6, 9, 0]}, {"id": "e_7", "name": "E7", "family": "setima", "category": "Com 7ª", "formula": "1 - 3M - 5J - 7m", "frets": [0, 2, 0, 1, 0, 0], "fingers": [0, 2, 0, 1, 0, 0], "notes": ["E", "B", "D", "G#", "B", "E"], "rootString": 6, "startFret": 1, "pitchClasses": [4, 8, 11, 2]}, {"id": "g_7", "name": "G7", "family": "setima", "category": "Com 7ª", "formula": "1 - 3M - 5J - 7m", "frets": [3, 2, 0, 0, 0, 1], "fingers": [3, 2, 0, 0, 0, 1], "notes": ["G", "B", "D", "G", "B", "F"], "rootString": 6, "startFret": 1, "pitchClasses": [7, 11, 2, 5]}, {"id": "a_7", "name": "A7", "family": "setima", "category": "Com 7ª", "formula": "1 - 3M - 5J - 7m", "frets": [-1, 0, 2, 0, 2, 0], "fingers": [0, 0, 1, 0, 2, 0], "notes": ["-", "A", "E", "G", "C#", "E"], "rootString": 5, "startFret": 1, "pitchClasses": [9, 1, 4, 7]}, {"id": "b_7", "name": "B7", "family": "setima", "category": "Com 7ª", "formula": "1 - 3M - 5J - 7m", "frets": [-1, 2, 1, 2, 0, 2], "fingers": [0, 2, 1, 3, 0, 4], "notes": ["-", "B", "D#", "A", "B", "F#"], "rootString": 5, "startFret": 1, "pitchClasses": [11, 3, 6, 9]}];
-
 let currentChord = CHORDS[0];
 let currentFilter = 'all';
 let isListening = false;
@@ -27,42 +26,55 @@ let quizTotal = 0;
 
 let stringVerifications = [false, false, false, false, false, false];
 
-const NOTE_STRINGS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const NOTE_STRINGS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const NOTE_NAME_TO_CLASS = {
-  "C": 0, "B#": 0,
-  "C#": 1, "Db": 1,
-  "D": 2,
-  "D#": 3, "Eb": 3,
-  "E": 4, "Fb": 4,
-  "F": 5, "E#": 5,
-  "F#": 6, "Gb": 6,
-  "G": 7,
-  "G#": 8, "Ab": 8,
-  "A": 9,
-  "A#": 10, "Bb": 10,
-  "B": 11, "Cb": 11
+  'C': 0, 'B#': 0,
+  'C#': 1, 'Db': 1,
+  'D': 2,
+  'D#': 3, 'Eb': 3,
+  'E': 4, 'Fb': 4,
+  'F': 5, 'E#': 5,
+  'F#': 6, 'Gb': 6,
+  'G': 7,
+  'G#': 8, 'Ab': 8,
+  'A': 9,
+  'A#': 10, 'Bb': 10,
+  'B': 11, 'Cb': 11
 };
 const STRING_BASE_FREQS = [82.41, 110.00, 146.83, 196.00, 246.94, 329.63];
-const STRING_NAMES = ["6ª (Mi grave)", "5ª (Lá)", "4ª (Ré)", "3ª (Sol)", "2ª (Si)", "1ª (Mi aguda)"];
+const STRING_NAMES = ['6ª (Mi grave)', '5ª (Lá)', '4ª (Ré)', '3ª (Sol)', '2ª (Si)', '1ª (Mi aguda)'];
 
-window.addEventListener('DOMContentLoaded', () => {
+function initTrainer() {
   renderChordList();
-  selectChord(CHORDS[0].id);
+  if (CHORDS && CHORDS.length > 0) {
+    if (!currentChord) currentChord = CHORDS[0];
+    selectChord(currentChord.id || CHORDS[0].id);
+  }
   drawRestingVisualizer();
-});
+}
+
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', initTrainer);
+} else {
+  initTrainer();
+}
 
 function renderChordList() {
   const container = document.getElementById('chord-list');
+  if (!container) return;
   container.innerHTML = '';
-  const search = document.getElementById('search-input').value.toLowerCase().trim();
+  const searchEl = document.getElementById('search-input');
+  const search = searchEl ? searchEl.value.toLowerCase().trim() : '';
 
   CHORDS.forEach(chord => {
     if (currentFilter !== 'all' && chord.category !== currentFilter) return;
     if (search && !chord.name.toLowerCase().includes(search)) return;
 
-    const btn = document.createElement('div');
-    btn.className = `chord-chip ${chord.id === currentChord.id ? 'active' : ''}`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `chord-chip ${currentChord && chord.id === currentChord.id ? 'active' : ''}`;
     btn.textContent = chord.name;
+    btn.setAttribute('data-id', chord.id);
     btn.onclick = () => selectChord(chord.id);
     container.appendChild(btn);
   });
@@ -70,11 +82,15 @@ function renderChordList() {
 
 function filterCategory(cat, btn) {
   currentFilter = cat;
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#treinador .filter-tabs .tab-btn').forEach(b => b.classList.remove('active'));
   if (btn) {
     btn.classList.add('active');
   } else {
-    document.querySelectorAll().forEach(b => b.classList.add('active'));
+    const matchingBtn = Array.from(document.querySelectorAll('#treinador .filter-tabs .tab-btn')).find(b => {
+      const onclickAttr = b.getAttribute('onclick') || '';
+      return onclickAttr.includes(`'${cat}'`);
+    });
+    if (matchingBtn) matchingBtn.classList.add('active');
   }
   renderChordList();
 }
@@ -89,19 +105,23 @@ function selectChord(id) {
   currentChord = found;
   resetChordVerification();
 
-  document.getElementById('view-name').textContent = found.name;
-  document.getElementById('view-category').textContent = found.category;
-  document.getElementById('view-formula').textContent = `Fórmula: ${found.formula}`;
+  const nameEl = document.getElementById('view-name');
+  if (nameEl) nameEl.textContent = found.name;
+  const catEl = document.getElementById('view-category');
+  if (catEl) catEl.textContent = found.category;
+  const formulaEl = document.getElementById('view-formula');
+  if (formulaEl) formulaEl.textContent = `Fórmula: ${found.formula}`;
 
   renderChordSVG(found);
   renderStringsTable(found);
 
-  document.querySelectorAll('.chord-chip').forEach(c => {
-    c.classList.toggle('active', c.textContent === found.name);
+  document.querySelectorAll('#treinador .chord-chip').forEach(c => {
+    const cid = c.getAttribute('data-id');
+    c.classList.toggle('active', cid ? cid === found.id : c.textContent.trim() === found.name.trim());
   });
 
   if (isListening) {
-    updateStatus("listening", `Escutando... toque o acorde ${found.name} no violão/guitarra!`);
+    updateStatus('listening', `Escutando... toque o acorde ${found.name} no violão/guitarra!`);
   }
 }
 
@@ -126,25 +146,28 @@ function resetChordVerification() {
   strumSuccessDebounce = false;
   strumAttackCooldown = 0;
   strumWindowFrames = 0;
-  currentChord.frets.forEach((fret, i) => {
-    const badge = document.getElementById(`verify-badge-${i}`);
-    if (badge) {
-      if (fret === -1) {
-        badge.className = 'verified-badge';
-        badge.innerHTML = 'Não toca';
-      } else {
-        badge.className = 'verified-badge';
-        badge.innerHTML = '○ Aguardando som';
+  if (currentChord && currentChord.frets) {
+    currentChord.frets.forEach((fret, i) => {
+      const badge = document.getElementById(`verify-badge-${i}`);
+      if (badge) {
+        if (fret === -1) {
+          badge.className = 'verified-badge';
+          badge.innerHTML = 'Não toca';
+        } else {
+          badge.className = 'verified-badge';
+          badge.innerHTML = '○ Aguardando som';
+        }
       }
-    }
-  });
-  if (isListening) {
-    updateStatus("listening", `Escutando... toque o acorde ${currentChord.name} no instrumento!`);
+    });
+  }
+  if (isListening && currentChord) {
+    updateStatus('listening', `Escutando... toque o acorde ${currentChord.name} no instrumento!`);
   }
 }
 
 function renderChordSVG(chord) {
   const container = document.getElementById('svg-container');
+  if (!container || !chord || !chord.frets) return;
   const width = 160;
   const height = 195;
   const padLeft = 32;
@@ -163,7 +186,7 @@ function renderChordSVG(chord) {
     svg.push(`<text x="${padLeft - 6}" y="${padTop + dy * 0.75}" font-family="sans-serif" font-size="12" font-weight="bold" fill="#00c6ff" text-anchor="end">${chord.fretLabel}</text>`);
   }
 
-  const nutStroke = (chord.startFret === 1 && !chord.fretLabel) ? "4" : "1.5";
+  const nutStroke = (chord.startFret === 1 && !chord.fretLabel) ? '4' : '1.5';
   svg.push(`<line x1="${padLeft}" y1="${padTop}" x2="${padLeft + gridW}" y2="${padTop}" stroke="#ffffff" stroke-width="${nutStroke}" stroke-linecap="round"/>`);
 
   for (let f = 1; f <= numFrets; f++) {
@@ -206,12 +229,13 @@ function renderChordSVG(chord) {
 
 function renderStringsTable(chord) {
   const tbody = document.getElementById('strings-tbody');
+  if (!tbody || !chord || !chord.frets) return;
   tbody.innerHTML = '';
 
   for (let i = 0; i < 6; i++) {
     const fret = chord.frets[i];
-    const finger = chord.fingers[i];
-    const note = chord.notes[i];
+    const finger = (chord.fingers && chord.fingers[i]) || 0;
+    const note = (chord.notes && chord.notes[i]) || '-';
     const isVerified = stringVerifications[i];
 
     let fretDesc = '';
@@ -241,11 +265,14 @@ function renderStringsTable(chord) {
 
 function getAudioContext() {
   if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    synthAnalyser = audioCtx.createAnalyser();
-    synthAnalyser.fftSize = 2048;
+    const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtxClass) {
+      audioCtx = new AudioCtxClass();
+      synthAnalyser = audioCtx.createAnalyser();
+      synthAnalyser.fftSize = 2048;
+    }
   }
-  if (audioCtx.state === 'suspended') {
+  if (audioCtx && audioCtx.state === 'suspended') {
     audioCtx.resume();
   }
   return audioCtx;
@@ -260,6 +287,7 @@ function getNoteFrequency(stringIndex, fret) {
 function playGuitarString(freq, time, duration = 1.8) {
   if (freq <= 0) return;
   const ctx = getAudioContext();
+  if (!ctx) return;
 
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
@@ -289,42 +317,66 @@ function playGuitarString(freq, time, duration = 1.8) {
 
 function playChordStrum() {
   const ctx = getAudioContext();
-  const now = ctx.currentTime;
-  const strumSpeed = 0.035;
+  if (!ctx) return;
 
-  currentChord.frets.forEach((fret, i) => {
-    if (fret >= 0) {
-      const freq = getNoteFrequency(i, fret);
-      playGuitarString(freq, now + i * strumSpeed, 2.0);
+  const play = () => {
+    const now = ctx.currentTime;
+    const strumSpeed = 0.035;
+
+    if (currentChord && currentChord.frets) {
+      currentChord.frets.forEach((fret, i) => {
+        if (fret >= 0) {
+          const freq = getNoteFrequency(i, fret);
+          playGuitarString(freq, now + i * strumSpeed, 2.0);
+        }
+      });
     }
-  });
-  startSynthVisualizerLoop(2.2);
+    startSynthVisualizerLoop(2.2);
+  };
+
+  if (ctx.state === 'suspended') {
+    ctx.resume().then(play).catch(play);
+  } else {
+    play();
+  }
 }
 
 function playChordArpeggio() {
   const ctx = getAudioContext();
-  const now = ctx.currentTime;
-  const arpeggioInterval = 0.28;
+  if (!ctx) return;
 
-  let activeIdx = 0;
-  currentChord.frets.forEach((fret, i) => {
-    if (fret >= 0) {
-      const freq = getNoteFrequency(i, fret);
-      const playTime = now + activeIdx * arpeggioInterval;
-      playGuitarString(freq, playTime, 2.2);
+  const play = () => {
+    const now = ctx.currentTime;
+    const arpeggioInterval = 0.28;
 
-      setTimeout(() => {
-        const row = document.getElementById(`string-row-${i}`);
-        if (row) {
-          row.style.background = 'rgba(0, 198, 255, 0.22)';
-          setTimeout(() => row.style.background = '', 300);
+    let activeIdx = 0;
+    if (currentChord && currentChord.frets) {
+      currentChord.frets.forEach((fret, i) => {
+        if (fret >= 0) {
+          const freq = getNoteFrequency(i, fret);
+          const playTime = now + activeIdx * arpeggioInterval;
+          playGuitarString(freq, playTime, 2.2);
+
+          setTimeout(() => {
+            const row = document.getElementById(`string-row-${i}`);
+            if (row) {
+              row.style.background = 'rgba(0, 198, 255, 0.22)';
+              setTimeout(() => row.style.background = '', 300);
+            }
+          }, activeIdx * arpeggioInterval * 1000);
+
+          activeIdx++;
         }
-      }, activeIdx * arpeggioInterval * 1000);
-
-      activeIdx++;
+      });
     }
-  });
-  startSynthVisualizerLoop(activeIdx * arpeggioInterval + 1.8);
+    startSynthVisualizerLoop(activeIdx * arpeggioInterval + 1.8);
+  };
+
+  if (ctx.state === 'suspended') {
+    ctx.resume().then(play).catch(play);
+  } else {
+    play();
+  }
 }
 
 function startSynthVisualizerLoop(durationSec = 2.5) {
@@ -332,12 +384,16 @@ function startSynthVisualizerLoop(durationSec = 2.5) {
   const canvas = document.getElementById('visualizer');
   if (!canvas || !synthAnalyser) return;
   const canvasCtx = canvas.getContext('2d');
+  if (!canvasCtx) return;
   canvas.width = canvas.clientWidth || 600;
   canvas.height = canvas.clientHeight || 60;
   const buf = new Float32Array(synthAnalyser.fftSize);
 
-  if (synthAnimFrame) cancelAnimationFrame(synthAnimFrame);
-  const endTime = performance.now() + durationSec * 1000;
+  if (synthAnimFrame && typeof cancelAnimationFrame === 'function') {
+    cancelAnimationFrame(synthAnimFrame);
+  }
+  const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  const endTime = now + durationSec * 1000;
 
   function synthLoop() {
     if (isListening) return;
@@ -362,8 +418,11 @@ function startSynthVisualizerLoop(durationSec = 2.5) {
     canvasCtx.stroke();
     canvasCtx.shadowBlur = 0;
 
-    if (performance.now() < endTime) {
-      synthAnimFrame = requestAnimationFrame(synthLoop);
+    const currentNow = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    if (currentNow < endTime) {
+      if (typeof requestAnimationFrame === 'function') {
+        synthAnimFrame = requestAnimationFrame(synthLoop);
+      }
     } else {
       drawRestingVisualizer();
     }
@@ -375,6 +434,7 @@ function drawRestingVisualizer() {
   const canvas = document.getElementById('visualizer');
   if (!canvas) return;
   const canvasCtx = canvas.getContext('2d');
+  if (!canvasCtx) return;
   canvas.width = canvas.clientWidth || 600;
   canvas.height = canvas.clientHeight || 60;
   canvasCtx.fillStyle = '#09090b';
@@ -400,8 +460,16 @@ function applyGainPreset(val, btn) {
   setMicGain(val);
   const slider = document.getElementById('mic-gain-slider');
   if (slider) slider.value = val;
-  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
+  document.querySelectorAll('#treinador .preset-btn').forEach(b => b.classList.remove('active'));
+  if (btn) {
+    btn.classList.add('active');
+  } else {
+    const found = Array.from(document.querySelectorAll('#treinador .preset-btn')).find(b => {
+      const onclickAttr = b.getAttribute('onclick') || '';
+      return onclickAttr.includes(String(val));
+    });
+    if (found) found.classList.add('active');
+  }
 }
 
 async function updateAudioDeviceList() {
@@ -424,7 +492,7 @@ async function updateAudioDeviceList() {
       container.style.display = 'flex';
     }
   } catch (e) {
-    console.warn("Dispositivos de áudio:", e);
+    console.warn('Dispositivos de áudio:', e);
   }
 }
 
@@ -445,8 +513,13 @@ async function toggleListening() {
 }
 
 async function startListening() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert('Seu navegador não suporta captura de microfone ou a conexão não está em HTTPS seguro.');
+    return;
+  }
   try {
     const ctx = getAudioContext();
+    if (!ctx) return;
     const constraints = {
       audio: {
         echoCancellation: false,
@@ -469,28 +542,34 @@ async function startListening() {
     micGainNode.connect(analyser);
 
     isListening = true;
-    document.getElementById('btn-listen-toggle').classList.add('active');
-    document.getElementById('mic-label').textContent = 'Desativar Microfone';
-    updateStatus("listening", "Microfone ativo! Toque o acorde no seu instrumento...");
+    const btnToggle = document.getElementById('btn-listen-toggle');
+    if (btnToggle) btnToggle.classList.add('active');
+    const micLabel = document.getElementById('mic-label');
+    if (micLabel) micLabel.textContent = 'Desativar Microfone';
+    updateStatus('listening', 'Microfone ativo! Toque o acorde no seu instrumento...');
 
     updateAudioDeviceList();
     startAudioLoop();
   } catch (err) {
-    alert("Não foi possível acessar o microfone. Verifique as permissões do navegador: " + err.message);
+    alert('Não foi possível acessar o microfone. Verifique as permissões do navegador: ' + err.message);
     stopListening();
   }
 }
 
 function stopListening() {
   isListening = false;
-  if (animFrameId) cancelAnimationFrame(animFrameId);
+  if (animFrameId && typeof cancelAnimationFrame === 'function') {
+    cancelAnimationFrame(animFrameId);
+  }
   if (micStream) {
     micStream.getTracks().forEach(t => t.stop());
     micStream = null;
   }
-  document.getElementById('btn-listen-toggle').classList.remove('active');
-  document.getElementById('mic-label').textContent = 'Ativar Microfone';
-  updateStatus("standby", "Microfone inativo. Clique em 'Ativar Microfone' para avaliar seu acorde.");
+  const btnToggle = document.getElementById('btn-listen-toggle');
+  if (btnToggle) btnToggle.classList.remove('active');
+  const micLabel = document.getElementById('mic-label');
+  if (micLabel) micLabel.textContent = 'Ativar Microfone';
+  updateStatus('standby', 'Microfone inativo. Clique em "Ativar Microfone" para avaliar seu acorde.');
   resetDetectionDisplays();
 
   strumAttackCooldown = 0;
@@ -505,14 +584,19 @@ function stopListening() {
 }
 
 function resetDetectionDisplays() {
-  document.getElementById('det-freq').textContent = '-- Hz';
-  document.getElementById('det-note').textContent = '--';
-  document.getElementById('det-cents').textContent = '--';
-  document.getElementById('det-chord-match').textContent = '--';
+  const freq = document.getElementById('det-freq');
+  if (freq) freq.textContent = '-- Hz';
+  const note = document.getElementById('det-note');
+  if (note) note.textContent = '--';
+  const cents = document.getElementById('det-cents');
+  if (cents) cents.textContent = '--';
+  const match = document.getElementById('det-chord-match');
+  if (match) match.textContent = '--';
 }
 
 function updateStatus(type, message) {
   const banner = document.getElementById('status-banner');
+  if (!banner) return;
   banner.className = `status-banner status-${type}`;
   let icon = '&#9898;';
   if (type === 'listening') icon = '&#128066;';
@@ -543,8 +627,7 @@ function autoCorrelate(buf, sampleRate) {
   const buf2 = buf.slice(r1, r2);
   if (buf2.length < 150) return -1;
 
-  // Autocorrelação
-  const maxLag = Math.min(buf2.length, Math.round(sampleRate / 65)); // 65 Hz mín (Mi grave)
+  const maxLag = Math.min(buf2.length, Math.round(sampleRate / 65));
   const c = new Array(maxLag).fill(0);
   for (let i = 0; i < maxLag; i++) {
     for (let j = 0; j < buf2.length - i; j++) {
@@ -552,7 +635,6 @@ function autoCorrelate(buf, sampleRate) {
     }
   }
 
-  // Ignora o primeiro pico trivial em lag 0
   let d = 0;
   while (d < maxLag - 1 && c[d] > c[d + 1]) d++;
 
@@ -564,14 +646,10 @@ function autoCorrelate(buf, sampleRate) {
     }
   }
 
-  // FILTRO ANTI-RUÍDO CALIBRADO:
-  // Ruído de fundo e chiado têm correlação periódica baixa (< 0.40).
-  // Notas reais de violão e guitarra acústica/elétrica têm ratio >= 0.48.
   if (c[0] <= 0 || (maxval / c[0]) < 0.48 || maxpos <= 0) {
     return -1;
   }
 
-  // Interpolação parabólica para afinação fina (precisão sub-sample)
   let T0 = maxpos;
   if (T0 > 0 && T0 < maxLag - 1) {
     const x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1];
@@ -596,7 +674,9 @@ function noteFromPitch(freq) {
 
 function startAudioLoop() {
   const canvas = document.getElementById('visualizer');
+  if (!canvas || !analyser) return;
   const canvasCtx = canvas.getContext('2d');
+  if (!canvasCtx) return;
   canvas.width = canvas.clientWidth || 600;
   canvas.height = canvas.clientHeight || 60;
 
@@ -634,7 +714,6 @@ function startAudioLoop() {
     }
     rms = Math.sqrt(rms / buf.length);
 
-    // Atualização em tempo real do Medidor de Volume (VU Meter)
     const vuPct = Math.min(100, Math.round(rms * 900));
     const vuBar = document.getElementById('vu-bar-fill');
     const vuPctLabel = document.getElementById('vu-meter-pct');
@@ -652,50 +731,44 @@ function startAudioLoop() {
       vuPctLabel.textContent = `${vuPct}%`;
     }
 
-    // 1. Rastreamento adaptativo do ruído ambiente de fundo (cooler do PC, chiado estático)
-    // Quando não houver batida em andamento, o piso se calibra suavemente ao ambiente
     if (strumWindowFrames === 0 && strumAttackCooldown === 0) {
       noiseFloor = noiseFloor * 0.96 + rms * 0.04;
     }
 
-    // 2. Detecção de Ataque/Batida (Palhetada transitória)
-    // Uma batida real gera um salto repentino de energia bem acima do ruído estático
     const isStrumAttack = (rms > noiseFloor * 1.5 + 0.006) && (rms > prevRms * 1.25) && (rms > 0.007);
 
     if (strumAttackCooldown > 0) {
       strumAttackCooldown--;
     } else if (isStrumAttack) {
-      strumWindowFrames = 12; // Janela de ~200ms para capturar o espectro e ressonância do acorde
-      strumAttackCooldown = 35; // Cooldown de ~600ms para evitar disparos repetidos na mesma batida
+      strumWindowFrames = 12;
+      strumAttackCooldown = 35;
     }
     prevRms = rms;
 
-    // 3. Detecção Monofônica (Nota única / corda a corda)
-    // Só analisa frequência se o sinal superar com clareza o ruído de fundo
     if (rms > noiseFloor * 1.4 + 0.005) {
       const freq = autoCorrelate(buf, audioCtx.sampleRate);
       if (freq > 70 && freq < 1000) {
         const noteInfo = noteFromPitch(freq);
-        document.getElementById('det-freq').textContent = `${freq.toFixed(1)} Hz`;
-        document.getElementById('det-note').textContent = noteInfo.fullName;
-        document.getElementById('det-cents').textContent = `${noteInfo.cents > 0 ? '+' : ''}${noteInfo.cents} cents`;
+        const freqEl = document.getElementById('det-freq');
+        if (freqEl) freqEl.textContent = `${freq.toFixed(1)} Hz`;
+        const noteEl = document.getElementById('det-note');
+        if (noteEl) noteEl.textContent = noteInfo.fullName;
+        const centsEl = document.getElementById('det-cents');
+        if (centsEl) centsEl.textContent = `${noteInfo.cents > 0 ? '+' : ''}${noteInfo.cents} cents`;
         evaluateSingleNoteAgainstChord(freq, noteInfo);
       }
     } else if (rms < noiseFloor * 1.15) {
-      // Quando em repouso/silêncio, limpa leituras fantasmas
-      document.getElementById('det-freq').textContent = '-- Hz';
-      document.getElementById('det-note').textContent = '--';
-      document.getElementById('det-cents').textContent = '--';
+      resetDetectionDisplays();
     }
 
-    // 4. Detecção Polifônica (Espectro FFT e Cromagrama para Batida do Acorde)
-    // SÓ executa durante a janela ativa de um ataque real de batida!
     if (strumWindowFrames > 0) {
       strumWindowFrames--;
       evaluatePolyphonicStrum(freqData, rms);
     }
 
-    animFrameId = requestAnimationFrame(loop);
+    if (typeof requestAnimationFrame === 'function') {
+      animFrameId = requestAnimationFrame(loop);
+    }
   }
   loop();
 }
@@ -712,13 +785,14 @@ function markStringVerified(index) {
 }
 
 function evaluateSingleNoteAgainstChord(freq, noteInfo) {
+  if (!currentChord || !currentChord.pitchClasses) return;
   const isChordPitch = currentChord.pitchClasses.includes(noteInfo.pitchClass);
   const matchText = isChordPitch ? `${NOTE_STRINGS[noteInfo.pitchClass]} (Nota do acorde!)` : `${NOTE_STRINGS[noteInfo.pitchClass]} (Fora do acorde)`;
-  document.getElementById('det-chord-match').textContent = matchText;
+  const matchEl = document.getElementById('det-chord-match');
+  if (matchEl) matchEl.textContent = matchText;
 
   if (!isChordPitch) return;
 
-  // Busca cordas ativas cujo tom coincide com a nota tocada
   const candidateIndices = [];
   currentChord.frets.forEach((fret, i) => {
     if (fret >= 0) {
@@ -739,7 +813,6 @@ function evaluateSingleNoteAgainstChord(freq, noteInfo) {
       markStringVerified(idx);
     }
   } else if (candidateIndices.length > 1) {
-    // Desambiguação quando há a mesma nota em cordas diferentes (ex: Ré na 4ª e 2ª corda no acorde D)
     let bestIdx = candidateIndices[0];
     let bestDiff = 99999;
     candidateIndices.forEach(idx => {
@@ -768,13 +841,11 @@ function evaluateSingleNoteAgainstChord(freq, noteInfo) {
 }
 
 function evaluatePolyphonicStrum(freqData, rms) {
+  if (!audioCtx || !analyser || !currentChord || !currentChord.pitchClasses) return;
   const sampleRate = audioCtx.sampleRate;
   const fftSize = analyser.fftSize;
   const binRes = sampleRate / fftSize;
 
-  // 1. REJEIÇÃO DE RUÍDO DO MICROFONE (Diferença de Pico vs Média em Decibéis)
-  // Instrumentos formam picos acentuados com grande proeminência (peakDiff >= 24 dB).
-  // Atrito ou vento espalham ruído plano contínuo (peakDiff <= 19 dB).
   const bMin = Math.max(2, Math.round(75 / binRes));
   const bMax = Math.min(freqData.length - 1, Math.round(1200 / binRes));
 
@@ -788,14 +859,10 @@ function evaluatePolyphonicStrum(freqData, rms) {
   const meanEnergy = sumEnergy / (bMax - bMin + 1);
   const peakDiff = maxEnergy - meanEnergy;
 
-  // 1. REJEIÇÃO DE RUÍDO ESTÁTICO DO MICROFONE
-  // Instrumentos musicais geram picos harmônicos acentuados (peakDiff >= 20 dB).
-  // Chiado de microfone ou ruído plano espalham energia sem picos definidos.
   if (peakDiff < 20 || maxEnergy < 24) {
     return;
   }
 
-  // 2. CROMAGRAMA (12 Semitons) com ponderação de potência
   const chroma = new Array(12).fill(0);
   for (let b = bMin; b <= bMax; b++) {
     const mag = freqData[b];
@@ -822,7 +889,6 @@ function evaluatePolyphonicStrum(freqData, rms) {
   });
   const chordRatio = chordChroma / totalChroma;
 
-  // Notas essenciais do acorde presentes com destaque
   let activeChordPCs = 0;
   let maxChordPCVal = 0;
   currentChord.pitchClasses.forEach(pc => {
@@ -834,7 +900,6 @@ function evaluatePolyphonicStrum(freqData, rms) {
     }
   });
 
-  // 3. AVALIAÇÃO INDIVIDUAL POR CORDA (Pico Local e Harmônicos)
   let activeStringsCount = 0;
   let individualStringsDetected = 0;
 
@@ -853,7 +918,6 @@ function evaluatePolyphonicStrum(freqData, rms) {
         if (freqData[b] > peak) peak = freqData[b];
       }
 
-      // Piso local adjacente para calcular proeminência do pico
       let floorSum = 0, floorCount = 0;
       for (let b = Math.max(0, bin1 - 7); b <= Math.min(freqData.length - 1, bin1 + 7); b++) {
         if (Math.abs(b - bin1) > 2) { floorSum += freqData[b]; floorCount++; }
@@ -861,7 +925,6 @@ function evaluatePolyphonicStrum(freqData, rms) {
       const localFloor = floorCount > 0 ? (floorSum / floorCount) : 0;
       const prominence = peak - localFloor;
 
-      // Corda confirmada no espectro por pico acentuado e proeminente (calibrado para dedilhado limpo)
       if (prominence >= 10 && peak > 24) {
         individualStringsDetected++;
         if (detectionMode === 'single') {
@@ -871,9 +934,7 @@ function evaluatePolyphonicStrum(freqData, rms) {
     }
   });
 
-  // 4. MODO BATIDA (STRUM)
   const minActivePCs = Math.min(2, currentChord.pitchClasses.length);
-  // Em uma batida real de violão ou guitarra, a energia concentrada nas notas do acorde é >= 48%
   const isChordStrumMatch = (chordRatio >= 0.48 && activeChordPCs >= minActivePCs && peakDiff >= 20);
 
   if (detectionMode === 'strum') {
@@ -881,23 +942,24 @@ function evaluatePolyphonicStrum(freqData, rms) {
       currentChord.frets.forEach((fret, i) => {
         if (fret >= 0) markStringVerified(i);
       });
-      document.getElementById('det-chord-match').textContent = `${currentChord.name} (Batida identificada!)`;
-      strumWindowFrames = 0; // Encerra a janela de análise dessa batida
-      strumAttackCooldown = 45; // Evita re-disparo na ressonância contínua da mesma batida
+      const matchEl = document.getElementById('det-chord-match');
+      if (matchEl) matchEl.textContent = `${currentChord.name} (Batida identificada!)`;
+      strumWindowFrames = 0;
+      strumAttackCooldown = 45;
     }
   }
 
   checkAllStringsCompletion();
 }
 
-
 function checkAllStringsCompletion() {
+  if (!currentChord || !currentChord.frets) return;
   const totalActive = currentChord.frets.filter(f => f >= 0).length;
   const verifiedCount = stringVerifications.filter((v, i) => currentChord.frets[i] >= 0 && v).length;
 
   if (verifiedCount === totalActive && !strumSuccessDebounce) {
     strumSuccessDebounce = true;
-    updateStatus("correct", `&#127881; Acorde ${currentChord.name} tocado com perfeição! Todas as notas corretas!`);
+    updateStatus('correct', `&#127881; Acorde ${currentChord.name} tocado com perfeição! Todas as notas corretas!`);
     playSuccessSound();
     if (quizActive) {
       handleQuizSuccess();
@@ -909,23 +971,25 @@ function checkAllStringsCompletion() {
       }
     }, 3000);
   } else if (verifiedCount > 0 && verifiedCount < totalActive) {
-    updateStatus("listening", `Boa! ${verifiedCount} de ${totalActive} notas do acorde ${currentChord.name} identificadas...`);
+    updateStatus('listening', `Boa! ${verifiedCount} de ${totalActive} notas do acorde ${currentChord.name} identificadas...`);
   }
 }
 
 function toggleQuizMode() {
   quizActive = !quizActive;
   const panel = document.getElementById('quiz-panel');
-  panel.classList.toggle('active', quizActive);
-  document.getElementById('btn-quiz').style.background = quizActive ? 'var(--primary)' : '';
-  document.getElementById('btn-quiz').style.color = quizActive ? '#fff' : '';
+  if (panel) panel.classList.toggle('active', quizActive);
+  const btn = document.getElementById('btn-quiz');
+  if (btn) {
+    btn.style.background = quizActive ? 'var(--primary)' : '';
+    btn.style.color = quizActive ? '#fff' : '';
+  }
 
   if (quizActive) {
     quizScore = 0;
     quizTotal = 0;
     updateQuizScore();
     nextQuizChord();
-    if (!isListening) startListening();
   }
 }
 
@@ -934,7 +998,7 @@ function nextQuizChord() {
   selectChord(rand.id);
   quizTotal++;
   updateQuizScore();
-  updateStatus("listening", `Desafio: Toque o acorde ${rand.name}!`);
+  updateStatus('listening', `Desafio: Toque o acorde ${rand.name}!`);
 }
 
 function handleQuizSuccess() {
@@ -947,7 +1011,8 @@ function handleQuizSuccess() {
 }
 
 function updateQuizScore() {
-  document.getElementById('quiz-score').textContent = `Pontos: ${quizScore} / ${quizTotal}`;
+  const el = document.getElementById('quiz-score');
+  if (el) el.textContent = `Pontos: ${quizScore} / ${quizTotal}`;
 }
 
 let trainerMidiAccess = null;
@@ -987,7 +1052,7 @@ async function toggleMidiInTrainer() {
       btn.style.color = '';
     }
     if (label) label.textContent = 'Conectar MIDI';
-    updateStatus('info', 'MIDI Desconectado.');
+    updateStatus('standby', 'MIDI Desconectado.');
   }
 }
 
@@ -1007,9 +1072,10 @@ function checkMidiChordMatch() {
   const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const playedPitches = new Set(Array.from(trainerHeldMidiNotes).map(n => noteNames[n % 12]));
   const baseMidi = [40, 45, 50, 55, 59, 64];
-  
+
   const targetPitches = new Set();
-  currentChord.diagram.forEach((f, idx) => {
+  const frets = currentChord.frets || [];
+  frets.forEach((f, idx) => {
     if (f >= 0) {
       targetPitches.add(noteNames[(baseMidi[idx] + f) % 12]);
     }
@@ -1021,7 +1087,7 @@ function checkMidiChordMatch() {
   });
 
   if (matchCount >= Math.min(2, targetPitches.size)) {
-    updateStatus('success', 'Perfeito! Acorde ' + currentChord.name + ' reconhecido via MIDI!');
+    updateStatus('correct', 'Perfeito! Acorde ' + currentChord.name + ' reconhecido via MIDI!');
     if (quizActive) {
       handleQuizSuccess();
     }
@@ -1030,6 +1096,7 @@ function checkMidiChordMatch() {
 
 function playSuccessSound() {
   const ctx = getAudioContext();
+  if (!ctx) return;
   const now = ctx.currentTime;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
@@ -1045,13 +1112,16 @@ function playSuccessSound() {
   osc.stop(now + 0.5);
 }
 
-
 // ==========================================================================
 // Exportações Globais Seguras para Handlers Inline do HTML
 // ==========================================================================
 window.CHORDS = CHORDS;
+window.initTrainer = initTrainer;
 window.selectChord = selectChord;
 window.renderChordList = renderChordList;
+window.renderChordSVG = renderChordSVG;
+window.renderStringsTable = renderStringsTable;
+window.drawRestingVisualizer = drawRestingVisualizer;
 window.filterCategory = filterCategory;
 window.filterChords = filterChords;
 window.playChordStrum = playChordStrum;
