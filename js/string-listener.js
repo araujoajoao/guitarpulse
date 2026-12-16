@@ -24,6 +24,7 @@
 'use strict';
 
 const BLOCK = 256;
+const RULES = window.GPRules; // regras de decisão (js/listener-rules.js)
 // envelope medido no processo de áudio (js/listener-worklet.js); sem ele, cai no laço por quadro de tela
 const WORKLET_URL = (function () {
   try { return new URL('listener-worklet.js', document.currentScript.src).href; } catch (e) { return 'js/listener-worklet.js'; }
@@ -485,12 +486,8 @@ function finalize(an, forced, sr) {
       an.chordRes = evaluateChord(EXP(an).chord, an.preF, L.fPrev, sr, L.anF.fftSize);
     }
     const res = an.chordRes;
-    if (res.kind === 'none') return emit('reject', { reason: 'sem estrutura de acorde', t0: an.t0 });
-    if (!forced && !envelopeOk(an, true)) return emit('reject', { reason: 'envelope não é de corda', t0: an.t0 });
-    const g = pluckGates(an, true, forced);
-    if (g) return emit('reject', { reason: g, t0: an.t0 });
-    // "acorde errado" só com batida nítida (flutuações das cordas soando não contam como erro)
-    if (res.kind === 'wrong' && an.rmsRatio < 1.8 && an.hfRatio < 3) return emit('reject', { reason: 'sem batida nítida', t0: an.t0 });
+    const why = RULES.chordVerdict(metrics(an, forced), res.kind);
+    if (why) return emit('reject', { reason: why, t0: an.t0 });
     return emit('chord', { match: res.kind === 'match', info: res, heard: res.heard || null, t0: an.t0 });
   }
 
@@ -540,18 +537,15 @@ function finalize(an, forced, sr) {
   } else if (tplOk) {
     midi = tr.midi; freq = midiToFreq(midi); tplOnly = true;
   }
-  // sem altura estável no YIN: só vale com rajada de palheta e timbre escurecendo (voz/TV clareiam na vogal)
-  if (tplOnly && (an.hfRatio < 1.8 || darkRatio > 1.0)) return emit('reject', { reason: 'som sem ataque de corda (voz/TV?)', t0: an.t0 });
-  if (!forced && darkRatio > 1.3 && !(yc && yc.dev < 2 && yc.n >= 4 && an.hfRatio >= 2)) return emit('reject', { reason: 'timbre clareando (voz?)', t0: an.t0 });
-  L.curExtra = { forced, yin: yc ? +freqToMidiF(yc.freq).toFixed(2) : null, tpl: tr && tr.ok ? tr.midi : null };
-  if (midi == null) return emit('reject', { reason: forced ? 'nota curta sem altura clara' : 'sem altura definida (ruído/batida)', t0: an.t0 });
-  if (!forced && !envelopeOk(an, false)) return emit('reject', { reason: 'envelope não é de corda', t0: an.t0 });
-  const g = pluckGates(an, false, forced);
-  if (g) return emit('reject', { reason: g, t0: an.t0 });
-  // ataque fraco, sem rajada de palheta e sem salto de volume: é a corda anterior soando + ruído (ex.: sílaba de TV)
+  // o som é de corda? (regras puras em js/listener-rules.js; as medidas vão inteiras para o diagnóstico)
   const legatoExpected = EXP(an) && EXP(an).type === 'note' && EXP(an).legato && midi != null && (midi === EXP(an).midi || Math.abs(midi - EXP(an).midi) === 12);
-  if (!an.slow && !legatoExpected && an.hfRatio < 1.5 && an.rmsRatio < 1.8) return emit('reject', { reason: 'sem ataque de corda (corda anterior soando?)', t0: an.t0 });
-  if (yc && !forced && yc.dev > 6 && !(tr && tr.ok)) return emit('reject', { reason: 'altura oscilante (voz?)', t0: an.t0 });
+  const m = Object.assign(metrics(an, forced), {
+    midi, tplOnly, tplOk: !!(tr && tr.ok), legatoExpected: !!legatoExpected,
+    yinStable: !!(yc && yc.dev < 2 && yc.n >= 4), yinDev: yc ? +yc.dev.toFixed(1) : null
+  });
+  L.curExtra = Object.assign({}, m, { yin: yc ? +freqToMidiF(yc.freq).toFixed(2) : null, tpl: tr && tr.ok ? tr.midi : null });
+  const why = RULES.noteVerdict(m);
+  if (why) return emit('reject', { reason: why, t0: an.t0 });
   // Corda desafinada: numa lição, até 70¢ da nota esperada ainda é a nota esperada (casa errada = 100¢).
   // A nota passa, e o aluno é avisado para afinar; a compensação global de afinação não é contaminada.
   let detuned = false;
@@ -573,20 +567,26 @@ function finalize(an, forced, sr) {
 }
 
 // ---------------- diagnóstico (para ajustar com dados reais do aluno) ----------------
-function envStats(an) {
+// medidas de um ataque: entram nas regras (js/listener-rules.js) e no diagnóstico, com os mesmos nomes
+function metrics(an, forced) {
   const later = an.later || [];
   const sus = later.filter(x => x.age >= 0.08 && x.age <= 0.13);
-  const susMean = sus.length ? sus.reduce((a, x) => a + x.r, 0) / sus.length : 0;
-  const maxLater = later.length ? Math.max(...later.map(x => x.r)) : 0;
+  const late = later.filter(x => x.age >= 0.15);
+  const mean = a => a.reduce((s, x) => s + x.r, 0) / a.length;
   const br = an.bright || [];
+  const pk = an.peak || 1e-9;
   return {
-    peak: +an.peak.toFixed(4), sus: +(an.peak ? susMean / an.peak : 0).toFixed(2), grow: +(an.peak ? maxLater / an.peak : 0).toFixed(2),
-    sharp: +(Math.max(...an.attackBlocks) / an.peak).toFixed(2), rr: +an.rmsRatio.toFixed(2), hf: +an.hfRatio.toFixed(1),
-    dk: br.length > 1 && br[0].b > 0 ? +(br[br.length - 1].b / br[0].b).toFixed(2) : null, noise: +L.noise.toFixed(4)
+    peak: +an.peak.toFixed(4),
+    sus: sus.length ? +(mean(sus) / pk).toFixed(3) : null,
+    grow: later.length ? +(Math.max(...later.map(x => x.r)) / pk).toFixed(3) : 0,
+    late: late.length ? +(mean(late) / pk).toFixed(3) : null,
+    sharp: +(Math.max(...an.attackBlocks) / pk).toFixed(3), rr: +an.rmsRatio.toFixed(2), hf: +an.hfRatio.toFixed(2),
+    dk: br.length > 1 && br[0].b > 0 ? +(br[br.length - 1].b / br[0].b).toFixed(3) : null, noise: +L.noise.toFixed(4),
+    slow: !!an.slow, forced: !!forced
   };
 }
 function diag(an, result, extra) {
-  const rec = Object.assign({ t: +(an.t0 - (L.diagT0 || 0)).toFixed(2), result, expect: EXP(an) ? (EXP(an).type === 'note' ? EXP(an).midi : (EXP(an).chord.name || 'acorde')) : null, owner: L.owner }, envStats(an), extra || {});
+  const rec = Object.assign({ t: +(an.t0 - (L.diagT0 || 0)).toFixed(2), result, expect: EXP(an) ? (EXP(an).type === 'note' ? EXP(an).midi : (EXP(an).chord.name || 'acorde')) : null, owner: L.owner }, metrics(an, extra && extra.forced), extra || {});
   if (an.diagNote) rec.note = an.diagNote;
   rec.at = new Date().toISOString().slice(0, 19);
   L.diag.push(rec);
@@ -597,7 +597,7 @@ function diag(an, result, extra) {
 
 // Diagnóstico SEMPRE ativo: guarda as últimas decisões no navegador (sobrevive a recarregar a página)
 const DIAG_KEY = 'gp_listener_diag_v1';
-const DIAG_MAX = 120;
+const DIAG_MAX = 300;
 let diagSaveTimer = null;
 function saveDiag() {
   if (diagSaveTimer) return;
@@ -686,28 +686,6 @@ function brightness(x) {
   return e > 0 ? h / e : 0;
 }
 
-// Portões físicos de "corda pinçada". Retorna o motivo da rejeição ou null.
-function pluckGates(an, isChord, forced) {
-  // ataque: a corda chega perto do pico em ~10 ms; voz leva 20–100 ms.
-  // a rajada de agudos da palheta também prova o ataque (notas rápidas sobre cordas soando).
-  const sharp = Math.max(...an.attackBlocks) / an.peak;
-  const pickBurst = an.hfRatio >= 3;
-  const minSharp = isChord ? 0.35 : (pickBurst ? 0.4 : 0.6);
-  if (!an.slow && sharp < minSharp) return 'ataque lento (voz/sopro?)';
-  if (forced) return an.slow ? 'ataque lento interrompido' : null; // nota curta: não há tempo para medir decaimento
-  // logo após o ataque a corda fica mais "escura" e/ou perde volume; voz mantém timbre e volume
-  const br = an.bright;
-  const bEarly = br.length ? br[0].b : 0;
-  const bLate = br.length ? br[br.length - 1].b : 0;
-  const darken = bEarly > 0 ? bLate / bEarly : 1;
-  const lateR = an.later.filter(x => x.age >= 0.15).map(x => x.r);
-  const ampRatio = lateR.length ? (lateR.reduce((a, b) => a + b, 0) / lateR.length) / an.peak : 1;
-  if (darken > 0.85 && ampRatio > 0.8) return 'som sustentado sem decaimento (voz?)';
-  // ataque lento só vale se o timbre escurecer claramente (corda); voz/TV não escurecem
-  if (an.slow && darken > 0.8) return 'ataque lento sem escurecer (voz?)';
-  return null;
-}
-
 function yinCluster(freqs, minN) {
   if (!freqs || freqs.length < minN) return null;
   const ms = freqs.map(freqToMidiF).sort((a, b) => a - b);
@@ -717,19 +695,6 @@ function yinCluster(freqs, minN) {
   const mean = cl.reduce((a, b) => a + b, 0) / cl.length;
   const dev = Math.sqrt(cl.reduce((a, b) => a + (b - mean) * (b - mean), 0) / cl.length) * 100;
   return { freq: midiToFreq(mean), dev, n: cl.length };
-}
-
-function envelopeOk(an, isChord) {
-  const later = an.later;
-  if (!later.length) return false;
-  // sustentação: corda continua soando aos 60–100 ms (palma/batida já sumiu)
-  const sus = later.filter(x => x.age >= 0.08 && x.age <= 0.13);
-  if (!sus.length) return false;
-  const susMean = sus.reduce((a, x) => a + x.r, 0) / sus.length;
-  if (susMean < an.peak * 0.12 || susMean < L.noise * 2.5) return false;
-  // não volta a crescer muito (fala/canto crescem na vogal); batida de acorde pode crescer um pouco
-  const maxLater = Math.max(...later.map(x => x.r));
-  return maxLater <= an.peak * (isChord ? 1.9 : 1.6);
 }
 
 function quantize(freq) {

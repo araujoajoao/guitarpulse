@@ -178,7 +178,37 @@ def lessons():
     save('ftuned_laptop.wav', ev, t + 1, laptop=True)
 
 
+def reverb_single():
+    """Cada corda tocada UMA vez, com batimento e reverberação de sala: deve virar exatamente 1 nota."""
+    S.reseed(61)
+    ev, truth, t = [], [], 1.5
+    for i, m in enumerate([40, 45, 50, 55, 59, 64, 40, 45]):
+        x = S.ks(S.m2f(m), dur=2.4, amp=0.5)
+        x = S.beating(x, f_beat=[2.2, 3.1, 2.7, 3.6, 2.4, 3.3, 1.8, 2.9][i], depth=0.6)
+        ev.append((t, S.room(x, rt60=1.2, mix=0.4, seed=70 + i)))
+        truth.append({'t': t, 'midi': m})
+        t += 3.0
+    save('reverb_single.wav', ev, t + 1)
+    # lição 'Cordas graves' (Mi, Mi, Lá…): UM toque no Mi e silêncio — a lição deve marcar só 1 acerto
+    for name, wet, laptop in (('lesson_one_pluck.wav', True, False), ('lesson_one_pluck_laptop.wav', True, True), ('lesson_one_pluck_dry.wav', False, False)):
+        S.reseed(62)
+        x = S.ks(S.m2f(40), dur=3.0, amp=0.5)
+        if wet:
+            x = S.room(S.beating(x, f_beat=2.4, depth=0.6), rt60=1.3, mix=0.45, seed=81)
+        save(name, [(6.0, x)], 13.0, laptop=laptop)
+    # o que o diagnóstico real mostrou: depois do toque, a mesma corda é reexcitada de leve (quique do dedo/palheta,
+    # corda raspando no traste) ~0,1–0,3 s depois — volume ~1,5x e quase sem agudos novos. Continua sendo UM toque.
+    S.reseed(63)
+    x = S.ks(S.m2f(40), dur=3.0, amp=0.5)
+    bounce = S.ks(S.m2f(40), dur=2.8, amp=0.5 * 0.42, bright=0.9)
+    o = int(0.18 * S.SR)
+    x[o:o + len(bounce)] += bounce[:len(x) - o]
+    save('lesson_bounce.wav', [(6.0, x)], 13.0)
+    save('reverb_single_laptop.wav', ev, t + 1, laptop=True)
+    dump('reverb_single_truth.json', truth)
+
+
 if __name__ == '__main__':
-    for fn in (notes_and_chords, hard_cases, real_attacks, six_strings, lessons):
+    for fn in (notes_and_chords, hard_cases, real_attacks, six_strings, lessons, reverb_single):
         fn()
         print('ok', fn.__name__)

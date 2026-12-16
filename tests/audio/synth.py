@@ -220,3 +220,27 @@ def tv_and_fan(n, total):
         o = int(pos * SR); e = min(n, o + len(seg)); tv[o:e] += seg[:e - o]
         pos += rng.uniform(0.25, 0.6)
     return tv + lfilter([1], [1, -0.7], rng.normal(0, 0.01, n))
+
+
+# ---------------- sala e corda real ----------------
+def room(x, rt60=1.1, mix=0.35, seed=5):
+    """Reverberação de sala: reflexões iniciais (8–45 ms) + cauda difusa (RT60)."""
+    r = np.random.default_rng(seed)
+    n = int(rt60 * SR)
+    t = np.arange(n) / SR
+    ir = r.normal(0, 1, n) * np.exp(-6.91 * t / rt60)
+    ir[:int(0.008 * SR)] = 0
+    for d, g in ((0.011, 0.5), (0.019, -0.35), (0.031, 0.3), (0.043, -0.22)):
+        ir[int(d * SR)] += g * 40
+    b, a = butter(1, 3500 / (SR / 2), 'low')  # paredes absorvem agudos
+    ir = lfilter(b, a, ir)
+    ir /= np.sqrt(np.sum(ir ** 2)) + 1e-9
+    wet = np.convolve(x, ir)[:len(x) + n]
+    y = np.zeros(len(wet)); y[:len(x)] = x
+    return (1 - mix) * y + mix * wet * (np.max(np.abs(x)) / (np.max(np.abs(wet)) + 1e-9))
+
+
+def beating(x, f_beat=2.5, depth=0.55):
+    """Batimento: as duas polarizações da corda trocam energia e o volume ondula alguns Hz."""
+    t = np.arange(len(x)) / SR
+    return x * (1 - depth * 0.5 * (1 - np.cos(2 * np.pi * f_beat * t)))

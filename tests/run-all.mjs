@@ -28,7 +28,7 @@ const CONCURRENCY = +(opt('--jobs') || 4);
 
 // ---------------- preparação ----------------
 function generateAudio() {
-  if (fs.existsSync(path.join(AUDIO, 'ftuned_laptop.wav')) && !args.includes('--regen')) return;
+  if (fs.existsSync(path.join(AUDIO, 'lesson_bounce.wav')) && !args.includes('--regen')) return;
   console.log('• gerando áudios de teste…');
   const r = spawnSync(PY, [path.join(HERE, 'audio', 'generate.py'), AUDIO], { stdio: 'inherit' });
   if (r.status !== 0) { console.error('Falha ao gerar áudio (precisa de numpy e scipy: pip install -r tests/requirements.txt)'); process.exit(2); }
@@ -67,9 +67,10 @@ async function withPage(BASE, { wav, settings, loop = false }, fn) {
 // noWorklet: força o motor de reserva (laço por quadro de tela), para comparação
 // noFrames: sem quadros de tela depois de ligar a escuta, como numa aba em segundo plano
 // slowWorklet: o módulo do worklet chega atrasado (ms), como numa rede lenta
-async function listen(BASE, wav, seconds, { chord = null, sequence = null, jank = 0, noWorklet = false, noFrames = false, slowWorklet = 0 } = {}) {
+// hold: [{t, midi}] a nota esperada muda só pelo tempo (pior caso: a próxima nota da lição é igual)
+async function listen(BASE, wav, seconds, { chord = null, sequence = null, hold = null, jank = 0, noWorklet = false, noFrames = false, slowWorklet = 0 } = {}) {
   return withPage(BASE, { wav }, async (page, errors) => {
-    await page.evaluate(async ({ chord, sequence, jank, noWorklet, noFrames, slowWorklet }) => {
+    await page.evaluate(async ({ chord, sequence, hold, jank, noWorklet, noFrames, slowWorklet }) => {
       if (noWorklet) window.AudioWorkletNode = undefined;
       if (slowWorklet) {
         const add = AudioWorklet.prototype.addModule;
@@ -87,6 +88,13 @@ async function listen(BASE, wav, seconds, { chord = null, sequence = null, jank 
       }
       if (jank) setInterval(() => { const t = performance.now(); while (performance.now() - t < jank); }, 400);
       if (chord) GL.expectChord(CHORDS.find(c => c.id === chord));
+      if (hold) {
+        let k = -1;
+        setInterval(() => {
+          const now = ctx.currentTime - window.__c0;
+          while (hold[k + 1] && now > hold[k + 1].t - 0.6) { k++; GL.expectNote(hold[k].midi); }
+        }, 10);
+      }
       // como numa lição no Modo Ritmo: a nota esperada avança quando é tocada ou quando a janela dela passa
       if (sequence) {
         let i = 0;
@@ -101,7 +109,7 @@ async function listen(BASE, wav, seconds, { chord = null, sequence = null, jank 
           if (moved) set();
         }, 10);
       }
-    }, { chord, sequence, jank, noWorklet, noFrames, slowWorklet });
+    }, { chord, sequence, hold, jank, noWorklet, noFrames, slowWorklet });
     await page.waitForTimeout(seconds * 1000);
     const ev = await page.evaluate(() => window.__ev);
     const engine = await page.evaluate(() => GPListener.getEngine());
@@ -190,6 +198,22 @@ const GROUPS = {
     check('notas', 'worklet chegando 1,5 s atrasado: 11 notas (inclusive a 1ª), nenhum falso positivo, troca para o worklet',
       ss.groups.notas.ok === ss.groups.notas.n && ss.fp === 0 && sl.engine === 'worklet',
       `${ss.groups.notas.ok}/${ss.groups.notas.n}, ${ss.fp} falso(s) positivo(s), motor ${sl.engine}`);
+  },
+  // um toque, uma nota: reverberação da sala e batimento da corda não podem contar a próxima nota igual
+  async reverb(BASE) {
+    const gab = truth('reverb_single_truth.json');
+    for (const wav of ['reverb_single.wav', 'reverb_single_laptop.wav']) {
+      const { ev, errors } = await listen(BASE, wav, gab[gab.length - 1].t + 3, { hold: gab });
+      const off = alignOffset(ev, gab.map(g => ({ t: g.t, kind: 'note' })), 0.12);
+      const notes = ev.filter(e => e.k === 'note');
+      const per = gab.map(g => notes.filter(e => e.t - off > g.t - 0.15 && e.t - off < g.t + 2.8));
+      const ok = per.filter(n => n.length === 1 && matches(n[0].d.midi, gab[per.indexOf(n)].midi)).length;
+      const dup = per.reduce((a, n) => a + Math.max(0, n.length - 1), 0);
+      const missed = per.filter(n => !n.length).length;
+      check('reverb', `${wav}: cada toque vira exatamente 1 nota (próxima nota igual esperando)`, dup === 0 && ok === gab.length,
+        `${ok}/${gab.length} certos, ${dup} duplicada(s), ${missed} perdida(s) — ${per.map(n => n.map(e => (e.t - off).toFixed(2) + ':' + e.d.midi).join('+') || '∅').join(' | ')}`);
+      check('reverb', `${wav}: sem erros no console`, !errors.length, errors.join(' | '));
+    }
   },
   async acordes(BASE) {
     const ids = ['e_min', 'a_min', 'e_maj', 'g_maj', 'c_maj', 'd_maj', 'd_min'];
@@ -400,6 +424,13 @@ const GROUPS = {
         const res = await page.evaluate(() => (document.querySelector('.jr-result') || {}).innerText || '');
         return ['Jornada: lição "Cordas graves" pelo microfone com voz e palma no meio', /100%/.test(res), res.replace(/\s+/g, ' ').slice(0, 90), errors];
       }),
+      ...['lesson_one_pluck.wav', 'lesson_one_pluck_laptop.wav', 'lesson_one_pluck_dry.wav', 'lesson_bounce.wav'].map(wav => () => withPage(BASE, { wav, settings: mic }, async (page, errors) => {
+        // relato real: um toque acertava a 1ª nota e a 2ª (igual) "junto"
+        await page.evaluate(() => { localStorage.removeItem('gp_journey_v1'); showTab('jornada'); GPActions.call('journeyOpenLesson', 'u1-l1'); GPActions.call('journeyStart', 'wait'); });
+        await page.waitForTimeout(12500);
+        const prog = await page.evaluate(() => (document.getElementById('jr-prog-fill') || {}).style.width);
+        return [`Jornada: um toque (${wav.replace('lesson_one_pluck', '').replace('.wav', '') || 'com reverberação'}) marca só a 1ª nota de "Mi, Mi"`, prog === '10%', `progresso ${prog} (10% = 1 de 10)`, errors];
+      })),
       () => withPage(BASE, { wav: 'sna.wav', settings: mic }, async (page, errors) => {
         await page.evaluate(() => { showTab('jornada'); const l = GPTabLibrary.build().find(x => /Seven Nation/.test(x.title) && x.source === 'cronograma'); GPActions.call('journeyOpenLesson', l.id); GPActions.call('journeyStart', 'wait'); });
         await page.waitForTimeout(21000);
