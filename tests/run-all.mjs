@@ -63,15 +63,21 @@ async function withPage(BASE, { wav, settings, loop = false }, fn) {
 }
 
 // escuta "pura": registra eventos do StringListener; opcionalmente acompanha um gabarito como numa lição
-async function listen(BASE, wav, seconds, { chord = null, sequence = null } = {}) {
+// jank: trava a página (ms) a cada 400 ms, como um computador lento ou uma aba pesada
+// noWorklet: força o motor de reserva (laço por quadro de tela), para comparação
+// noFrames: sem quadros de tela, como numa aba em segundo plano
+async function listen(BASE, wav, seconds, { chord = null, sequence = null, jank = 0, noWorklet = false, noFrames = false } = {}) {
   return withPage(BASE, { wav }, async (page, errors) => {
-    await page.evaluate(async ({ chord, sequence }) => {
+    await page.evaluate(async ({ chord, sequence, jank, noWorklet, noFrames }) => {
+      if (noWorklet) window.AudioWorkletNode = undefined;
+      if (noFrames) window.requestAnimationFrame = () => 0;
       window.__ev = [];
       const GL = window.GPListener;
       ['note', 'chord', 'reject'].forEach(k => GL.on(k, d => window.__ev.push({ k, t: d.t0 - window.__c0, d: { midi: d.midi, cents: d.cents, match: d.match, heard: d.heard, reason: d.reason } })));
       await GL.start('test');
       const ctx = GPAudio.getContext();
       window.__c0 = ctx.currentTime;
+      if (jank) setInterval(() => { const t = performance.now(); while (performance.now() - t < jank); }, 400);
       if (chord) GL.expectChord(CHORDS.find(c => c.id === chord));
       // como numa lição no Modo Ritmo: a nota esperada avança quando é tocada ou quando a janela dela passa
       if (sequence) {
@@ -87,11 +93,16 @@ async function listen(BASE, wav, seconds, { chord = null, sequence = null } = {}
           if (moved) set();
         }, 10);
       }
-    }, { chord, sequence });
+    }, { chord, sequence, jank, noWorklet, noFrames });
     await page.waitForTimeout(seconds * 1000);
     const ev = await page.evaluate(() => window.__ev);
-    if (process.env.DUMP) fs.writeFileSync(path.join(AUDIO, `eventos_${wav}${chord ? '_' + chord : ''}.json`), JSON.stringify(ev));
-    return { ev, errors };
+    const engine = await page.evaluate(() => GPListener.getEngine());
+    if (process.env.DUMP) {
+      const tag = `${wav}${chord ? '_' + chord : ''}${jank ? '_jank' + jank : ''}${noFrames ? '_semquadros' : ''}`;
+      fs.writeFileSync(path.join(AUDIO, `eventos_${tag}.json`), JSON.stringify(ev));
+      fs.writeFileSync(path.join(AUDIO, `diagnostico_${tag}.json`), await page.evaluate(() => GPListener.getDiagnostics()));
+    }
+    return { ev, errors, engine };
   });
 }
 
@@ -155,6 +166,16 @@ const GROUPS = {
       check('notas', `${wav}: voz, fala, palmas, clique, assobio, batida ignorados`, s.fp === 0, `${s.fp} falso(s) positivo(s)`);
       check('notas', `${wav}: sem erros no console`, !errors.length, errors.join(' | '));
     }
+    // a escuta roda no processo de áudio: a página travando não pode fazer perder notas
+    const { ev, engine } = await listen(BASE, 'notes.wav', 21, { jank: 250 });
+    const s = scoreNotes(ev, truth('notes_truth.json'), 0.1);
+    check('notas', 'motor de escuta no processo de áudio (AudioWorklet)', engine === 'worklet', engine);
+    check('notas', 'página travando 250 ms a cada 0,4 s: 11 notas e nenhum falso positivo', s.groups.notas.ok === s.groups.notas.n && s.fp === 0,
+      `${s.groups.notas.ok}/${s.groups.notas.n}, ${s.fp} falso(s) positivo(s)`);
+    const bg = await listen(BASE, 'notes.wav', 21, { noFrames: true });
+    const sb = scoreNotes(bg.ev, truth('notes_truth.json'), 0.1);
+    check('notas', 'sem quadros de tela (aba em segundo plano): 11 notas e nenhum falso positivo', sb.groups.notas.ok === sb.groups.notas.n && sb.fp === 0,
+      `${sb.groups.notas.ok}/${sb.groups.notas.n}, ${sb.fp} falso(s) positivo(s)`);
   },
   async acordes(BASE) {
     const ids = ['e_min', 'a_min', 'e_maj', 'g_maj', 'c_maj', 'd_maj', 'd_min'];

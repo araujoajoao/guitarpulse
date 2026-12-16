@@ -17,11 +17,17 @@
      6. Ligados:      hammer-on/pull-off aceitos como troca de altura numa corda já
                       validada (sem novo ataque), apenas para a nota esperada.
    Sons do próprio site (sínteses) são ignorados por janela de tempo.
+   Motor: o envelope (volume e agudos de cada bloco de 256 amostras) vem de um AudioWorklet
+   (js/listener-worklet.js), que também dispara a análise; sem AudioWorklet, laço por quadro de tela.
    ========================================================================== */
 (function () {
 'use strict';
 
 const BLOCK = 256;
+// envelope medido no processo de áudio (js/listener-worklet.js); sem ele, cai no laço por quadro de tela
+const WORKLET_URL = (function () {
+  try { return new URL('listener-worklet.js', document.currentScript.src).href; } catch (e) { return 'js/listener-worklet.js'; }
+})();
 const PEAK_WIN = 0.07;   // janela do pico do ataque (corpo do violão leva alguns ms para "abrir")
 const REANCHOR = 0.15;   // ataque bem maior logo depois = a corda soltou de fato (o 1º foi o clique do contato)
 const FMIN = 72;
@@ -163,6 +169,8 @@ const L = {
   anT: null, anN: null, anF: null, tBuf: null,
   nNow: null, nPrev: null, fNow: null, fPrev: null,
   carry: 0, lastTime: null, raf: null,
+  engine: null,            // 'worklet' (processo de áudio) | 'frame' (quadro de tela, reserva)
+  wlCtx: null, wlReady: null, wlOk: false,
   env: [],                 // [{t, r, h}] blocos recentes (volume e agudos)
   noise: 0.0015, hNoise: 0.0005,
   lastOnsetT: -1,
@@ -213,6 +221,18 @@ function attach() {
   const anT = mk(2048), anN = mk(4096), anF = mk(8192);
   input.connect(hp1); hp1.connect(hp2); hp2.connect(lp); lp.connect(anT); lp.connect(anN); lp.connect(anF);
   L.nodes = [hp1, hp2, lp, anT, anN, anF];
+  L.engine = 'frame';
+  if (L.wlOk && L.wlCtx === ctx) {
+    try {
+      const wn = new AudioWorkletNode(ctx, 'gp-envelope', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
+      const mute = ctx.createGain(); mute.gain.value = 0; // mantém o nó sendo processado, sem som
+      lp.connect(wn); wn.connect(mute); mute.connect(ctx.destination);
+      wn.port.onmessage = e => onBlocks(e.data);
+      L.nodes.push(wn, mute);
+      L.worklet = wn;
+      L.engine = 'worklet';
+    } catch (e) { console.warn('[GPListener] AudioWorklet indisponível, usando o quadro de tela', e); }
+  }
   L.anT = anT; L.anN = anN; L.anF = anF;
   L.tBuf = new Float32Array(anT.fftSize);
   L.nNow = new Float32Array(anN.frequencyBinCount).fill(-130);
@@ -228,6 +248,7 @@ function attach() {
 function detach() {
   if (L.inputNode && L.nodes[0]) { try { L.inputNode.disconnect(L.nodes[0]); } catch (e) { /* já desconectado */ } }
   L.nodes.forEach(nd => { try { nd.disconnect(); } catch (e) { /* ok */ } });
+  if (L.worklet) { L.worklet.port.onmessage = null; L.worklet = null; }
   L.nodes = []; L.anT = null; L.anN = null; L.anF = null; L.inputNode = null;
 }
 
@@ -235,14 +256,55 @@ async function start(owner) {
   const A = window.GPAudio;
   if (!A) return false;
   if (owner) L.owner = owner;
+  // o worklet carrega enquanto o navegador abre o microfone (não atrasa o início da escuta)
+  const wl = A.getContext ? loadWorklet(A.getContext()) : Promise.resolve(false);
   if (!A.isListening()) await A.start();
   if (!A.isListening()) return false;
+  await wl;
   if (!attach()) return false;
   if (!L.running) {
     L.running = true;
+    // com o worklet, cada lote de blocos dispara a análise; o quadro de tela só vigia troca de entrada
     L.raf = requestAnimationFrame(frame);
   }
   return true;
+}
+
+function loadWorklet(ctx) {
+  if (L.wlCtx === ctx && L.wlReady) return L.wlReady;
+  L.wlCtx = ctx; L.wlOk = false;
+  if (!ctx.audioWorklet || typeof AudioWorkletNode === 'undefined') return (L.wlReady = Promise.resolve(false));
+  L.wlReady = ctx.audioWorklet.addModule(WORKLET_URL)
+    .then(() => (L.wlOk = true))
+    .catch(e => { console.warn('[GPListener] não carregou o AudioWorklet, usando o quadro de tela', e); return false; });
+  return L.wlReady;
+}
+
+// lote vindo do worklet: [t, rms, agudos, ...] de todos os blocos, sem lacunas
+function onBlocks(batch) {
+  if (!L.running || L.engine !== 'worklet') return;
+  const A = window.GPAudio;
+  if (!A || !A.isListening()) return;
+  if (A.getInputNode() !== L.inputNode) { attach(); return; } // microfone trocado: religa (o lote seguinte já vem do novo nó)
+  const ctx = L.ctx, sr = ctx.sampleRate, now = ctx.currentTime;
+  // lote atrasado (a página travou e os lotes se acumularam): só o envelope. Reler os espectros
+  // agora trocaria o retrato "antes do ataque" por um de depois; a análise fica para o lote em dia.
+  const behind = batch.length >= 3 && now - batch[batch.length - 3] > 0.035;
+  if (!behind) readAnalysers();
+  let lastR = 0;
+  for (let i = 0; i + 2 < batch.length; i += 3) {
+    processBlock(batch[i], batch[i + 1], batch[i + 2], sr);
+    lastR = batch[i + 1];
+  }
+  if (!behind) afterBlocks(now, sr, lastR);
+}
+
+function readAnalysers() {
+  L.anT.getFloatTimeDomainData(L.tBuf);
+  let tmp = L.nPrev; L.nPrev = L.nNow; L.nNow = tmp;
+  L.anN.getFloatFrequencyData(L.nNow);
+  tmp = L.fPrev; L.fPrev = L.fNow; L.fNow = tmp;
+  L.anF.getFloatFrequencyData(L.fNow);
 }
 
 function stop(owner) {
@@ -260,14 +322,11 @@ function frame() {
   const A = window.GPAudio;
   if (!A || !A.isListening()) return;
   if (A.getInputNode() !== L.inputNode && !attach()) return;
+  if (L.engine === 'worklet') return; // a análise segue os lotes do worklet (onBlocks)
 
   const ctx = L.ctx, sr = ctx.sampleRate, N = L.tBuf.length;
   const now = ctx.currentTime;
-  L.anT.getFloatTimeDomainData(L.tBuf);
-  let tmp = L.nPrev; L.nPrev = L.nNow; L.nNow = tmp;
-  L.anN.getFloatFrequencyData(L.nNow);
-  tmp = L.fPrev; L.fPrev = L.fNow; L.fNow = tmp;
-  L.anF.getFloatFrequencyData(L.fNow);
+  readAnalysers();
 
   // novas amostras desde o último quadro → blocos contínuos sem sobreposição
   let fresh = L.lastTime == null ? BLOCK * 4 : Math.round((now - L.lastTime) * sr);
@@ -293,6 +352,10 @@ function frame() {
     processBlock(t, r, h, sr);
     lastR = r;
   }
+  afterBlocks(now, sr, lastR);
+}
+
+function afterBlocks(now, sr, lastR) {
   emit('level', { rms: lastR, noise: L.noise });
 
   if (L.continuousPitch) {
@@ -344,7 +407,7 @@ function processBlock(t, r, h, sr) {
     an.diagNote = `re-ancorado +${Math.round((t - an.t0) * 1000)}ms`;
     an.t0 = t; an.peak = r; an.firstR = r; an.later = []; an.pitches = []; an.pitchAge = []; an.bright = []; an.attackBlocks = [r];
     an.rmsRatio = Math.max(an.rmsRatio, r / rb); an.hfRatio = Math.max(an.hfRatio, h / hb);
-    an.noteRes = null; an.chordRes = null;
+    an.noteRes = null; an.chordRes = null; an.lag = null;
     L.lastOnsetT = t;
     return;
   }
@@ -356,7 +419,9 @@ function processBlock(t, r, h, sr) {
   }
   if (!loud || !(rmsJump || hfJump || slowRise) || !refractoryOk || selfSoundActive()) return;
 
-  if (L.an) finalize(L.an, true, sr); // nota anterior interrompida (passagem rápida)
+  // nota anterior interrompida (passagem rápida). Se ela já passou da própria janela de análise
+  // (lotes acumulados depois de a página travar), é julgada por inteiro, com todas as checagens.
+  if (L.an) finalize(L.an, t - L.an.t0 < 0.22, sr);
   L.lastOnsetT = t;
   const A = window.GPAudio;
   const C = window.GPCore || A;
@@ -376,7 +441,10 @@ function processBlock(t, r, h, sr) {
 const EXP = an => (an && an.ex !== undefined ? an.ex : L.expect);
 function analyzeFrame(now, sr) {
   const an = L.an;
-  const age = now - an.t0;
+  // ataque descoberto atrasado (a página travou): as janelas de análise contam a partir de quando
+  // foi possível olhar o som; a hora real do ataque (t0) continua valendo nos eventos
+  if (an.lag == null) an.lag = Math.max(0, now - an.t0 - 0.045);
+  const age = now - an.t0 - an.lag;
   const wantChord = EXP(an) && EXP(an).type === 'chord';
 
   if (age >= 0.045 && age <= 0.26) {
@@ -398,7 +466,7 @@ function analyzeFrame(now, sr) {
 function finalize(an, forced, sr) {
   if (L.an === an) L.an = null;
   L.cur = an; L.curExtra = { forced };
-  const age = (L.ctx ? L.ctx.currentTime : an.t0) - an.t0;
+  const age = (L.ctx ? L.ctx.currentTime : an.t0) - an.t0 - (an.lag || 0);
   const wantChord = EXP(an) && EXP(an).type === 'chord';
 
   if (wantChord) {
@@ -744,6 +812,7 @@ loadDiag();
 window.GPListener = {
   start, stop, on,
   isRunning: () => L.running,
+  getEngine: () => L.engine,
   setOwner(o) { L.owner = o; L.an = null; },
   getOwner: () => L.owner,
   expectNote(midi, opts) { L.expect = { type: 'note', midi, legato: !!(opts && opts.legato) }; },
@@ -759,7 +828,7 @@ window.GPListener = {
   clearDiagnostics() { L.diag = []; saveDiag(); panels.forEach(renderPanel); },
   getDiagnostics() {
     const A = window.GPAudio, ctx = A && A.getContext && A.getContext();
-    return JSON.stringify({ app: 'GuitarPulse StringListener v2.1', sampleRate: ctx ? ctx.sampleRate : null, noise: +L.noise.toFixed(4), tuningCents: +L.tuningCents.toFixed(1), ua: navigator.userAgent.replace(/\s+/g, ' ').slice(0, 120), legenda: 'pico=volume do ataque; sust=volume 80–130ms/pico; cresc=máximo depois/pico; ataque=rapidez (1=instantâneo); palheta=rajada de agudos; timbre=brilho final/inicial (<1 escurece)', decisions: L.diag }, null, 1);
+    return JSON.stringify({ app: 'GuitarPulse StringListener v2.2', engine: L.engine, sampleRate: ctx ? ctx.sampleRate : null, noise: +L.noise.toFixed(4), tuningCents: +L.tuningCents.toFixed(1), ua: navigator.userAgent.replace(/\s+/g, ' ').slice(0, 120), legenda: 'pico=volume do ataque; sust=volume 80–130ms/pico; cresc=máximo depois/pico; ataque=rapidez (1=instantâneo); palheta=rajada de agudos; timbre=brilho final/inicial (<1 escurece)', decisions: L.diag }, null, 1);
   },
   // mesma nota, ou uma oitava acima em notas graves (fundamental fraca em microfones pequenos)
   matches(played, target) { return played === target || (target < 52 && played === target + 12); },
