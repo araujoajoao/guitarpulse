@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/teacher.css">
     <link rel="stylesheet" href="css/trainer.css">
+    <link rel="stylesheet" href="css/journey.css">
     <link rel="stylesheet" href="css/cronograma.css">
 </head>
 
@@ -38,6 +39,7 @@
                 <a class="nav-link" onclick="showTab('exercicios')">Exercícios</a>
                 <a class="nav-link" onclick="showTab('repertorio')">Repertório</a>
                 <a class="nav-link" onclick="showTab('iconic-riffs')">Iconic Riffs</a>
+                <a class="nav-link" onclick="showTab('jornada')"><i class="fa-solid fa-route"></i> Jornada</a>
                 <a class="nav-link" onclick="showTab('guitar-teacher')"><i class="fa-solid fa-chalkboard-user"></i> Guitar Teacher</a>
                 <a class="nav-link" onclick="showTab('treinador')"><i class="fa-solid fa-guitar"></i> Treinador</a>
             </div>
@@ -5928,6 +5930,9 @@ E|---1-3-1--1p0-0--1p0-0----1-3-1--1p0-0---------------------------|</pre>
                             <button class="teacher-btn teacher-btn-secondary" id="btn-toggle-teacher-mic" onclick="guitarTeacher.toggleMicrophone()">
                                 <i class="fa-solid fa-microphone-lines"></i> Ativar Microfone (Violão/Guitarra)
                             </button>
+                            <button class="teacher-btn teacher-btn-outline" onclick="guitarTeacher.openInJourney()" title="Treinar este riff na pista da Jornada, com metrônomo e aumento progressivo de velocidade">
+                                <i class="fa-solid fa-gauge-high"></i> Treinar na Pista (Agilidade)
+                            </button>
                             <button class="teacher-btn teacher-btn-outline" onclick="guitarTeacher.reiniciarTreino()" style="margin-left: auto;">
                                 <i class="fa-solid fa-rotate-right"></i> Reiniciar
                             </button>
@@ -5972,6 +5977,7 @@ E|---1-3-1--1p0-0--1p0-0----1-3-1--1p0-0---------------------------|</pre>
                                 </div>
                             </div>
                         </div>
+                        <div id="teacher-diag" style="margin-top: 12px;"></div>
                     </div>
                 </div>
 
@@ -6029,7 +6035,17 @@ E|---1-3-1--1p0-0--1p0-0----1-3-1--1p0-0---------------------------|</pre>
         </section>
 
         <!-- Módulo: Treinador & Afinador de Acordes -->
+        <!-- Módulo: Jornada (aulas guiadas, pista de notas, treino de agilidade com todas as tablaturas) -->
+        <section id="jornada" class="card">
+            <header class="card-header">
+                <h1><i class="fa-solid fa-route" style="color: var(--primary-color);"></i> Jornada GuitarPulse</h1>
+                <p>Aulas guiadas com a pista de notas que escuta o seu violão, estrelas, sequência diária e o <strong>Treino de Agilidade</strong> com todas as tablaturas do site.</p>
+            </header>
+            <div id="journey-root"></div>
+        </section>
+
         <section id="treinador" class="card">
+  <div class="trainer-view active" id="trainer-lab">
   <header class="app-header">
     <div class="title-area">
       <h1><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Treinador & Afinador de Acordes</h1>
@@ -6060,6 +6076,7 @@ E|---1-3-1--1p0-0--1p0-0----1-3-1--1p0-0---------------------------|</pre>
       <button class="crono-action-btn secondary" onclick="showTab('iconic-riffs')"><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
       <button class="crono-action-btn secondary" onclick="showTab('repertorio')"><i class="fa-solid fa-compact-disc"></i> Repertório</button>
       <button class="crono-action-btn secondary" onclick="showTab('guitar-teacher')"><i class="fa-solid fa-chalkboard-user"></i> Professor Virtual</button>
+      <button class="crono-action-btn secondary" onclick="showTab('jornada')"><i class="fa-solid fa-route"></i> Jornada</button>
     </div>
   </div>
 
@@ -6192,17 +6209,22 @@ E|---1-3-1--1p0-0--1p0-0----1-3-1--1p0-0---------------------------|</pre>
             <div>Precisão / Afinação: <span class="pitch-val" id="det-cents">--</span></div>
             <div>Notas Identificadas: <span class="pitch-val" id="det-chord-match">--</span></div>
           </div>
+          <div id="lab-diag" style="margin-top: 12px;"></div>
         </div>
 
       </div>
     </div>
   </div>
+  </div><!-- /#trainer-lab -->
 
         </section>
     </main>
     <script src="js/main.js"></script>
     <script src="js/guitar-teacher-engine.js"></script>
     <script src="js/trainer-engine.js"></script>
+    <script src="js/string-listener.js"></script>
+    <script src="js/tab-library.js"></script>
+    <script src="js/journey-engine.js"></script>
     <script src="js/crono-engine.js"></script>
 </body>
 
