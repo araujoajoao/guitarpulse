@@ -15,6 +15,7 @@
      midi   nota candidata (null = sem altura)   tplOnly  só o modelo harmônico achou a nota
      yinStable  YIN estável (≥ 4 leituras, desvio < 2¢)   yinDev  desvio do YIN (¢)
      tplOk  modelo harmônico confirma   legatoExpected  ligado esperado nesta nota
+     pitchAgree  YIN e modelo harmônico apontam a mesma nota   directed  nota esperada confirmada (lição)
    ========================================================================== */
 (function (root) {
 'use strict';
@@ -56,6 +57,11 @@ function noteVerdict(m) {
   // O que separa as duas é o volume: corda decai (25–75% do pico aos 80–130 ms, sem voltar a crescer); voz sustenta.
   if (!m.forced && dk > 1.3 && !(m.yinStable && m.hf >= 2) && !decaysLikeString(m)) return 'timbre clareando (voz?)';
   if (m.midi == null) return m.forced ? 'nota curta sem altura clara' : 'sem altura definida (ruído/batida)';
+  // nota interrompida por um novo ataque não teve tempo de provar que é corda. Sem YIN e modelo harmônico
+  // de acordo (nem nota esperada confirmada, nem ligado), exige a assinatura de palhetada rápida: rajada de
+  // agudos e timbre escurecendo. Dado real: as notas falsas aceitas só com um dos dois não escureciam
+  // (×0,88–0,92) ou não tinham rajada (×0,9); as notas rápidas legítimas têm rajada ≥ 2 e escurecem (≤ 0,7).
+  if (m.forced && !m.pitchAgree && !m.directed && !m.legatoExpected && !(m.hf >= 2 && m.dk != null && m.dk <= 0.8)) return 'nota curta sem confirmação';
   if (!m.forced && !envelopeOk(m, false)) return 'envelope não é de corda';
   const g = pluckGates(m, false);
   if (g) return g;

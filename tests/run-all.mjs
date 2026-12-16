@@ -202,10 +202,12 @@ const GROUPS = {
   // decisões reais de alunos (diagnóstico copiado do site) reproduzidas nas regras puras
   async reais() {
     const { replayReal } = await import('./rules.mjs');
-    const { corda } = replayReal();
+    const { corda, nao } = replayReal();
     const bad = x => `${x.r.sessao} ${x.r.t}: ${x.why || 'aceita'}`;
     check('reais', 'toques reais de corda aceitos (inclusive corda grave tocada com o dedo, que clareia)', corda.every(x => x.ok),
       `${corda.filter(x => x.ok).length}/${corda.length}${corda.some(x => !x.ok) ? ' — ' + corda.filter(x => !x.ok).map(bad).join(' | ') : ''}`);
+    check('reais', 'cliques, batidas, resíduos e notas falsas reais recusados', nao.every(x => x.ok),
+      `${nao.filter(x => x.ok).length}/${nao.length}${nao.some(x => !x.ok) ? ' — ' + nao.filter(x => !x.ok).map(bad).join(' | ') : ''}`);
   },
   // um toque, uma nota: reverberação da sala e batimento da corda não podem contar a próxima nota igual
   async reverb(BASE) {

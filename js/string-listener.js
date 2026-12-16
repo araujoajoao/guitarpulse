@@ -527,7 +527,8 @@ function finalize(an, forced, sr) {
       if (qy && octEq(qy.midi, ex)) cents = qy.cents;
     }
   }
-  if (midi != null) { /* decidido pela verificação dirigida */ }
+  const directed = midi != null;
+  if (directed) { /* decidido pela verificação dirigida */ }
   else if (qy && tplOk && !octEq(qy.midi, tr.midi) && ringing(qy.midi) && !yinIsNew && !isLast(qy.midi)) {
     midi = tr.midi; freq = midiToFreq(midi);
   } else if (qy && ringing(qy.midi) && !yinIsNew && !isLast(qy.midi) && !(ex != null && EXP(an).legato && octEq(qy.midi, ex))) {
@@ -540,7 +541,8 @@ function finalize(an, forced, sr) {
   // o som é de corda? (regras puras em js/listener-rules.js; as medidas vão inteiras para o diagnóstico)
   const legatoExpected = EXP(an) && EXP(an).type === 'note' && EXP(an).legato && midi != null && (midi === EXP(an).midi || Math.abs(midi - EXP(an).midi) === 12);
   const m = Object.assign(metrics(an, forced), {
-    midi, tplOnly, tplOk: !!(tr && tr.ok), legatoExpected: !!legatoExpected,
+    midi, tplOnly, tplOk: !!(tr && tr.ok), legatoExpected: !!legatoExpected, directed,
+    pitchAgree: !!(qy && tr && tr.ok && octEq(qy.midi, tr.midi)),
     yinStable: !!(yc && yc.dev < 2 && yc.n >= 4), yinDev: yc ? +yc.dev.toFixed(1) : null
   });
   L.curExtra = Object.assign({}, m, { yin: yc ? +freqToMidiF(yc.freq).toFixed(2) : null, tpl: tr && tr.ok ? tr.midi : null });
