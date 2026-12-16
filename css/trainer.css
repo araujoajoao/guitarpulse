@@ -3,26 +3,8 @@
    Design System: Tech Dark Glassmorphism, Zero Overflow, 100% Responsivo
    ========================================================================== */
 
+/* variáveis do módulo: css/tokens.css */
 #treinador {
-  --primary: #007aff;
-  --primary-hover: #0062cc;
-  --primary-gradient: linear-gradient(135deg, #007aff, #00c6ff);
-  --accent: #ff9500;
-  --accent-hover: #e08500;
-  --success: #30d158;
-  --success-bg: rgba(48, 209, 88, 0.15);
-  --warning: #ffd60a;
-  --danger: #ff453a;
-  --bg: #0d0d0f;
-  --surface: rgba(22, 22, 28, 0.78);
-  --surface-subtle: rgba(32, 32, 40, 0.65);
-  --text: #f0f0f5;
-  --text-muted: #8e8e99;
-  --border: rgba(255, 255, 255, 0.12);
-  --radius: 12px;
-  --shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
-  --glow: rgba(0, 122, 255, 0.4);
-
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;

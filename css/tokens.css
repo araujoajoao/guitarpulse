@@ -1,0 +1,55 @@
+/* ==========================================================================
+   GuitarPulse — Design tokens (fonte única de cores e medidas)
+   Carregado antes de todos os outros CSS. Os nomes antigos continuam valendo
+   como aliases, então nenhuma regra precisou mudar.
+   ========================================================================== */
+
+:root {
+  /* ---- paleta base ---- */
+  --gp-blue: #007aff;
+  --gp-blue-hover: #0062cc;
+  --gp-cyan: #00c6ff;
+  --gp-gradient: linear-gradient(135deg, #007aff, #00c6ff);
+  --gp-orange: #ff9500;
+  --gp-orange-hover: #e08500;
+  --gp-green: #30d158;
+  --gp-yellow: #ffd60a;
+  --gp-red: #ff453a;
+  --gp-bg: #0d0d0f;
+
+  /* ---- nível global (styles.css, teacher.css, cronograma.css) ---- */
+  --bg-color: var(--gp-bg);
+  --surface-color: rgba(25, 25, 30, 0.65);
+  --primary-color: var(--gp-blue);
+  --primary-gradient: var(--gp-gradient);
+  --text-color: #e0e0e0;
+  --text-muted: #8a8a93;
+  --accent-color: #ffffff;
+  --nav-bg: rgba(15, 15, 18, 0.75);
+  --border-color: rgba(255, 255, 255, 0.1);
+  --glow-color: rgba(0, 122, 255, 0.5);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* ---- módulos interativos: Treinador (Laboratório) e Jornada ---- */
+#treinador,
+#jornada {
+  --primary: var(--gp-blue);
+  --primary-hover: var(--gp-blue-hover);
+  --primary-gradient: var(--gp-gradient);
+  --accent: var(--gp-orange);
+  --accent-hover: var(--gp-orange-hover);
+  --success: var(--gp-green);
+  --success-bg: rgba(48, 209, 88, 0.15);
+  --warning: var(--gp-yellow);
+  --danger: var(--gp-red);
+  --bg: var(--gp-bg);
+  --surface: rgba(22, 22, 28, 0.78);
+  --surface-subtle: rgba(32, 32, 40, 0.65);
+  --text: #f0f0f5;
+  --text-muted: #8e8e99;
+  --border: rgba(255, 255, 255, 0.12);
+  --radius: 12px;
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+  --glow: rgba(0, 122, 255, 0.4);
+}
