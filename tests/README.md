@@ -22,7 +22,7 @@ python3 -m pip install -r requirements.txt   # numpy e scipy (use um venv se pre
 ```bash
 node run-all.mjs                         # servidor local na raiz do projeto
 node run-all.mjs --url https://guitarpulse-smoky.vercel.app   # valida o site publicado
-node run-all.mjs --only notas,acordes    # grupos: notas, acordes, cordas, ataques, dificeis, interface, fluxos
+node run-all.mjs --only notas,acordes    # grupos: conteudo, notas, acordes, cordas, ataques, dificeis, interface, fluxos
 node run-all.mjs --regen                 # regenera os áudios
 ```
 
@@ -39,5 +39,6 @@ Sai com código 1 se qualquer critério falhar. Os áudios gerados ficam em `tes
 | difíceis | mínimos de palhetada rápida, nota repetida, ligados e dedilhado suave; zero falsos positivos, inclusive com TV |
 | interface | botões, 7 abas, biblioteca de tablaturas, lição completa salva progresso, atalho do Professor |
 | fluxos | lição e tablatura pelo microfone (100%), Laboratório, Professor e afinador com corda desafinada |
+| conteudo | menu e 7 abas idênticos ao retrato de referência (`fixtures/content-baseline.json`): textos, tablaturas, estrutura, estilos e ação de cada botão. Atualize com `node snapshot.mjs --write` **somente** quando a mudança de conteúdo for intencional |
 
 Pontos fracos conhecidos (medidos, sem mínimo ainda): arpejo com cordas soando e reconhecimento de acordes em microfone de notebook.

@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import net from 'node:net';
 import { fileURLToPath } from 'node:url';
+import { compareSnapshot } from './snapshot.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -137,6 +138,12 @@ function check(group, name, ok, detail) {
 
 // ---------------- grupos de teste ----------------
 const GROUPS = {
+  // retrato do conteúdo: reorganizações não podem mudar textos, tablaturas, estrutura, estilos ou ações
+  async conteudo(BASE) {
+    const diffs = await compareSnapshot(BASE);
+    check('conteúdo', 'menu e 7 abas idênticos à referência (textos, tablaturas, estrutura, estilos, ações)', !diffs.length,
+      diffs.map(d => `${d.id}: ${d.detail}`).join(' | '));
+  },
   async notas(BASE) {
     for (const wav of ['notes.wav', 'notes_laptop.wav']) {
       const { ev, errors } = await listen(BASE, wav, 21);
