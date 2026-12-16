@@ -838,6 +838,7 @@ function syncExpectation() {
 
 function micActive() { return P && P.mode !== 'demo' && settings.input === 'mic'; }
 
+const judgedT0 = [];
 function initListenerHooks() {
   const GL = window.GPListener;
   if (!GL) return;
@@ -851,6 +852,9 @@ function initListenerHooks() {
   });
   GL.on('note', d => {
     if (!mine(d)) return;
+    // um ataque é julgado uma vez só (ligado + ataque, ou o mesmo toque avisado duas vezes)
+    if (d.t0 != null && judgedT0.some(t => Math.abs(t - d.t0) < 0.05)) return;
+    if (d.t0 != null) { judgedT0.push(d.t0); if (judgedT0.length > 8) judgedT0.shift(); }
     if (T) tunerNote(d);
     if (!micActive()) return;
     const c = Math.round(d.cents);

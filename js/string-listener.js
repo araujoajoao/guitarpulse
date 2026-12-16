@@ -543,6 +543,7 @@ function finalize(an, forced, sr) {
   const m = Object.assign(metrics(an, forced), {
     midi, tplOnly, tplOk: !!(tr && tr.ok), legatoExpected: !!legatoExpected, directed,
     pitchAgree: !!(qy && tr && tr.ok && octEq(qy.midi, tr.midi)),
+    sinceSame: sinceSame(midi, an.t0),
     yinStable: !!(yc && yc.dev < 2 && yc.n >= 4), yinDev: yc ? +yc.dev.toFixed(1) : null
   });
   L.curExtra = Object.assign({}, m, { yin: yc ? +freqToMidiF(yc.freq).toFixed(2) : null, tpl: tr && tr.ok ? tr.midi : null });
@@ -569,6 +570,13 @@ function finalize(an, forced, sr) {
 }
 
 // ---------------- diagnóstico (para ajustar com dados reais do aluno) ----------------
+// segundos desde a última nota aceita igual (ou oitava) a esta; null = nenhuma nos últimos 3 s
+function sinceSame(midi, t0) {
+  if (midi == null) return null;
+  const prev = L.recent.filter(x => (x.midi === midi || Math.abs(x.midi - midi) === 12) && t0 - x.t0 > 0.005);
+  return prev.length ? +(t0 - prev[prev.length - 1].t0).toFixed(3) : null;
+}
+
 // medidas de um ataque: entram nas regras (js/listener-rules.js) e no diagnóstico, com os mesmos nomes
 function metrics(an, forced) {
   const later = an.later || [];

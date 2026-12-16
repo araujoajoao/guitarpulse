@@ -206,6 +206,14 @@ const GROUPS = {
     const bad = x => `${x.r.sessao} ${x.r.t}: ${x.why || 'aceita'}`;
     check('reais', 'toques reais de corda aceitos (inclusive corda grave tocada com o dedo, que clareia)', corda.every(x => x.ok),
       `${corda.filter(x => x.ok).length}/${corda.length}${corda.some(x => !x.ok) ? ' — ' + corda.filter(x => !x.ok).map(bad).join(' | ') : ''}`);
+    // um toque, uma nota: mesma nota 0,3 s depois — reexcitação leve (×2, sem rajada) × toque repetido de verdade (B 74,65 s)
+    const { createRequire } = await import('node:module');
+    const R = createRequire(import.meta.url)('../js/listener-rules.js');
+    const base = { peak: 0.12, sus: 0.5, grow: 0.6, late: 0.4, sharp: 1, dk: 0.9, noise: 0.008, slow: false, forced: false, midi: 64, tplOk: true, pitchAgree: true, yinStable: true, sinceSame: 0.3 };
+    const echo = R.noteVerdict({ ...base, rr: 2.0, hf: 1.6 });
+    const again = R.noteVerdict({ ...base, rr: 9.46, hf: 5.2 });
+    check('reais', 'mesma nota 0,3 s depois: reexcitação leve recusada, toque repetido de verdade aceito', echo === 'mesmo toque (reverberação)' && again === null,
+      `leve → ${echo || 'aceita'}; repetido → ${again || 'aceita'}`);
     check('reais', 'cliques, batidas, resíduos e notas falsas reais recusados', nao.every(x => x.ok),
       `${nao.filter(x => x.ok).length}/${nao.length}${nao.some(x => !x.ok) ? ' — ' + nao.filter(x => !x.ok).map(bad).join(' | ') : ''}`);
   },

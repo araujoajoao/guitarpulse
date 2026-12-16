@@ -16,6 +16,7 @@
      yinStable  YIN estável (≥ 4 leituras, desvio < 2¢)   yinDev  desvio do YIN (¢)
      tplOk  modelo harmônico confirma   legatoExpected  ligado esperado nesta nota
      pitchAgree  YIN e modelo harmônico apontam a mesma nota   directed  nota esperada confirmada (lição)
+     sinceSame  segundos desde a última nota aceita igual (ou oitava); null = nenhuma recente
    ========================================================================== */
 (function (root) {
 'use strict';
@@ -68,6 +69,10 @@ function noteVerdict(m) {
   // ataque fraco, sem rajada de palheta e sem salto de volume: é a corda anterior soando + ruído (ex.: sílaba de TV)
   if (!m.slow && !m.legatoExpected && m.hf < 1.5 && m.rr < 1.8) return 'sem ataque de corda (corda anterior soando?)';
   if (m.yinDev != null && !m.forced && m.yinDev > 6 && !m.tplOk) return 'altura oscilante (voz?)';
+  // um toque, uma nota: a mesma nota logo depois de aceita só é um toque NOVO com ataque de verdade.
+  // Reverberação, batimento da corda e quique do dedo reexcitam de leve (dado real: ×1,56); um toque
+  // repetido de verdade salta ×3–9 ou traz rajada de palheta.
+  if (m.sinceSame != null && m.sinceSame < 0.5 && !m.legatoExpected && m.rr < 2.5 && m.hf < 2) return 'mesmo toque (reverberação)';
   return null;
 }
 
