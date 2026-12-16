@@ -57,6 +57,8 @@ async function withPage(BASE, { wav, settings, loop = false }, fn) {
   page.on('dialog', d => { errors.push('dialog: ' + d.message()); d.dismiss(); });
   if (settings) await page.addInitScript(s => localStorage.setItem('gp_journey_v1_settings', JSON.stringify(s)), settings);
   await page.goto(BASE + '/index.html?t=' + Date.now(), { waitUntil: 'load' });
+  // o site só está pronto quando todos os módulos se registraram (na rede real os scripts podem chegar depois)
+  await page.waitForFunction(() => window.GPListener && window.GPAudio && window.GPCore && window.GPActions && window.CHORDS, null, { timeout: 30000 });
   try { return await fn(page, errors); } finally { await browser.close(); }
 }
 
