@@ -270,17 +270,13 @@ function renderStringsTable(chord) {
   }
 }
 
+// Contexto de áudio único do site (js/audio-core.js)
 function getAudioContext() {
-  if (!audioCtx) {
-    const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
-    if (AudioCtxClass) {
-      audioCtx = new AudioCtxClass();
-      synthAnalyser = audioCtx.createAnalyser();
-      synthAnalyser.fftSize = 2048;
-    }
-  }
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume();
+  const ctx = window.GPCore ? window.GPCore.context() : null;
+  if (ctx && ctx !== audioCtx) {
+    audioCtx = ctx;
+    synthAnalyser = audioCtx.createAnalyser();
+    synthAnalyser.fftSize = 2048;
   }
   return audioCtx;
 }
@@ -816,59 +812,49 @@ function updateQuizScore() {
   if (el) el.textContent = `Pontos: ${quizScore} / ${quizTotal}`;
 }
 
-let trainerMidiAccess = null;
+// MIDI: acesso único do site (js/audio-core.js); as notas chegam como evento `gp:midi`
 let trainerHeldMidiNotes = new Set();
+const midiCore = () => window.GPCore && window.GPCore.midi;
 
-async function toggleMidiInTrainer() {
+function updateMidiButton(connected) {
   const btn = document.getElementById('btn-midi-toggle');
   const label = document.getElementById('midi-trainer-label');
-  if (!navigator.requestMIDIAccess) {
+  if (btn) {
+    btn.style.borderColor = connected ? 'var(--success)' : '';
+    btn.style.color = connected ? 'var(--success)' : '';
+  }
+  if (label) label.textContent = connected ? 'MIDI Conectado' : 'Conectar MIDI';
+}
+
+async function toggleMidiInTrainer() {
+  const M = midiCore();
+  if (!M || !M.supported()) {
     alert('Web MIDI não é suportado pelo seu navegador atual.');
     return;
   }
-  if (!trainerMidiAccess) {
-    try {
-      trainerMidiAccess = await navigator.requestMIDIAccess();
-      const inputs = Array.from(trainerMidiAccess.inputs.values());
-      inputs.forEach(input => {
-        input.onmidimessage = handleTrainerMidi;
-      });
-      trainerMidiAccess.onstatechange = () => {
-        const ins = Array.from(trainerMidiAccess.inputs.values());
-        ins.forEach(i => i.onmidimessage = handleTrainerMidi);
-      };
-      if (btn) {
-        btn.style.borderColor = 'var(--success)';
-        btn.style.color = 'var(--success)';
-      }
-      if (label) label.textContent = 'MIDI Conectado';
+  if (!M.isConnected()) {
+    if (await M.connect()) {
+      updateMidiButton(true);
       updateStatus('listening', '🎸 MIDI Ativo! Toque o acorde no seu instrumento.');
-    } catch (e) {
+    } else {
       alert('Permissão MIDI não concedida.');
     }
   } else {
-    trainerMidiAccess = null;
-    if (btn) {
-      btn.style.borderColor = '';
-      btn.style.color = '';
-    }
-    if (label) label.textContent = 'Conectar MIDI';
+    M.disconnect();
+    updateMidiButton(false);
     updateStatus('standby', 'MIDI Desconectado.');
   }
 }
 
-function handleTrainerMidi(e) {
-  const [status, note, velocity] = e.data;
-  const cmd = status >> 4;
-  if (cmd === 9 && velocity > 0) {
+window.addEventListener('gp:midi', e => {
+  const { note, on } = e.detail;
+  if (on) {
     trainerHeldMidiNotes.add(note);
-    window.dispatchEvent(new CustomEvent('gp:midi', { detail: { note, on: true } }));
-    checkMidiChordMatch();
-  } else if (cmd === 8 || (cmd === 9 && velocity === 0)) {
+    if (labIsActive()) checkMidiChordMatch();
+  } else {
     trainerHeldMidiNotes.delete(note);
-    window.dispatchEvent(new CustomEvent('gp:midi', { detail: { note, on: false } }));
   }
-}
+});
 
 function checkMidiChordMatch() {
   if (!currentChord) return;
@@ -947,12 +933,13 @@ window.GPAudio = {
   isListening: () => isListening,
   getAnalyser: () => analyser,
   getInputNode: () => (isListening ? micGainNode : null),
-  selfUntil: 0, // até quando (audioCtx.currentTime) o próprio site está emitindo som
-  markSelf(sec) { const ctx = getAudioContext(); if (ctx) this.selfUntil = Math.max(this.selfUntil, ctx.currentTime + sec); },
+  // sons do próprio site e cliques de metrônomo ficam registrados no núcleo (js/audio-core.js)
+  get selfUntil() { return window.GPCore ? window.GPCore.selfUntil : 0; },
+  markSelf(sec) { if (window.GPCore) window.GPCore.markSelf(sec); },
   getContext: getAudioContext,
   chordSVG: chordSVGMarkup,
-  isMidiConnected: () => !!trainerMidiAccess,
-  connectMidi: async () => { if (!trainerMidiAccess) await toggleMidiInTrainer(); return !!trainerMidiAccess; },
+  isMidiConnected: () => !!(midiCore() && midiCore().isConnected()),
+  connectMidi: async () => { if (!(midiCore() && midiCore().isConnected())) await toggleMidiInTrainer(); return !!(midiCore() && midiCore().isConnected()); },
   playNote(stringIdx, fret, duration = 1.4) {
     const ctx = getAudioContext();
     if (!ctx) return;
@@ -990,9 +977,9 @@ window.GPAudio = {
     g.connect(ctx.destination);
     osc.start(t);
     osc.stop(t + 0.06);
-    this.lastClickAt = t;
+    if (window.GPCore) window.GPCore.noteClick(t);
   },
-  lastClickAt: -1,
+  get lastClickAt() { return window.GPCore ? window.GPCore.lastClickAt : -1; },
   success() { playSuccessSound(); this.markSelf(0.7); }
 };
 

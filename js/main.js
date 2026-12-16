@@ -234,14 +234,9 @@ let metroInterval = null;
 let metroBeatCount = 0;
 let tapTimes = [];
 
+// Contexto de áudio único do site (js/audio-core.js)
 function initAudioContext() {
-    if (!metroAudioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        metroAudioCtx = new AudioContextClass();
-    }
-    if (metroAudioCtx.state === 'suspended') {
-        metroAudioCtx.resume();
-    }
+    metroAudioCtx = window.GPCore ? window.GPCore.context() : metroAudioCtx;
     return metroAudioCtx;
 }
 
@@ -261,6 +256,8 @@ function playClick(accent = false) {
 
     osc.start();
     osc.stop(ctx.currentTime + 0.05);
+    // avisa a escuta: uma corda tocada junto com o clique continua valendo
+    if (window.GPCore) window.GPCore.noteClick(ctx.currentTime);
 
     // Efeito visual no indicador de pulso
     const pulseDot = document.getElementById('metro-pulse');

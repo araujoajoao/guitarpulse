@@ -208,6 +208,60 @@ const GROUPS = {
       n.groups.rapido.ok >= 8 && n.groups.repetida.ok >= 5 && n.groups.legato.ok >= 3, fmt(n));
     check('difíceis', 'zero falsos positivos (inclusive com TV ligada)', q.fp === 0 && n.fp === 0, `silencioso ${q.fp}, TV ${n.fp}`);
   },
+  // MIDI simulado + núcleo de áudio (js/audio-core.js): um único acesso MIDI e um único AudioContext
+  async midi(BASE) {
+    const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const errors = [];
+    page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    page.on('dialog', d => { errors.push('dialog: ' + d.message()); d.dismiss(); });
+    await page.addInitScript(() => {
+      window.__midiRequests = 0;
+      const input = { id: 'fake-1', name: 'Guitarra MIDI de teste', manufacturer: 'GuitarPulse', onmidimessage: null };
+      navigator.requestMIDIAccess = async () => { window.__midiRequests++; return { inputs: new Map([[input.id, input]]), onstatechange: null }; };
+      window.__midi = (status, note, vel) => input.onmidimessage && input.onmidimessage({ data: [status, note, vel] });
+      localStorage.setItem('gp_journey_v1_settings', JSON.stringify({ input: 'midi', speed: 100, calibrated: true }));
+    });
+    try {
+      await page.goto(BASE + '/index.html?midi=' + Date.now(), { waitUntil: 'load' });
+      // Laboratório: Em pelas notas E2, G3, B3
+      const lab = await page.evaluate(async () => {
+        showTab('treinador'); selectChord('e_min'); await toggleMidiInTrainer();
+        [40, 55, 59].forEach(n => window.__midi(0x90, n, 100));
+        [40, 55, 59].forEach(n => window.__midi(0x80, n, 0));
+        return document.querySelector('#status-banner').textContent;
+      });
+      check('midi', 'Laboratório reconhece Em por MIDI', /reconhecido via MIDI/.test(lab), lab.replace(/\s+/g, ' ').trim().slice(0, 90));
+      // Professor: lista o dispositivo e avalia a 1ª nota do riff (E2)
+      const teacher = await page.evaluate(async () => {
+        showTab('guitar-teacher'); selectRiffTab(0, document.querySelector('.riff-pill'));
+        await guitarTeacher.initWebMIDI();
+        window.__midi(0x90, 40, 90); window.__midi(0x80, 40, 0);
+        return { speech: document.querySelector('#teacher-speech-bubble').textContent, device: document.querySelector('#midi-device-select').textContent, vel: document.querySelector('#hud-velocity-text').textContent };
+      });
+      check('midi', 'Professor lista o dispositivo e avalia E2 com velocity', /Guitarra MIDI de teste/.test(teacher.device) && /Excelente/.test(teacher.speech) && /90/.test(teacher.vel), `${teacher.speech.replace(/\s+/g, ' ').trim().slice(0, 60)} | ${teacher.vel}`);
+      // Jornada: lição "Cordas graves" no modo Espera recebe E2 por MIDI
+      await page.evaluate(() => { showTab('jornada'); journeyOpenLesson('u1-l1'); journeyStart('wait'); });
+      await page.waitForTimeout(4600);
+      await page.evaluate(() => { window.__midi(0x90, 40, 100); window.__midi(0x80, 40, 0); });
+      await page.waitForTimeout(300);
+      const prog = await page.evaluate(() => (document.querySelector('#jr-prog-fill') || {}).style ? document.querySelector('#jr-prog-fill').style.width : '');
+      check('midi', 'Jornada avança a lição com nota MIDI', parseFloat(prog) > 0, `barra de progresso ${prog || '0'}`);
+      const reqs = await page.evaluate(() => window.__midiRequests);
+      check('midi', 'um único pedido de acesso MIDI para o site todo', reqs === 1, `${reqs} pedido(s)`);
+      // Metrônomo dos Iconic Riffs: mesmo AudioContext e o clique fica registrado para a escuta
+      const metro = await page.evaluate(async () => {
+        showTab('iconic-riffs'); toggleMetronome();
+        await new Promise(r => setTimeout(r, 700));
+        const same = GPCore.context() === metroAudioCtx && GPAudio.getContext() === GPCore.context();
+        const click = GPCore.lastClickAt;
+        toggleMetronome();
+        return { same, click };
+      });
+      check('midi', 'metrônomo usa o AudioContext único e avisa a escuta dos cliques', metro.same && metro.click > 0, JSON.stringify(metro));
+      check('midi', 'sem erros no console', !errors.length, errors.join(' | '));
+    } finally { await browser.close(); }
+  },
   async interface(BASE) {
     await withPage(BASE, {}, async (page, errors) => {
       const r = await page.evaluate(async () => {

@@ -192,7 +192,8 @@ function emit(evt, data) {
 
 function selfSoundActive() {
   const A = window.GPAudio;
-  return !!(A && A.selfUntil && L.ctx && L.ctx.currentTime < A.selfUntil);
+  const C = window.GPCore || A;
+  return !!(C && C.selfUntil && L.ctx && L.ctx.currentTime < C.selfUntil);
 }
 
 // ---------------- grafo de áudio ----------------
@@ -358,7 +359,8 @@ function processBlock(t, r, h, sr) {
   if (L.an) finalize(L.an, true, sr); // nota anterior interrompida (passagem rápida)
   L.lastOnsetT = t;
   const A = window.GPAudio;
-  const dClick = A && A.lastClickAt >= 0 ? t - A.lastClickAt : 99;
+  const C = window.GPCore || A;
+  const dClick = C && C.lastClickAt >= 0 ? t - C.lastClickAt : 99;
   L.an = {
     t0: t, peak: r, firstR: r, later: [], pitches: [], pitchAge: [], bright: [], attackBlocks: [r], slow: slowRise, ex: L.expect,
     hfRatio: h / hb, rmsRatio: r / rb,

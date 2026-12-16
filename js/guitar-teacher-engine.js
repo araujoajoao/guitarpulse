@@ -5,7 +5,6 @@
 
 class GuitarTeacherEngine {
     constructor() {
-        this.midiAccess = null;
         this.selectedInput = null;
         this.activeMidiNotes = new Set();
         this.isListeningMidi = false;
@@ -160,13 +159,14 @@ class GuitarTeacherEngine {
     }
 
     /**
-     * Inicializa a Web MIDI API
+     * Inicializa o MIDI pelo acesso único do site (js/audio-core.js).
+     * As notas chegam pelo evento `gp:midi` (também usado pelo Laboratório e pela Jornada).
      */
     async initWebMIDI() {
         const statusEl = document.getElementById('midi-status-badge');
-        const selectEl = document.getElementById('midi-device-select');
+        const M = window.GPCore && window.GPCore.midi;
 
-        if (!navigator.requestMIDIAccess) {
+        if (!M || !M.supported()) {
             if (statusEl) {
                 statusEl.innerHTML = '<span class="status-dot red"></span> Web MIDI não suportado neste navegador (use Chrome/Edge/Opera)';
                 statusEl.className = 'status-badge error';
@@ -175,27 +175,12 @@ class GuitarTeacherEngine {
             return false;
         }
 
-        try {
-            if (statusEl) {
-                statusEl.innerHTML = '<span class="status-dot yellow"></span> Solicitando permissão MIDI...';
-                statusEl.className = 'status-badge pending';
-            }
+        if (statusEl) {
+            statusEl.innerHTML = '<span class="status-dot yellow"></span> Solicitando permissão MIDI...';
+            statusEl.className = 'status-badge pending';
+        }
 
-            this.midiAccess = await navigator.requestMIDIAccess({ sysex: false });
-            this.isListeningMidi = true;
-
-            this.updateMidiDevicesList();
-            this.midiAccess.onstatechange = () => this.updateMidiDevicesList();
-
-            if (statusEl) {
-                statusEl.innerHTML = '<span class="status-dot green"></span> MIDI Conectado & Pronto';
-                statusEl.className = 'status-badge connected';
-            }
-
-            this.showFeedback('🎸 Sistema MIDI ativado! Toque qualquer nota na sua guitarra ou teclado.', 'success');
-            return true;
-        } catch (err) {
-            console.error('Erro ao acessar Web MIDI:', err);
+        if (!(await M.connect())) {
             if (statusEl) {
                 statusEl.innerHTML = '<span class="status-dot red"></span> Permissão MIDI Recusada';
                 statusEl.className = 'status-badge error';
@@ -203,6 +188,39 @@ class GuitarTeacherEngine {
             this.showFeedback('Acesso ao MIDI foi negado ou não encontrado. Você pode usar a detecção por Microfone!', 'warning');
             return false;
         }
+
+        this.isListeningMidi = true;
+        this.bindMidi();
+        this.updateMidiDevicesList();
+
+        if (statusEl) {
+            statusEl.innerHTML = '<span class="status-dot green"></span> MIDI Conectado & Pronto';
+            statusEl.className = 'status-badge connected';
+        }
+        this.showFeedback('🎸 Sistema MIDI ativado! Toque qualquer nota na sua guitarra ou teclado.', 'success');
+        return true;
+    }
+
+    /**
+     * Assina (uma vez) as notas MIDI e as mudanças de dispositivos do acesso único.
+     */
+    bindMidi() {
+        if (this._midiBound) return;
+        this._midiBound = true;
+        window.GPCore.midi.onStateChange(() => this.updateMidiDevicesList());
+        window.addEventListener('gp:midi', e => {
+            if (!this.isListeningMidi) return;
+            const { note, on, velocity } = e.detail;
+            if (on) {
+                this.activeMidiNotes.add(note);
+                const noteInfo = this.midiToNoteInfo(note);
+                noteInfo.velocity = velocity;
+                this.onNoteTriggered(noteInfo, 'midi');
+            } else {
+                this.activeMidiNotes.delete(note);
+                this.onNoteReleased(note);
+            }
+        });
     }
 
     /**
@@ -210,10 +228,11 @@ class GuitarTeacherEngine {
      */
     updateMidiDevicesList() {
         const selectEl = document.getElementById('midi-device-select');
-        if (!selectEl || !this.midiAccess) return;
+        const M = window.GPCore && window.GPCore.midi;
+        if (!selectEl || !M || !M.isConnected()) return;
 
         selectEl.innerHTML = '<option value="">-- Selecione sua Guitarra / Interface MIDI --</option>';
-        const inputs = Array.from(this.midiAccess.inputs.values());
+        const inputs = M.inputs();
 
         if (inputs.length === 0) {
             selectEl.innerHTML = '<option value="">Nenhum dispositivo MIDI detectado (conecte via USB)</option>';
@@ -235,43 +254,16 @@ class GuitarTeacherEngine {
     }
 
     /**
-     * Conecta ao dispositivo MIDI selecionado
+     * Restringe a escuta MIDI ao dispositivo escolhido
      */
     selectMidiInput(inputId) {
-        if (!this.midiAccess) return;
-
-        // Desconecta input anterior
-        if (this.selectedInput) {
-            this.selectedInput.onmidimessage = null;
-        }
-
-        const input = this.midiAccess.inputs.get(inputId);
+        const M = window.GPCore && window.GPCore.midi;
+        if (!M || !M.isConnected()) return;
+        const input = M.inputs().find(i => i.id === inputId);
         if (input) {
             this.selectedInput = input;
-            this.selectedInput.onmidimessage = (msg) => this.handleMIDIMessage(msg);
+            M.select(input.id);
             this.showFeedback(`Conectado a: <strong>${input.name}</strong>`, 'success');
-        }
-    }
-
-    /**
-     * Processa mensagens MIDI de entrada (Note On, Note Off, Velocity)
-     */
-    handleMIDIMessage(event) {
-        const [status, noteNumber, velocity] = event.data;
-        const command = status >> 4;
-        const channel = status & 0xf;
-
-        // Note On (command 9 com velocity > 0)
-        if (command === 9 && velocity > 0) {
-            this.activeMidiNotes.add(noteNumber);
-            const noteInfo = this.midiToNoteInfo(noteNumber);
-            noteInfo.velocity = velocity;
-            this.onNoteTriggered(noteInfo, 'midi');
-        }
-        // Note Off (command 8 ou command 9 com velocity 0)
-        else if (command === 8 || (command === 9 && velocity === 0)) {
-            this.activeMidiNotes.delete(noteNumber);
-            this.onNoteReleased(noteNumber);
         }
     }
 
