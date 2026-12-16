@@ -168,7 +168,7 @@ const L = {
   ctx: null, inputNode: null, nodes: [],
   anT: null, anN: null, anF: null, tBuf: null,
   nNow: null, nPrev: null, fNow: null, fPrev: null,
-  carry: 0, lastTime: null, raf: null,
+  carry: 0, lastTime: null, raf: null, lastBlockT: -1, lp: null, worklet: null,
   engine: null,            // 'worklet' (processo de áudio) | 'frame' (quadro de tela, reserva)
   wlCtx: null, wlReady: null, wlOk: false,
   env: [],                 // [{t, r, h}] blocos recentes (volume e agudos)
@@ -221,18 +221,9 @@ function attach() {
   const anT = mk(2048), anN = mk(4096), anF = mk(8192);
   input.connect(hp1); hp1.connect(hp2); hp2.connect(lp); lp.connect(anT); lp.connect(anN); lp.connect(anF);
   L.nodes = [hp1, hp2, lp, anT, anN, anF];
+  L.lp = lp;
   L.engine = 'frame';
-  if (L.wlOk && L.wlCtx === ctx) {
-    try {
-      const wn = new AudioWorkletNode(ctx, 'gp-envelope', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
-      const mute = ctx.createGain(); mute.gain.value = 0; // mantém o nó sendo processado, sem som
-      lp.connect(wn); wn.connect(mute); mute.connect(ctx.destination);
-      wn.port.onmessage = e => onBlocks(e.data);
-      L.nodes.push(wn, mute);
-      L.worklet = wn;
-      L.engine = 'worklet';
-    } catch (e) { console.warn('[GPListener] AudioWorklet indisponível, usando o quadro de tela', e); }
-  }
+  addWorklet();
   L.anT = anT; L.anN = anN; L.anF = anF;
   L.tBuf = new Float32Array(anT.fftSize);
   L.nNow = new Float32Array(anN.frequencyBinCount).fill(-130);
@@ -240,16 +231,32 @@ function attach() {
   L.fNow = new Float32Array(anF.frequencyBinCount).fill(-130);
   L.fPrev = new Float32Array(anF.frequencyBinCount).fill(-130);
   L.carry = 0; L.lastTime = null; L.env = []; L.an = null;
-  L.warmUntil = ctx.currentTime + 1.0;
+  L.warmUntil = ctx.currentTime + 0.75; // estalo de inicialização do microfone/filtros dura bem menos
   L.diagT0 = ctx.currentTime; // ignora transientes de inicialização do microfone/filtros
   return true;
+}
+
+// passa a medir o envelope no processo de áudio (na ligação ou assim que o módulo termina de carregar)
+function addWorklet() {
+  const ctx = L.ctx;
+  if (L.worklet || !L.lp || !L.wlOk || L.wlCtx !== ctx) return false;
+  try {
+    const wn = new AudioWorkletNode(ctx, 'gp-envelope', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
+    const mute = ctx.createGain(); mute.gain.value = 0; // mantém o nó sendo processado, sem som
+    L.lp.connect(wn); wn.connect(mute); mute.connect(ctx.destination);
+    wn.port.onmessage = e => onBlocks(e.data);
+    L.nodes.push(wn, mute);
+    L.worklet = wn;
+    L.engine = 'worklet';
+    return true;
+  } catch (e) { console.warn('[GPListener] AudioWorklet indisponível, usando o quadro de tela', e); return false; }
 }
 
 function detach() {
   if (L.inputNode && L.nodes[0]) { try { L.inputNode.disconnect(L.nodes[0]); } catch (e) { /* já desconectado */ } }
   L.nodes.forEach(nd => { try { nd.disconnect(); } catch (e) { /* ok */ } });
   if (L.worklet) { L.worklet.port.onmessage = null; L.worklet = null; }
-  L.nodes = []; L.anT = null; L.anN = null; L.anF = null; L.inputNode = null;
+  L.nodes = []; L.lp = null; L.anT = null; L.anN = null; L.anF = null; L.inputNode = null;
 }
 
 async function start(owner) {
@@ -260,8 +267,9 @@ async function start(owner) {
   const wl = A.getContext ? loadWorklet(A.getContext()) : Promise.resolve(false);
   if (!A.isListening()) await A.start();
   if (!A.isListening()) return false;
-  await wl;
+  // não espera o worklet: a escuta começa já pelo quadro de tela e troca de motor quando ele chegar
   if (!attach()) return false;
+  wl.then(ok => { if (ok && L.running) addWorklet(); });
   if (!L.running) {
     L.running = true;
     // com o worklet, cada lote de blocos dispara a análise; o quadro de tela só vigia troca de entrada
@@ -293,6 +301,7 @@ function onBlocks(batch) {
   if (!behind) readAnalysers();
   let lastR = 0;
   for (let i = 0; i + 2 < batch.length; i += 3) {
+    if (batch[i] <= L.lastBlockT) continue; // já medido pelo quadro de tela antes da troca de motor
     processBlock(batch[i], batch[i + 1], batch[i + 2], sr);
     lastR = batch[i + 1];
   }
@@ -369,6 +378,7 @@ function afterBlocks(now, sr, lastR) {
 }
 
 function processBlock(t, r, h, sr) {
+  L.lastBlockT = t;
   const env = L.env;
   env.push({ t, r, h });
   if (env.length > 64) env.shift();
