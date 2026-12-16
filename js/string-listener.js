@@ -300,7 +300,8 @@ function frame() {
   }
 
   if (L.an) analyzeFrame(now, sr);
-  else legatoFrame(now, sr, lastR);
+  // ligados (hammer-on/pull-off) são vigiados sempre, mesmo durante a análise de um ataque
+  legatoFrame(now, sr, lastR);
 }
 
 function processBlock(t, r, h, sr) {
@@ -359,7 +360,7 @@ function processBlock(t, r, h, sr) {
   const A = window.GPAudio;
   const dClick = A && A.lastClickAt >= 0 ? t - A.lastClickAt : 99;
   L.an = {
-    t0: t, peak: r, firstR: r, later: [], pitches: [], pitchAge: [], bright: [], attackBlocks: [r], slow: slowRise,
+    t0: t, peak: r, firstR: r, later: [], pitches: [], pitchAge: [], bright: [], attackBlocks: [r], slow: slowRise, ex: L.expect,
     hfRatio: h / hb, rmsRatio: r / rb,
     atClick: dClick > -0.01 && dClick < 0.08,
     preN: Float32Array.from(L.nPrev),
@@ -369,10 +370,12 @@ function processBlock(t, r, h, sr) {
 }
 
 // ---------------- análise pós-ataque ----------------
+// A decisão usa a nota/acorde esperado NO INSTANTE DO ATAQUE (a lição pode avançar durante os ~220 ms de análise)
+const EXP = an => (an && an.ex !== undefined ? an.ex : L.expect);
 function analyzeFrame(now, sr) {
   const an = L.an;
   const age = now - an.t0;
-  const wantChord = L.expect && L.expect.type === 'chord';
+  const wantChord = EXP(an) && EXP(an).type === 'chord';
 
   if (age >= 0.045 && age <= 0.26) {
     an.bright.push({ age, b: brightness(L.tBuf) });
@@ -382,7 +385,7 @@ function analyzeFrame(now, sr) {
     }
   }
   if (wantChord) {
-    if (age >= 0.16 && !an.chordRes) an.chordRes = evaluateChord(L.expect.chord, an.preF, L.fNow, sr, L.anF.fftSize);
+    if (age >= 0.16 && !an.chordRes) an.chordRes = evaluateChord(EXP(an).chord, an.preF, L.fNow, sr, L.anF.fftSize);
   } else if (age >= 0.12 && !an.noteRes) {
     an.noteRes = classifyNote(an.preN, L.nNow, sr, L.anN.fftSize);
   }
@@ -394,12 +397,12 @@ function finalize(an, forced, sr) {
   if (L.an === an) L.an = null;
   L.cur = an; L.curExtra = { forced };
   const age = (L.ctx ? L.ctx.currentTime : an.t0) - an.t0;
-  const wantChord = L.expect && L.expect.type === 'chord';
+  const wantChord = EXP(an) && EXP(an).type === 'chord';
 
   if (wantChord) {
     if (!an.chordRes) {
       if (age < 0.1) { L.cur = null; return; } // curto demais para julgar um acorde
-      an.chordRes = evaluateChord(L.expect.chord, an.preF, L.fPrev, sr, L.anF.fftSize);
+      an.chordRes = evaluateChord(EXP(an).chord, an.preF, L.fPrev, sr, L.anF.fftSize);
     }
     const res = an.chordRes;
     if (res.kind === 'none') return emit('reject', { reason: 'sem estrutura de acorde', t0: an.t0 });
@@ -432,7 +435,7 @@ function finalize(an, forced, sr) {
   const share = m => (tr && tr.newShare) ? Math.max(tr.newShare[m] || 0, tr.newShare[m - 12] || 0, tr.newShare[m + 12] || 0) : 1;
   const yinIsNew = qy && share(qy.midi) >= 0.55;
   // Verificação dirigida (lições): a série harmônica da nota ESPERADA surgiu na energia nova?
-  const ex = L.expect && L.expect.type === 'note' ? L.expect.midi : null;
+  const ex = EXP(an) && EXP(an).type === 'note' ? EXP(an).midi : null;
   if (ex != null && tr && tr.newShare) {
     // oitava acima só é tolerada nas cordas graves (microfones pequenos perdem a fundamental)
     const cand = [ex].concat(ex < 52 ? [ex + 12] : []).filter(m => tr.newShare[m] != null);
@@ -450,7 +453,7 @@ function finalize(an, forced, sr) {
   if (midi != null) { /* decidido pela verificação dirigida */ }
   else if (qy && tplOk && !octEq(qy.midi, tr.midi) && ringing(qy.midi) && !yinIsNew && !isLast(qy.midi)) {
     midi = tr.midi; freq = midiToFreq(midi);
-  } else if (qy && ringing(qy.midi) && !yinIsNew && !isLast(qy.midi)) {
+  } else if (qy && ringing(qy.midi) && !yinIsNew && !isLast(qy.midi) && !(ex != null && EXP(an).legato && octEq(qy.midi, ex))) {
     return emit('reject', { reason: 'corda anterior ainda soando', t0: an.t0 });
   } else if (qy) {
     midi = qy.midi; cents = qy.cents; freq = yc.freq;
@@ -460,13 +463,14 @@ function finalize(an, forced, sr) {
   // sem altura estável no YIN: só vale com rajada de palheta e timbre escurecendo (voz/TV clareiam na vogal)
   if (tplOnly && (an.hfRatio < 1.8 || darkRatio > 1.0)) return emit('reject', { reason: 'som sem ataque de corda (voz/TV?)', t0: an.t0 });
   if (!forced && darkRatio > 1.3 && !(yc && yc.dev < 2 && yc.n >= 4 && an.hfRatio >= 2)) return emit('reject', { reason: 'timbre clareando (voz?)', t0: an.t0 });
-  const br = an.bright, dk = br.length > 1 && br[0].b > 0 ? br[br.length - 1].b / br[0].b : 1;
   L.curExtra = { forced, yin: yc ? +freqToMidiF(yc.freq).toFixed(2) : null, tpl: tr && tr.ok ? tr.midi : null };
-  emit('debug', { t0: an.t0, forced, age: +age.toFixed(3), tpl: tr, yin: yc ? +freqToMidiF(yc.freq).toFixed(2) : null, ydev: yc ? +yc.dev.toFixed(1) : null, yn: yc ? yc.n : 0, np: an.pitches.length, hf: +an.hfRatio.toFixed(1), rr: +an.rmsRatio.toFixed(2), sharp: +(Math.max(...an.attackBlocks) / an.peak).toFixed(2), dk: +dk.toFixed(2), nb: br.length });
   if (midi == null) return emit('reject', { reason: forced ? 'nota curta sem altura clara' : 'sem altura definida (ruído/batida)', t0: an.t0 });
   if (!forced && !envelopeOk(an, false)) return emit('reject', { reason: 'envelope não é de corda', t0: an.t0 });
   const g = pluckGates(an, false, forced);
   if (g) return emit('reject', { reason: g, t0: an.t0 });
+  // ataque fraco, sem rajada de palheta e sem salto de volume: é a corda anterior soando + ruído (ex.: sílaba de TV)
+  const legatoExpected = EXP(an) && EXP(an).type === 'note' && EXP(an).legato && midi != null && (midi === EXP(an).midi || Math.abs(midi - EXP(an).midi) === 12);
+  if (!an.slow && !legatoExpected && an.hfRatio < 1.5 && an.rmsRatio < 1.8) return emit('reject', { reason: 'sem ataque de corda (corda anterior soando?)', t0: an.t0 });
   if (yc && !forced && yc.dev > 6 && !(tr && tr.ok)) return emit('reject', { reason: 'altura oscilante (voz?)', t0: an.t0 });
   // Corda desafinada: numa lição, até 70¢ da nota esperada ainda é a nota esperada (casa errada = 100¢).
   // A nota passa, e o aluno é avisado para afinar; a compensação global de afinação não é contaminada.
@@ -502,7 +506,7 @@ function envStats(an) {
   };
 }
 function diag(an, result, extra) {
-  const rec = Object.assign({ t: +(an.t0 - (L.diagT0 || 0)).toFixed(2), result, expect: L.expect ? (L.expect.type === 'note' ? L.expect.midi : (L.expect.chord.name || 'acorde')) : null, owner: L.owner }, envStats(an), extra || {});
+  const rec = Object.assign({ t: +(an.t0 - (L.diagT0 || 0)).toFixed(2), result, expect: EXP(an) ? (EXP(an).type === 'note' ? EXP(an).midi : (EXP(an).chord.name || 'acorde')) : null, owner: L.owner }, envStats(an), extra || {});
   if (an.diagNote) rec.note = an.diagNote;
   rec.at = new Date().toISOString().slice(0, 19);
   L.diag.push(rec);
@@ -670,13 +674,18 @@ function chordModel(ch, tune) {
 }
 const near = (a, b, c) => Math.abs(1200 * Math.log2(a / b)) <= c;
 
-function scoreChord(ch, peaks, totalA, tune) {
+function scoreChord(ch, peaks, totalA, tune, lowObs) {
   const m = chordModel(ch, tune);
   let expl = 0;
   peaks.forEach(p => { if (m.parts.some(q => near(p.f, q, 25))) expl += p.a; });
+  // cordas abaixo do som mais grave que o microfone captou não contam (microfone de notebook corta graves):
+  // vale para o acorde esperado e para os rivais, então a comparação continua justa
+  let funds = m.fund.filter(f0 => f0 >= lowObs * 0.85);
+  if (funds.length < 2) funds = m.fund;
   let cov = 0;
-  m.fund.forEach(f0 => { if (peaks.some(p => near(p.f, f0, 25) || near(p.f, 2 * f0, 25) || near(p.f, 3 * f0, 25))) cov++; });
-  const e = expl / totalA, c = m.fund.length ? cov / m.fund.length : 0;
+  // presença de cada corda: fundamental, 2º ou 3º harmônico (o 4º gera coincidências entre acordes, ex.: E × E(#5))
+  funds.forEach(f0 => { if (peaks.some(p => [1, 2, 3].some(h => near(p.f, h * f0, 25)))) cov++; });
+  const e = expl / totalA, c = funds.length ? cov / funds.length : 0;
   return { expl: e, cov: c, score: e * c };
 }
 
@@ -688,12 +697,14 @@ function evaluateChord(chord, preDb, nowDb, sr, fftSize) {
   const strong = peaks.filter(p => p.a >= maxA * 0.05);
   const totalA = strong.reduce((a, p) => a + p.a, 0);
   const tune = Math.pow(2, -L.tuningCents / 1200);
-  const target = scoreChord(chord, strong, totalA, tune);
+  // som mais grave realmente captado (inclui picos fracos: a fundamental grave costuma sair fraca)
+  const lowObs = Math.min(...peaks.filter(p => p.a >= maxA * 0.02).map(p => p.f));
+  const target = scoreChord(chord, strong, totalA, tune, lowObs);
   const sameShape = c => c.frets.join(',') === chord.frets.join(',');
   let best = null;
   (window.CHORDS || []).forEach(c => {
     if (c.id === chord.id || sameShape(c)) return;
-    const sc = scoreChord(c, strong, totalA, tune);
+    const sc = scoreChord(c, strong, totalA, tune, lowObs);
     if (!best || sc.score > best.score) best = Object.assign({ name: c.name, id: c.id }, sc);
   });
   const nStrings = chord.frets.filter(f => f >= 0).length;
@@ -701,9 +712,26 @@ function evaluateChord(chord, preDb, nowDb, sr, fftSize) {
     expl: +target.expl.toFixed(2), cov: +target.cov.toFixed(2), score: +target.score.toFixed(2),
     rival: best ? best.name : null, rivalScore: best ? +best.score.toFixed(2) : 0, peaks: strong.length
   };
-  const beatsRivals = !best || target.score >= best.score * 1.02;
+  let beatsRivals = !best || target.score >= best.score * 1.02;
+  // Empate técnico (ex.: E × E7 diferem em uma corda): desempata pela evidência das notas EXCLUSIVAS de cada um.
+  // O esperado só vence se a nota que só ele tem soar claramente mais forte que a que só o rival tem.
+  if (!beatsRivals && best && target.score >= best.score * 0.97) {
+    const rivalCh = (window.CHORDS || []).find(c => c.id === best.id);
+    const notesOf = c => new Set(c.frets.map((f, s) => f >= 0 ? (c.tuning || BASE_MIDI)[s] + f : null).filter(x => x != null));
+    if (rivalCh) {
+      const tN = notesOf(chord), rN = notesOf(rivalCh);
+      const evid = notes => [...notes].reduce((acc, m) => {
+        const f0 = midiToFreq(m) * tune;
+        return acc + Math.max(0, ...strong.filter(p => near(p.f, f0, 25)).map(p => p.a));
+      }, 0);
+      const tOnly = new Set([...tN].filter(m => !rN.has(m))), rOnly = new Set([...rN].filter(m => !tN.has(m)));
+      const te = evid(tOnly), re = evid(rOnly);
+      info.tieBreak = { alvo: +te.toFixed(4), rival: +re.toFixed(4) };
+      if (te > 0 && te >= re * 1.5) beatsRivals = true;
+    }
+  }
   // formas de 2 cordas (double stops) precisam das duas cordas; acordes cheios toleram 1 corda fraca
-  const minCov = nStrings <= 3 ? 0.99 : 0.75;
+  const minCov = nStrings <= 3 ? 0.99 : nStrings >= 5 ? (nStrings - 2) / nStrings - 0.01 : 0.74;
   if (target.expl >= 0.65 && target.cov >= minCov && beatsRivals) return Object.assign({ kind: 'match' }, info);
   if (strong.length >= 4) return Object.assign({ kind: 'wrong', heard: best && best.score > target.score ? best.name : null }, info);
   return Object.assign({ kind: 'none' }, info);
