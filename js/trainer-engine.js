@@ -88,10 +88,7 @@ function filterCategory(cat, btn) {
   if (btn) {
     btn.classList.add('active');
   } else {
-    const matchingBtn = Array.from(document.querySelectorAll('#treinador .filter-tabs .tab-btn')).find(b => {
-      const onclickAttr = b.getAttribute('onclick') || '';
-      return onclickAttr.includes(`'${cat}'`);
-    });
+    const matchingBtn = Array.from(document.querySelectorAll('#treinador .filter-tabs .tab-btn')).find(b => window.GPActions && GPActions.firstArg(b) === cat);
     if (matchingBtn) matchingBtn.classList.add('active');
   }
   renderChordList();
@@ -467,10 +464,7 @@ function applyGainPreset(val, btn) {
   if (btn) {
     btn.classList.add('active');
   } else {
-    const found = Array.from(document.querySelectorAll('#treinador .preset-btn')).find(b => {
-      const onclickAttr = b.getAttribute('onclick') || '';
-      return onclickAttr.includes(String(val));
-    });
+    const found = Array.from(document.querySelectorAll('#treinador .preset-btn')).find(b => window.GPActions && Number(GPActions.firstArg(b)) === Number(val));
     if (found) found.classList.add('active');
   }
 }
@@ -912,18 +906,8 @@ window.renderChordSVG = renderChordSVG;
 window.renderStringsTable = renderStringsTable;
 window.drawRestingVisualizer = drawRestingVisualizer;
 window.filterCategory = filterCategory;
-window.filterChords = filterChords;
-window.playChordStrum = playChordStrum;
-window.playChordArpeggio = playChordArpeggio;
-window.resetChordVerification = resetChordVerification;
-window.toggleListening = toggleListening;
-window.toggleMidiInTrainer = toggleMidiInTrainer;
-window.toggleQuizMode = toggleQuizMode;
-window.nextQuizChord = nextQuizChord;
-window.setDetectionMode = setDetectionMode;
-window.setMicGain = setMicGain;
-window.applyGainPreset = applyGainPreset;
-window.onAudioDeviceChange = onAudioDeviceChange;
+// ações dos botões do Laboratório (data-action, js/actions.js)
+window.GPActions.register({ filterChords, playChordStrum, playChordArpeggio, resetChordVerification, toggleListening, toggleMidiInTrainer, toggleQuizMode, nextQuizChord, setDetectionMode, setMicGain, applyGainPreset, onAudioDeviceChange });
 window.labActivateListener = () => { bindLabListener(); return labActivateListener(); };
 
 // API de áudio compartilhada com o modo Jornada (js/journey-engine.js)

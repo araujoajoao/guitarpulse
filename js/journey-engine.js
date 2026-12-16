@@ -10,6 +10,9 @@
 const STORE_KEY = 'gp_journey_v1';
 const DAILY_GOAL = 3;
 const BASE_MIDI = [40, 45, 50, 55, 59, 64];
+// atributos de ação para os templates (delegação de eventos — js/actions.js)
+const act = (name, ...args) => window.GPActions.attrs(name, ...args);
+const actOn = (ev, name, ...args) => window.GPActions.attrsOn(ev, name, ...args);
 const STRING_SHORT = ['E', 'A', 'D', 'G', 'B', 'e'];
 const STRING_FULL = ['6ª corda (Mi grave)', '5ª corda (Lá)', '4ª corda (Ré)', '3ª corda (Sol)', '2ª corda (Si)', '1ª corda (Mi aguda)'];
 const STRING_COLORS = ['#ff453a', '#ff9500', '#ffd60a', '#30d158', '#00c6ff', '#bf5af2'];
@@ -347,7 +350,7 @@ function renderHome() {
       <h2>${esc(nl.title)}</h2>
       <p>${esc(nl.subtitle)} · ${LEVEL_BADGE[nl.level]} · ${nl.bpm} BPM</p>
     </div>
-    <button type="button" class="jr-btn-big" onclick="journeyOpenLesson('${nl.id}')"><i class="fa-solid fa-play"></i> Continuar</button>
+    <button type="button" class="jr-btn-big" ${act('journeyOpenLesson', nl.id)}><i class="fa-solid fa-play"></i> Continuar</button>
   </div>`;
 
   UNITS.forEach((u, ui) => {
@@ -367,7 +370,7 @@ function renderHome() {
       const offset = [0, 1, 2, 1][li % 4];
       html += `
         <button type="button" class="jr-node ${unlocked ? '' : 'locked'} ${st > 0 ? 'done' : ''} ${isNext ? 'next' : ''}" style="--off:${offset}"
-          ${unlocked ? `onclick="journeyOpenLesson('${l.id}')"` : 'disabled'} title="${esc(l.title)}">
+          ${unlocked ? `${act('journeyOpenLesson', l.id)}` : 'disabled'} title="${esc(l.title)}">
           <span class="jr-node-circle">${unlocked ? (st > 0 ? '<i class="fa-solid fa-check"></i>' : `<span>${li + 1}</span>`) : '<i class="fa-solid fa-lock"></i>'}</span>
           <span class="jr-node-info"><strong>${esc(l.title)}</strong><small>${esc(l.subtitle)}</small><span class="jr-stars">${starsHTML(st)}</span></span>
         </button>`;
@@ -375,7 +378,7 @@ function renderHome() {
     html += `</div></div>`;
   });
 
-  html += `<div class="jr-footnote"><i class="fa-solid fa-circle-info"></i> Modo <b>Espera</b> vale até 2 estrelas; toque no modo <b>Ritmo</b> (com metrônomo) para conquistar a 3ª. <button type="button" class="jr-link" onclick="journeyResetProgress()">Zerar progresso</button></div>`;
+  html += `<div class="jr-footnote"><i class="fa-solid fa-circle-info"></i> Modo <b>Espera</b> vale até 2 estrelas; toque no modo <b>Ritmo</b> (com metrônomo) para conquistar a 3ª. <button type="button" class="jr-link" ${act('journeyResetProgress')}>Zerar progresso</button></div>`;
   html += `<div class="jr-unit jr-lib" id="jr-lib-section"></div>`;
   r.innerHTML = html;
   renderLibrary();
@@ -403,15 +406,15 @@ function renderLibrary() {
       <p>${all.length} trechos do Cronograma, Exercícios, Repertório, Iconic Riffs e Professor Virtual. No modo Ritmo, cada execução com ≥ 90% de acerto sobe a velocidade em 5%.</p></div>
     </div>
     <div class="jr-lib-filters">
-      <div class="jr-chips">${LIB_SOURCES.map(([k, t]) => `<button type="button" class="jr-chip ${libFilter.source === k ? 'active' : ''}" onclick="journeyLibFilter('source','${k}')">${t} <small>${count(k)}</small></button>`).join('')}</div>
-      <div class="jr-chips">${LIB_LEVELS.map(([k, t]) => `<button type="button" class="jr-chip ${libFilter.level === k ? 'active' : ''}" onclick="journeyLibFilter('level','${k}')">${t}</button>`).join('')}
-        <input type="search" class="jr-lib-search" placeholder="Buscar música, exercício…" value="${esc(libFilter.q)}" oninput="journeyLibFilter('q', this.value)"></div>
+      <div class="jr-chips">${LIB_SOURCES.map(([k, t]) => `<button type="button" class="jr-chip ${libFilter.source === k ? 'active' : ''}" ${act('journeyLibFilter', 'source', k)}>${t} <small>${count(k)}</small></button>`).join('')}</div>
+      <div class="jr-chips">${LIB_LEVELS.map(([k, t]) => `<button type="button" class="jr-chip ${libFilter.level === k ? 'active' : ''}" ${act('journeyLibFilter', 'level', k)}>${t}</button>`).join('')}
+        <input type="search" class="jr-lib-search" placeholder="Buscar música, exercício…" value="${esc(libFilter.q)}" ${actOn('input', 'journeyLibFilter', 'q', '$value')}></div>
     </div>
     <div class="jr-lib-grid">
       ${shown.map(l => {
         const rec = (progress.lib || {})[l.id] || {};
         const nNotes = l.events.length;
-        return `<button type="button" class="jr-lib-card" onclick="journeyOpenLesson('${l.id}')">
+        return `<button type="button" class="jr-lib-card" ${act('journeyOpenLesson', l.id)}>
           <span class="jr-lib-top"><span class="jr-lvl ${l.level}">${LEVEL_BADGE[l.level]}</span>${l.tuning ? `<span class="jr-tun" title="Afinação alternativa">${esc(l.tuningName)}</span>` : ''}</span>
           <strong>${esc(l.title)}</strong>
           <small>${esc(l.subtitle)}</small>
@@ -419,7 +422,7 @@ function renderLibrary() {
         </button>`;
       }).join('') || '<p class="jr-empty">Nenhuma tablatura com esse filtro.</p>'}
     </div>
-    ${list.length > shown.length ? `<button type="button" class="jr-btn-ghost full" onclick="journeyLibMore()"><i class="fa-solid fa-chevron-down"></i> Mostrar mais (${list.length - shown.length})</button>` : ''}`;
+    ${list.length > shown.length ? `<button type="button" class="jr-btn-ghost full" ${act('journeyLibMore')}><i class="fa-solid fa-chevron-down"></i> Mostrar mais (${list.length - shown.length})</button>` : ''}`;
 }
 
 // ==========================================================================
@@ -454,11 +457,11 @@ function renderIntro() {
 
   let visual = '';
   if (introShapes.length) {
-    visual += introShapes.slice(0, 8).map((ch, i) => `<div class="jr-chord-card"><b>${esc(chordName(ch))}</b>${window.GPAudio ? window.GPAudio.chordSVG(ch.display || ch) : ''}<button type="button" class="jr-mini" onclick="journeyPreviewShape(${i})"><i class="fa-solid fa-volume-high"></i> Ouvir</button></div>`).join('');
+    visual += introShapes.slice(0, 8).map((ch, i) => `<div class="jr-chord-card"><b>${esc(chordName(ch))}</b>${window.GPAudio ? window.GPAudio.chordSVG(ch.display || ch) : ''}<button type="button" class="jr-mini" ${act('journeyPreviewShape', i)}><i class="fa-solid fa-volume-high"></i> Ouvir</button></div>`).join('');
   }
   if (notes.length) {
     visual += `<div class="jr-fretmap">${fretMapSVG(notes)}</div>
-      <div class="jr-note-legend">${notes.slice(0, 16).map(e => `<button type="button" class="jr-note-chip" style="--sc:${STRING_COLORS[e.s]}" onclick="journeyPreviewMidi(${midiOf(e)})"><b>${NOTE_PT[NOTE_NAMES[midiOf(e) % 12]]}</b><small>${stringShort(e.s)} · ${e.f === 0 ? 'solta' : 'casa ' + e.f}${e.finger ? ' · dedo ' + e.finger : ''}</small></button>`).join('')}</div>`;
+      <div class="jr-note-legend">${notes.slice(0, 16).map(e => `<button type="button" class="jr-note-chip" style="--sc:${STRING_COLORS[e.s]}" ${act('journeyPreviewMidi', midiOf(e))}><b>${NOTE_PT[NOTE_NAMES[midiOf(e) % 12]]}</b><small>${stringShort(e.s)} · ${e.f === 0 ? 'solta' : 'casa ' + e.f}${e.finger ? ' · dedo ' + e.finger : ''}</small></button>`).join('')}</div>`;
   }
   const lib = isLib(l);
   const speed = lessonSpeed(l);
@@ -474,7 +477,7 @@ function renderIntro() {
 
   r.innerHTML = `
   <div class="jr-topbar">
-    <button type="button" class="jr-back" onclick="journeyHome()"><i class="fa-solid fa-arrow-left"></i> Jornada</button>
+    <button type="button" class="jr-back" ${act('journeyHome')}><i class="fa-solid fa-arrow-left"></i> Jornada</button>
     <span class="jr-stars big">${starsHTML(lessonStars(l))}</span>
   </div>
   <div class="jr-intro">
@@ -496,18 +499,18 @@ function renderIntro() {
     <aside class="jr-intro-side">
       <h4>Como você vai tocar?</h4>
       <div class="jr-inputs">
-        ${inputs.map(([k, ico, t, d]) => `<button type="button" class="jr-input ${settings.input === k ? 'active' : ''}" onclick="journeySetInput('${k}')"><i class="fa-solid ${ico}"></i><span><b>${t}</b><small>${d}</small></span></button>`).join('')}
+        ${inputs.map(([k, ico, t, d]) => `<button type="button" class="jr-input ${settings.input === k ? 'active' : ''}" ${act('journeySetInput', k)}><i class="fa-solid ${ico}"></i><span><b>${t}</b><small>${d}</small></span></button>`).join('')}
       </div>
       <div class="jr-mic-box ${settings.input === 'mic' ? '' : 'hidden'}">
-        <button type="button" class="jr-btn-ghost full" onclick="journeyOpenTuner()"><i class="fa-solid fa-sliders"></i> Afinar e testar microfone ${settings.calibrated ? '<span class="jr-ok-tag">✓ testado</span>' : ''}</button>
+        <button type="button" class="jr-btn-ghost full" ${act('journeyOpenTuner')}><i class="fa-solid fa-sliders"></i> Afinar e testar microfone ${settings.calibrated ? '<span class="jr-ok-tag">✓ testado</span>' : ''}</button>
         <div class="jr-mic-tip"><i class="fa-brands fa-apple"></i> No Mac, deixe o "Modo do Microfone" em <b>Padrão</b> (não "Isolamento de Voz"). Use fones: assim o microfone só ouve o violão.</div>
       </div>
       <h4>Velocidade <span id="jr-speed-val">${speed}% · ${Math.round(l.bpm * speed / 100)} BPM</span></h4>
-      <input type="range" class="jr-range" min="50" max="${lib ? 150 : 100}" step="5" value="${speed}" oninput="journeySetSpeed(this.value)">
+      <input type="range" class="jr-range" min="50" max="${lib ? 150 : 100}" step="5" value="${speed}" ${actOn('input', 'journeySetSpeed', '$value')}>
       ${rec && rec.bestBpm ? `<p class="jr-rec-line"><i class="fa-solid fa-trophy"></i> Recorde limpo: <b>${rec.bestBpm} BPM</b></p>` : ''}
-      <button type="button" class="jr-btn-big full" onclick="journeyStart('wait')"><i class="fa-solid fa-hourglass-half"></i> Modo Espera<small>A pista espera você acertar · até 2★</small></button>
-      <button type="button" class="jr-btn-big full alt" onclick="journeyStart('tempo')"><i class="fa-solid fa-${lib ? 'gauge-high' : 'drum'}"></i> ${lib ? 'Modo Agilidade' : 'Modo Ritmo'}<small>${lib ? 'Metrônomo · ≥ 90% sobe +5% de velocidade' : 'Com metrônomo, no tempo · até 3★'}</small></button>
-      <button type="button" class="jr-btn-ghost full" onclick="journeyStart('demo')"><i class="fa-solid fa-eye"></i> Ver demonstração</button>
+      <button type="button" class="jr-btn-big full" ${act('journeyStart', 'wait')}><i class="fa-solid fa-hourglass-half"></i> Modo Espera<small>A pista espera você acertar · até 2★</small></button>
+      <button type="button" class="jr-btn-big full alt" ${act('journeyStart', 'tempo')}><i class="fa-solid fa-${lib ? 'gauge-high' : 'drum'}"></i> ${lib ? 'Modo Agilidade' : 'Modo Ritmo'}<small>${lib ? 'Metrônomo · ≥ 90% sobe +5% de velocidade' : 'Com metrônomo, no tempo · até 3★'}</small></button>
+      <button type="button" class="jr-btn-ghost full" ${act('journeyStart', 'demo')}><i class="fa-solid fa-eye"></i> Ver demonstração</button>
     </aside>
   </div>`;
 }
@@ -591,7 +594,7 @@ function renderPlayerShell() {
   const modeName = { wait: 'Modo Espera', tempo: 'Modo Ritmo', demo: 'Demonstração' }[P.mode];
   r.innerHTML = `
   <div class="jr-topbar">
-    <button type="button" class="jr-back" onclick="journeyExitPlayer()"><i class="fa-solid fa-xmark"></i> Sair</button>
+    <button type="button" class="jr-back" ${act('journeyExitPlayer')}><i class="fa-solid fa-xmark"></i> Sair</button>
     <div class="jr-progress"><div id="jr-prog-fill"></div></div>
     <span class="jr-mode-tag">${modeName} · ${P.bpm} BPM</span>
   </div>
@@ -607,9 +610,9 @@ function renderPlayerShell() {
     <div class="jr-meter" title="Nível do sinal"><div id="jr-meter-fill"></div></div>
     <span class="jr-detected" id="jr-detected">—</span>
     <div class="jr-controls-right">
-      <button type="button" class="jr-btn-ghost" id="jr-tap-btn" onclick="journeyTap()"><i class="fa-solid fa-hand-pointer"></i> Toquei! <kbd>Espaço</kbd></button>
-      <button type="button" class="jr-btn-ghost" onclick="journeyTogglePause()" id="jr-pause-btn"><i class="fa-solid fa-pause"></i> Pausar</button>
-      <button type="button" class="jr-btn-ghost" onclick="journeyStart('${P.mode}')"><i class="fa-solid fa-rotate-right"></i> Reiniciar</button>
+      <button type="button" class="jr-btn-ghost" id="jr-tap-btn" ${act('journeyTap')}><i class="fa-solid fa-hand-pointer"></i> Toquei! <kbd>Espaço</kbd></button>
+      <button type="button" class="jr-btn-ghost" ${act('journeyTogglePause')} id="jr-pause-btn"><i class="fa-solid fa-pause"></i> Pausar</button>
+      <button type="button" class="jr-btn-ghost" ${act('journeyStart', P.mode)}><i class="fa-solid fa-rotate-right"></i> Reiniciar</button>
     </div>
   </div>
   ${settings.input === 'mic' && P.mode !== 'demo' ? '<div id="jr-diag"></div>' : ''}`;
@@ -1095,7 +1098,7 @@ function renderTuner() {
   if (!r) return;
   r.innerHTML = `
   <div class="jr-topbar">
-    <button type="button" class="jr-back" onclick="journeyCloseTuner(false)"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
+    <button type="button" class="jr-back" ${act('journeyCloseTuner', false)}><i class="fa-solid fa-arrow-left"></i> Voltar</button>
   </div>
   <div class="jr-intro jr-tuner">
     <div class="jr-intro-main">
@@ -1113,7 +1116,7 @@ function renderTuner() {
         </div>
       </div>
       <div class="tn-strings">
-        ${OPEN_NAMES.map((nm, s) => `<button type="button" class="tn-string" id="tn-s${s}" style="--sc:${STRING_COLORS[s]}" onclick="journeyTunerPick(${s})" title="Afinar só esta corda (mostra o desvio mesmo se estiver muito desafinada)"><b>${STRING_SHORT[s]}</b><small>${nm}</small><span class="tn-st">—</span></button>`).join('')}
+        ${OPEN_NAMES.map((nm, s) => `<button type="button" class="tn-string" id="tn-s${s}" style="--sc:${STRING_COLORS[s]}" ${act('journeyTunerPick', s)} title="Afinar só esta corda (mostra o desvio mesmo se estiver muito desafinada)"><b>${STRING_SHORT[s]}</b><small>${nm}</small><span class="tn-st">—</span></button>`).join('')}
       </div>
       <p class="jr-tuner-note" id="tn-status"></p>
     </div>
@@ -1129,7 +1132,7 @@ function renderTuner() {
       <ul class="tn-log" id="tn-log"></ul>
       <div id="tn-diag"></div>
       <div class="jr-mic-tip hidden" id="tn-mac"><i class="fa-brands fa-apple"></i> <b>Captando som mas nenhuma corda?</b> No Mac, clique no ícone laranja do microfone na barra de menus e mude o "Modo do Microfone" para <b>Padrão</b>. O "Isolamento de Voz" apaga o som do violão.</div>
-      <button type="button" class="jr-btn-big full" onclick="journeyCloseTuner(true)" data-x=""><i class="fa-solid fa-check"></i> ${T && T.after ? 'Concluir e começar a lição' : 'Concluir'}<small id="tn-done-hint">recomendado: as 6 cordas verdes</small></button>
+      <button type="button" class="jr-btn-big full" ${act('journeyCloseTuner', true)} data-x=""><i class="fa-solid fa-check"></i> ${T && T.after ? 'Concluir e começar a lição' : 'Concluir'}<small id="tn-done-hint">recomendado: as 6 cordas verdes</small></button>
     </aside>
   </div>`;
 }
@@ -1305,10 +1308,10 @@ function finishLesson() {
     </div>` : ''}
     ${hint ? `<p class="jr-hint">${hint}</p>` : ''}
     <div class="jr-result-actions">
-      <button type="button" class="jr-btn-ghost" onclick="journeyHome(${lib ? 'true' : ''})"><i class="fa-solid fa-${lib ? 'gauge-high' : 'route'}"></i> ${lib ? 'Agilidade' : 'Jornada'}</button>
-      <button type="button" class="jr-btn-ghost" onclick="journeyOpenLesson('${l.id}')"><i class="fa-solid fa-rotate-right"></i> Repetir</button>
-      ${lib && mode === 'tempo' ? `<button type="button" class="jr-btn-big" onclick="journeyStart('tempo')"><i class="fa-solid fa-gauge-high"></i> De novo a ${Math.round(l.bpm * rec.speed / 100)} BPM</button>` : ''}
-      ${canNext ? `<button type="button" class="jr-btn-big" onclick="journeyOpenLesson('${nxt.id}')">Próxima lição <i class="fa-solid fa-arrow-right"></i></button>` : ''}
+      <button type="button" class="jr-btn-ghost" ${act('journeyHome', ...(lib ? [true] : []))}><i class="fa-solid fa-${lib ? 'gauge-high' : 'route'}"></i> ${lib ? 'Agilidade' : 'Jornada'}</button>
+      <button type="button" class="jr-btn-ghost" ${act('journeyOpenLesson', l.id)}><i class="fa-solid fa-rotate-right"></i> Repetir</button>
+      ${lib && mode === 'tempo' ? `<button type="button" class="jr-btn-big" ${act('journeyStart', 'tempo')}><i class="fa-solid fa-gauge-high"></i> De novo a ${Math.round(l.bpm * rec.speed / 100)} BPM</button>` : ''}
+      ${canNext ? `<button type="button" class="jr-btn-big" ${act('journeyOpenLesson', nxt.id)}>Próxima lição <i class="fa-solid fa-arrow-right"></i></button>` : ''}
     </div>
   </div>`;
 }
@@ -1336,18 +1339,19 @@ function init() {
 if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', init);
 else init();
 
-// ---------- exportações para handlers inline ----------
+// ---------- ações da Jornada (delegação de eventos) e API para outros módulos ----------
+const ACTIONS = {};
 window.showTrainerView = showTrainerView;
 window.journeyOnShow = onShow;
-window.journeyHome = toLib => { if (T) { const GL = window.GPListener; T = null; if (GL) { GL.setContinuousPitch(false); GL.setAdaptTuning(true); GL.setTunerMode(false); GL.stop('journey'); } } currentLesson = null; renderHome();
+ACTIONS.journeyHome = toLib => { if (T) { const GL = window.GPListener; T = null; if (GL) { GL.setContinuousPitch(false); GL.setAdaptTuning(true); GL.setTunerMode(false); GL.stop('journey'); } } currentLesson = null; renderHome();
   if (toLib === true) { const el = document.getElementById('jr-lib-section'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
-window.journeyOpenLesson = openLesson;
-window.journeyStart = mode => {
+ACTIONS.journeyOpenLesson = openLesson;
+ACTIONS.journeyStart = mode => {
   if (mode !== 'demo' && settings.input === 'mic' && !settings.calibrated) openTuner(mode);
   else startLesson(mode);
 };
-window.journeyOpenTuner = () => openTuner(null);
-window.journeyTunerPick = s => {
+ACTIONS.journeyOpenTuner = () => openTuner(null);
+ACTIONS.journeyTunerPick = s => {
   if (!T) return;
   T.target = T.target === s ? null : s;
   T.smooth = null;
@@ -1356,27 +1360,27 @@ window.journeyTunerPick = s => {
   const st = document.getElementById('tn-status');
   if (st) { st.style.color = '#00c6ff'; st.textContent = T.target != null ? `Afinando só a ${STRING_FULL[T.target]}: toque essa corda solta. Clique de novo para voltar ao modo automático.` : ''; }
 };
-window.journeyCloseTuner = closeTuner;
-window.journeyTap = tap;
-window.journeyTogglePause = togglePause;
-window.journeyExitPlayer = () => { stopPlayer(); renderIntro(); };
-window.journeySetInput = k => { settings.input = k; saveSettings(); renderIntro(); };
-window.journeySetSpeed = v => {
+ACTIONS.journeyCloseTuner = closeTuner;
+ACTIONS.journeyTap = tap;
+ACTIONS.journeyTogglePause = togglePause;
+ACTIONS.journeyExitPlayer = () => { stopPlayer(); renderIntro(); };
+ACTIONS.journeySetInput = k => { settings.input = k; saveSettings(); renderIntro(); };
+ACTIONS.journeySetSpeed = v => {
   const val = parseInt(v, 10);
   if (currentLesson && isLib(currentLesson)) { libRec(currentLesson).speed = val; saveProgress(); }
   else { settings.speed = val; saveSettings(); }
   const el = document.getElementById('jr-speed-val');
   if (el && currentLesson) el.textContent = `${val}% · ${Math.round(currentLesson.bpm * val / 100)} BPM`;
 };
-window.journeyPreviewShape = i => playShape(introShapes[i]);
-window.journeyPreviewMidi = m => playMidiNote(m, 1.4);
-window.journeyLibFilter = (k, v) => {
+ACTIONS.journeyPreviewShape = i => playShape(introShapes[i]);
+ACTIONS.journeyPreviewMidi = m => playMidiNote(m, 1.4);
+ACTIONS.journeyLibFilter = (k, v) => {
   libFilter[k] = v;
   libFilter.limit = 24;
   renderLibrary();
   if (k === 'q') { const inp = document.querySelector('.jr-lib-search'); if (inp) { inp.focus(); inp.setSelectionRange(v.length, v.length); } }
 };
-window.journeyLibMore = () => { libFilter.limit += 24; renderLibrary(); };
+ACTIONS.journeyLibMore = () => { libFilter.limit += 24; renderLibrary(); };
 // abre uma lição da biblioteca a partir de qualquer parte do site (ex.: Professor Virtual)
 window.journeyOpenLibrary = id => {
   if (typeof window.showTab === 'function') window.showTab('jornada');
@@ -1384,11 +1388,12 @@ window.journeyOpenLibrary = id => {
   const sec = document.getElementById('jornada');
   if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
-window.journeyResetProgress = () => {
+ACTIONS.journeyResetProgress = () => {
   if (!confirm('Zerar todo o progresso da Jornada (estrelas, XP e sequência)?')) return;
   progress = { stars: {}, lib: {}, xp: 0, streak: 0, lastDay: null, daily: { day: null, count: 0 } };
   saveProgress();
   renderHome();
 };
+window.GPActions.register(ACTIONS);
 
 })();

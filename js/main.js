@@ -1,3 +1,8 @@
+/* GuitarPulse — navegação entre abas, filtros/buscas do Repertório, Riffs e Exercícios, e metrônomo.
+   Módulo isolado: só showTab, selectRiffTab e GPMetronome ficam em window; as ações dos botões
+   são registradas em GPActions (js/actions.js). */
+(function () {
+
 function showTab(tabId) {
     const cards = document.querySelectorAll('.card');
     const targetCard = document.getElementById(tabId);
@@ -11,7 +16,9 @@ function showTab(tabId) {
 
     // Atualiza links de navegação ativos
     document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
-    document.querySelectorAll(`.nav-link[onclick*="'${tabId}'"]`).forEach(el => el.classList.add('active'));
+    document.querySelectorAll('.nav-link[data-action="showTab"]').forEach(el => {
+        if (window.GPActions && GPActions.firstArg(el) === tabId) el.classList.add('active');
+    });
 
     // Ativa aba alvo com animação CSS suave
     targetCard.classList.add('active');
@@ -369,17 +376,17 @@ function tapTempo() {
 // ==========================================================================
 // Exportações Globais Seguras para Handlers Inline do HTML
 // ==========================================================================
+// API usada por outros módulos (Cronograma, Professor, Jornada, Laboratório)
 window.showTab = showTab;
-window.showCrono = showCrono;
-window.showRep = showRep;
-window.filterIconicRiffs = filterIconicRiffs;
-window.searchIconicRiffs = searchIconicRiffs;
-window.filterExercicios = filterExercicios;
-window.searchExercicios = searchExercicios;
-window.searchRepertorio = searchRepertorio;
-window.updateMetroBpm = updateMetroBpm;
-window.toggleMetronome = toggleMetronome;
-window.startMetronome = startMetronome;
-window.tapTempo = tapTempo;
-window.setRiffBpm = setRiffBpm;
 window.selectRiffTab = selectRiffTab;
+window.GPMetronome = {
+    isPlaying: () => isMetroPlaying,
+    start: startMetronome,
+    stop: stopMetronome,
+    setBpm: updateMetroBpm,
+    context: () => metroAudioCtx
+};
+// Ações chamadas pelos botões (data-action, js/actions.js)
+window.GPActions.register({ showCrono, showRep, filterIconicRiffs, searchIconicRiffs, filterExercicios, searchExercicios, searchRepertorio, updateMetroBpm, toggleMetronome, tapTempo, setRiffBpm, selectRiffTab });
+
+})();

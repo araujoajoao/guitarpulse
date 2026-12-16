@@ -13,6 +13,7 @@
 const D = window.GP_DATA || {};
 const TABS = D.tabs || {};
 
+const act = (name, ...args) => window.GPActions.attrs(name, ...args);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const attr = s => esc(s).replace(/"/g, '&quot;');
 const tabText = id => {
@@ -23,7 +24,7 @@ const tabText = id => {
 // ---------------- Iconic Riffs ----------------
 function riffCard(r) {
   const teacher = r.teacher != null // o índice 0 (Behind Blue Eyes) é válido
-    ? `<button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(${r.teacher})" style="padding: 4px 10px; font-size: 11.5px;" title="Praticar nota a nota com feedback no Professor Virtual">
+    ? `<button class="crono-action-btn btn-teacher" ${act('openRiffInTeacher', Number(r.teacher))} style="padding: 4px 10px; font-size: 11.5px;" title="Praticar nota a nota com feedback no Professor Virtual">
                                 <i class="fa-solid fa-chalkboard-user"></i> Professor Virtual
                             </button>`
     : '';
@@ -40,11 +41,11 @@ function riffCard(r) {
                         <div class="riff-badges">
                             <span class="${attr(r.badge.cls)}">${esc(r.badge.text)}</span>
                             <span class="riff-key-tag"><i class="fa-solid fa-music"></i> ${esc(r.key)}</span>
-                            <span class="riff-bpm-tag" onclick="setRiffBpm(${Number(r.bpm)})" title="Clique para carregar no metrônomo">
+                            <span class="riff-bpm-tag" ${act('setRiffBpm', Number(r.bpm))} title="Clique para carregar no metrônomo">
                                 <i class="fa-solid fa-stopwatch"></i> ${esc(r.bpmLabel)}
                             </span>
                             ${teacher}
-                            <button class="riff-mastery-btn" id="btn-master-${attr(r.id)}" onclick="toggleRiffMastery('${attr(r.id)}')" title="Marcar riff como dominado">
+                            <button class="riff-mastery-btn" id="btn-master-${attr(r.id)}" ${act('toggleRiffMastery', r.id)} title="Marcar riff como dominado">
                                 <i class="fa-regular fa-circle-check"></i> <span>Marcar Dominado</span>
                             </button>
                         </div>
@@ -62,8 +63,8 @@ function riffCard(r) {
 
 // ---------------- Repertório ----------------
 function repAction(a) {
-  if (a.metro != null) return `<button class="crono-action-btn btn-metro" onclick="startMetronomeAt(${Number(a.metro)})"><i class="fa-solid fa-stopwatch"></i> ${esc(a.label)}</button>`;
-  if (a.teacher != null) return `<button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(${Number(a.teacher)})"><i class="fa-solid fa-chalkboard-user"></i> ${esc(a.label)}</button>`;
+  if (a.metro != null) return `<button class="crono-action-btn btn-metro" ${act('startMetronomeAt', Number(a.metro))}><i class="fa-solid fa-stopwatch"></i> ${esc(a.label)}</button>`;
+  if (a.teacher != null) return `<button class="crono-action-btn btn-teacher" ${act('openRiffInTeacher', Number(a.teacher))}><i class="fa-solid fa-chalkboard-user"></i> ${esc(a.label)}</button>`;
   return a.html || '';
 }
 

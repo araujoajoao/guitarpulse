@@ -173,8 +173,11 @@ function cardMeta(pre) {
   if (level === 'medium') level = 'normal';
 
   const html = box.innerHTML;
-  const bm = html.match(/setRiffBpm\((\d+)\)|startMetronomeAt\((\d+)\)|data-bpm="(\d+)"/);
-  const bpm = bm ? parseInt(bm[1] || bm[2] || bm[3], 10) : null;
+  // BPM: botão/etiqueta que carrega o metrônomo (data-action) ou data-bpm
+  const bpmEl = box.querySelector('[data-action="setRiffBpm"], [data-action="startMetronomeAt"]');
+  const bpmArg = bpmEl && window.GPActions ? Number(GPActions.firstArg(bpmEl)) : NaN;
+  const bm = html.match(/data-bpm="(\d+)"/);
+  const bpm = !isNaN(bpmArg) && bpmArg > 0 ? bpmArg : bm ? parseInt(bm[1], 10) : null;
   const om = html.match(/Orig(?:inal)?:?\s*(\d{2,3})/i);
   const origBpm = om ? parseInt(om[1], 10) : null;
 

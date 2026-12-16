@@ -36,13 +36,13 @@
                     style="font-family: 'Great Vibes', 'Allura', cursive; font-size: 28px; font-weight: 400; letter-spacing: 0.5px; line-height: 1; margin-top: -2px; color: #ffffff; text-shadow: 0 0 12px rgba(0, 122, 255, 0.45);">GuitarPulse</span>
             </a>
             <div class="nav-links">
-                <a class="nav-link active" onclick="showTab('cronograma')">Cronograma</a>
-                <a class="nav-link" onclick="showTab('exercicios')">Exercícios</a>
-                <a class="nav-link" onclick="showTab('repertorio')">Repertório</a>
-                <a class="nav-link" onclick="showTab('iconic-riffs')">Iconic Riffs</a>
-                <a class="nav-link" onclick="showTab('jornada')"><i class="fa-solid fa-route"></i> Jornada</a>
-                <a class="nav-link" onclick="showTab('guitar-teacher')"><i class="fa-solid fa-chalkboard-user"></i> Guitar Teacher</a>
-                <a class="nav-link" onclick="showTab('treinador')"><i class="fa-solid fa-guitar"></i> Treinador</a>
+                <a class="nav-link active" data-action="showTab" data-args='["cronograma"]'>Cronograma</a>
+                <a class="nav-link" data-action="showTab" data-args='["exercicios"]'>Exercícios</a>
+                <a class="nav-link" data-action="showTab" data-args='["repertorio"]'>Repertório</a>
+                <a class="nav-link" data-action="showTab" data-args='["iconic-riffs"]'>Iconic Riffs</a>
+                <a class="nav-link" data-action="showTab" data-args='["jornada"]'><i class="fa-solid fa-route"></i> Jornada</a>
+                <a class="nav-link" data-action="showTab" data-args='["guitar-teacher"]'><i class="fa-solid fa-chalkboard-user"></i> Guitar Teacher</a>
+                <a class="nav-link" data-action="showTab" data-args='["treinador"]'><i class="fa-solid fa-guitar"></i> Treinador</a>
             </div>
         </div>
     </header>
@@ -65,10 +65,10 @@
                             </div>
                         </div>
                         <div class="crono-mode-selector">
-                            <button class="crono-mode-btn" data-mode="express" onclick="setCronoMode('express')" title="Rotina rápida para dias corridos (15 a 20 minutos)">
+                            <button class="crono-mode-btn" data-mode="express" data-action="setCronoMode" data-args='["express"]' title="Rotina rápida para dias corridos (15 a 20 minutos)">
                                 <i class="fa-solid fa-bolt" style="color: #eab308;"></i> Modo Express (15-20 min)
                             </button>
-                            <button class="crono-mode-btn active" data-mode="full" onclick="setCronoMode('full')" title="Rotina completa de desenvolvimento muscular e harmonia (40 a 50 minutos)">
+                            <button class="crono-mode-btn active" data-mode="full" data-action="setCronoMode" data-args='["full"]' title="Rotina completa de desenvolvimento muscular e harmonia (40 a 50 minutos)">
                                 <i class="fa-solid fa-bullseye" style="color: #38bdf8;"></i> Modo Completo (40-50 min)
                             </button>
                         </div>
@@ -84,24 +84,24 @@
 
                 <!-- Botões de Navegação dos 5 Dias de Estudo -->
                 <div class="crono-days-nav">
-                    <button class="crono-btn active" onclick="showCrono('1')" id="btn-crono-1">
+                    <button class="crono-btn active" data-action="showCrono" data-args='["1"]' id="btn-crono-1">
                         <i class="fa-solid fa-fire"></i> Dia 1: Fundamentos & Mi <span class="crono-btn-badge" id="badge-crono-1">0/5</span>
                     </button>
-                    <button class="crono-btn" onclick="showCrono('2')" id="btn-crono-2">
+                    <button class="crono-btn" data-action="showCrono" data-args='["2"]' id="btn-crono-2">
                         <i class="fa-solid fa-arrow-up-right-dots"></i> Dia 2: Pulo & Acordes Lá <span class="crono-btn-badge" id="badge-crono-2">0/5</span>
                     </button>
-                    <button class="crono-btn" onclick="showCrono('3')" id="btn-crono-3">
+                    <button class="crono-btn" data-action="showCrono" data-args='["3"]' id="btn-crono-3">
                         <i class="fa-solid fa-hand"></i> Dia 3: 4 Dedos & Ré <span class="crono-btn-badge" id="badge-crono-3">0/5</span>
                     </button>
-                    <button class="crono-btn" onclick="showCrono('4')" id="btn-crono-4">
+                    <button class="crono-btn" data-action="showCrono" data-args='["4"]' id="btn-crono-4">
                         <i class="fa-solid fa-star"></i> Dia 4: Dó, Sol & Salto <span class="crono-btn-badge" id="badge-crono-4">0/5</span>
                     </button>
-                    <button class="crono-btn" onclick="showCrono('5')" id="btn-crono-5">
+                    <button class="crono-btn" data-action="showCrono" data-args='["5"]' id="btn-crono-5">
                         <i class="fa-solid fa-guitar"></i> Dia 5: Blues & Groove <span class="crono-btn-badge" id="badge-crono-5">0/5</span>
                     </button>
                 </div>
                 <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
-                    <button onclick="resetAllCronoProgress()" style="background: transparent; border: none; color: var(--text-muted); font-size: 11.5px; cursor: pointer; text-decoration: underline;">
+                    <button data-action="resetAllCronoProgress" style="background: transparent; border: none; color: var(--text-muted); font-size: 11.5px; cursor: pointer; text-decoration: underline;">
                         <i class="fa-solid fa-rotate-right"></i> Resetar Progresso
                     </button>
                 </div>
@@ -138,7 +138,7 @@
                 <h3 class="tab-title">1. Aquecimento: Alongamentos & Postura Ergonômica</h3>
                 <span class="crono-duration-badge" data-express="2 min" data-full="5 min"><i class="fa-solid fa-clock"></i> <strong>5 min</strong> (Completo)</span>
             </div>
-            <button class="crono-check-btn" id="btn-check-d1_along" onclick="toggleCronoStep('d1_along', '1')">
+            <button class="crono-check-btn" id="btn-check-d1_along" data-action="toggleCronoStep" data-args='["d1_along", "1"]'>
                 <i class="fa-regular fa-circle-check"></i> Concluir Etapa
             </button>
         </div>
@@ -175,7 +175,7 @@
             
                     <div class="crono-action-bar">
                         <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-solid fa-sliders"></i> Dica de Afinação: <code>6ª E | 5ª A | 4ª D | 3ª G | 2ª B | 1ª e</code></span>
-                        <button class="crono-action-btn btn-trainer" onclick="openChordInTrainer('Em')">
+                        <button class="crono-action-btn btn-trainer" data-action="openChordInTrainer" data-args='["Em"]'>
                             <i class="fa-solid fa-guitar"></i> Abrir Afinador & Detecção por Microfone
                         </button>
                     </div>
@@ -192,7 +192,7 @@
                             <h3 class="tab-title">2. Teoria do Dia: A Regra do Sustenido (#)</h3>
                             <span class="crono-duration-badge" data-express="3 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d1_teoria" onclick="toggleCronoStep('d1_teoria', '1')">
+                        <button class="crono-check-btn" id="btn-check-d1_teoria" data-action="toggleCronoStep" data-args='["d1_teoria", "1"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -221,7 +221,7 @@ B  -> C  (Sem # natural!)</pre>
                             <h3 class="tab-title">3. Harmonia: Acordes de Mi Menor (Em) e Mi Maior (E)</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d1_acorde" onclick="toggleCronoStep('d1_acorde', '1')">
+                        <button class="crono-check-btn" id="btn-check-d1_acorde" data-action="toggleCronoStep" data-args='["d1_acorde", "1"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -303,10 +303,10 @@ B  -> C  (Sem # natural!)</pre>
 
                         <!-- Botões de Ação Direta no Treinador -->
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-trainer" onclick="openChordInTrainer('Em')">
+                            <button class="crono-action-btn btn-trainer" data-action="openChordInTrainer" data-args='["Em"]'>
                                 <i class="fa-solid fa-crosshairs"></i> Praticar [Em] no Treinador
                             </button>
-                            <button class="crono-action-btn btn-trainer" onclick="openChordInTrainer('E')">
+                            <button class="crono-action-btn btn-trainer" data-action="openChordInTrainer" data-args='["E"]'>
                                 <i class="fa-solid fa-crosshairs"></i> Praticar [E] no Treinador
                             </button>
                         </div>
@@ -332,13 +332,13 @@ B  -> C  (Sem # natural!)</pre>
                 <span class="challenge-timer-unit">trocas feitas</span>
             </div>
             <div class="challenge-controls">
-                <button class="crono-action-btn btn-metro" id="btn-start-challenge-1" onclick="startOneMinChallenge('1')">
+                <button class="crono-action-btn btn-metro" id="btn-start-challenge-1" data-action="startOneMinChallenge" data-args='["1"]'>
                     <i class="fa-solid fa-play"></i> Iniciar 60s
                 </button>
-                <button class="btn-challenge-tap" id="btn-tap-day-1" onclick="countOneMinChange('1')" disabled title="Ou aperte a Barra de Espaço no teclado">
+                <button class="btn-challenge-tap" id="btn-tap-day-1" data-action="countOneMinChange" data-args='["1"]' disabled title="Ou aperte a Barra de Espaço no teclado">
                     <i class="fa-solid fa-hand-fist"></i> +1 Troca (ou Espaço)
                 </button>
-                <button class="crono-action-btn" onclick="resetOneMinChallenge('1')" title="Zerar cronômetro">
+                <button class="crono-action-btn" data-action="resetOneMinChallenge" data-args='["1"]' title="Zerar cronômetro">
                     <i class="fa-solid fa-rotate-left"></i>
                 </button>
             </div>
@@ -360,7 +360,7 @@ B  -> C  (Sem # natural!)</pre>
                             <h3 class="tab-title">4. Mecânica: Exercício 1 - Palhetada Alternada Estrita</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="20 min"><i class="fa-solid fa-clock"></i> <strong>20 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d1_ex1" onclick="toggleCronoStep('d1_ex1', '1')">
+                        <button class="crono-check-btn" id="btn-check-d1_ex1" data-action="toggleCronoStep" data-args='["d1_ex1", "1"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -368,7 +368,7 @@ B  -> C  (Sem # natural!)</pre>
                         <p style="color: var(--text-muted); font-size: 0.9rem;">Palhetada alternada estrita (↓ ↑ ↓ ↑) em cordas soltas, descendo e subindo o braço.</p>
                             <pre style="overflow-x: auto;" data-tab="4-mecanica-exercicio-1-palhetada-alternada-estri"></pre>
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(60)">
+                            <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[60]'>
                                 <i class="fa-solid fa-stopwatch"></i> Ligar Metrônomo em 60 BPM
                             </button>
                             <span style="font-size: 12px; color: var(--text-muted);">Comece devagar. Só aumente a velocidade após 3 repetições limpas sem travar.</span>
@@ -385,7 +385,7 @@ B  -> C  (Sem # natural!)</pre>
                             <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="15 min"><i class="fa-solid fa-clock"></i> <strong>15 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d1_rep" onclick="toggleCronoStep('d1_rep', '1')">
+                        <button class="crono-check-btn" id="btn-check-d1_rep" data-action="toggleCronoStep" data-args='["d1_rep", "1"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -395,10 +395,10 @@ B  -> C  (Sem # natural!)</pre>
                         </p>
                         <pre style="overflow-x: auto;" data-tab="5-repertorio-real-seven-nation-army-the-white-st"></pre>
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(3)">
+                            <button class="crono-action-btn btn-teacher" data-action="openRiffInTeacher" data-args='[3]'>
                                 <i class="fa-solid fa-chalkboard-user"></i> Tocar no Professor Virtual (Feedback em Tempo Real)
                             </button>
-                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(85)">
+                            <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[85]'>
                                 <i class="fa-solid fa-stopwatch"></i> Metrônomo (85 BPM)
                             </button>
                         </div>
@@ -432,7 +432,7 @@ B  -> C  (Sem # natural!)</pre>
                 <h3 class="tab-title">1. Aquecimento: Abertura em Leque & Relaxamento</h3>
                 <span class="crono-duration-badge" data-express="2 min" data-full="5 min"><i class="fa-solid fa-clock"></i> <strong>5 min</strong> (Completo)</span>
             </div>
-            <button class="crono-check-btn" id="btn-check-d2_along" onclick="toggleCronoStep('d2_along', '2')">
+            <button class="crono-check-btn" id="btn-check-d2_along" data-action="toggleCronoStep" data-args='["d2_along", "2"]'>
                 <i class="fa-regular fa-circle-check"></i> Concluir Etapa
             </button>
         </div>
@@ -483,7 +483,7 @@ B  -> C  (Sem # natural!)</pre>
                             <h3 class="tab-title">2. Teoria do Dia: Tom e Semitom no Braço da Guitarra</h3>
                             <span class="crono-duration-badge" data-express="3 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d2_teoria" onclick="toggleCronoStep('d2_teoria', '2')">
+                        <button class="crono-check-btn" id="btn-check-d2_teoria" data-action="toggleCronoStep" data-args='["d2_teoria", "2"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -520,7 +520,7 @@ B  -> C  (Sem # natural!)</pre>
                             <h3 class="tab-title">3. Harmonia: Acordes de Lá Menor (Am) e Lá Maior (A)</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d2_acorde" onclick="toggleCronoStep('d2_acorde', '2')">
+                        <button class="crono-check-btn" id="btn-check-d2_acorde" data-action="toggleCronoStep" data-args='["d2_acorde", "2"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -603,10 +603,10 @@ B  -> C  (Sem # natural!)</pre>
 
                         <!-- Botões de Ação Direta no Treinador -->
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-trainer" onclick="openChordInTrainer('Am')">
+                            <button class="crono-action-btn btn-trainer" data-action="openChordInTrainer" data-args='["Am"]'>
                                 <i class="fa-solid fa-crosshairs"></i> Praticar [Am] no Treinador
                             </button>
-                            <button class="crono-action-btn btn-trainer" onclick="openChordInTrainer('A')">
+                            <button class="crono-action-btn btn-trainer" data-action="openChordInTrainer" data-args='["A"]'>
                                 <i class="fa-solid fa-crosshairs"></i> Praticar [A] no Treinador
                             </button>
                         </div>
@@ -632,13 +632,13 @@ B  -> C  (Sem # natural!)</pre>
                 <span class="challenge-timer-unit">trocas feitas</span>
             </div>
             <div class="challenge-controls">
-                <button class="crono-action-btn btn-metro" id="btn-start-challenge-2" onclick="startOneMinChallenge('2')">
+                <button class="crono-action-btn btn-metro" id="btn-start-challenge-2" data-action="startOneMinChallenge" data-args='["2"]'>
                     <i class="fa-solid fa-play"></i> Iniciar 60s
                 </button>
-                <button class="btn-challenge-tap" id="btn-tap-day-2" onclick="countOneMinChange('2')" disabled title="Ou aperte a Barra de Espaço no teclado">
+                <button class="btn-challenge-tap" id="btn-tap-day-2" data-action="countOneMinChange" data-args='["2"]' disabled title="Ou aperte a Barra de Espaço no teclado">
                     <i class="fa-solid fa-hand-fist"></i> +1 Troca (ou Espaço)
                 </button>
-                <button class="crono-action-btn" onclick="resetOneMinChallenge('2')" title="Zerar cronômetro">
+                <button class="crono-action-btn" data-action="resetOneMinChallenge" data-args='["2"]' title="Zerar cronômetro">
                     <i class="fa-solid fa-rotate-left"></i>
                 </button>
             </div>
@@ -660,7 +660,7 @@ B  -> C  (Sem # natural!)</pre>
                             <h3 class="tab-title">4. Mecânica: Exercício 2 - Pulo de Cordas (String Skipping)</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="20 min"><i class="fa-solid fa-clock"></i> <strong>20 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d2_ex2" onclick="toggleCronoStep('d2_ex2', '2')">
+                        <button class="crono-check-btn" id="btn-check-d2_ex2" data-action="toggleCronoStep" data-args='["d2_ex2", "2"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -668,7 +668,7 @@ B  -> C  (Sem # natural!)</pre>
                         <p style="color: var(--text-muted); font-size: 0.9rem;">Palhetada alternada (↓ ↑) alternando entre duas cordas adjacentes (String Skipping).</p>
                             <pre style="overflow-x: auto;" data-tab="4-mecanica-exercicio-2-pulo-de-cordas-string-ski"></pre>
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(70)">
+                            <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[70]'>
                                 <i class="fa-solid fa-stopwatch"></i> Ligar Metrônomo em 70 BPM
                             </button>
                             <span style="font-size: 12px; color: var(--text-muted);">Mantenha o movimento do pulso curto e econômico. Não balance o braço inteiro.</span>
@@ -685,7 +685,7 @@ B  -> C  (Sem # natural!)</pre>
                             <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="15 min"><i class="fa-solid fa-clock"></i> <strong>15 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d2_rep" onclick="toggleCronoStep('d2_rep', '2')">
+                        <button class="crono-check-btn" id="btn-check-d2_rep" data-action="toggleCronoStep" data-args='["d2_rep", "2"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -695,10 +695,10 @@ B  -> C  (Sem # natural!)</pre>
                         </p>
                         <pre style="overflow-x: auto;" data-tab="5-repertorio-real-come-as-you-are-nirvana"></pre>
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(2)">
+                            <button class="crono-action-btn btn-teacher" data-action="openRiffInTeacher" data-args='[2]'>
                                 <i class="fa-solid fa-chalkboard-user"></i> Tocar no Professor Virtual (Feedback em Tempo Real)
                             </button>
-                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(120)">
+                            <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[120]'>
                                 <i class="fa-solid fa-stopwatch"></i> Metrônomo (120 BPM)
                             </button>
                         </div>
@@ -732,7 +732,7 @@ B  -> C  (Sem # natural!)</pre>
                 <h3 class="tab-title">1. Aquecimento: Flexibilidade da Palma & Relaxamento</h3>
                 <span class="crono-duration-badge" data-express="2 min" data-full="5 min"><i class="fa-solid fa-clock"></i> <strong>5 min</strong> (Completo)</span>
             </div>
-            <button class="crono-check-btn" id="btn-check-d3_along" onclick="toggleCronoStep('d3_along', '3')">
+            <button class="crono-check-btn" id="btn-check-d3_along" data-action="toggleCronoStep" data-args='["d3_along", "3"]'>
                 <i class="fa-regular fa-circle-check"></i> Concluir Etapa
             </button>
         </div>
@@ -783,7 +783,7 @@ B  -> C  (Sem # natural!)</pre>
                             <h3 class="tab-title">2. Teoria do Dia: Intervalos de 3ª Maior vs 3ª Menor</h3>
                             <span class="crono-duration-badge" data-express="3 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d3_teoria" onclick="toggleCronoStep('d3_teoria', '3')">
+                        <button class="crono-check-btn" id="btn-check-d3_teoria" data-action="toggleCronoStep" data-args='["d3_teoria", "3"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -816,7 +816,7 @@ B  -> C  (Sem # natural!)</pre>
                             <h3 class="tab-title">3. Harmonia: Acordes de Ré Menor (Dm) e Ré Maior (D)</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d3_acorde" onclick="toggleCronoStep('d3_acorde', '3')">
+                        <button class="crono-check-btn" id="btn-check-d3_acorde" data-action="toggleCronoStep" data-args='["d3_acorde", "3"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -899,10 +899,10 @@ B  -> C  (Sem # natural!)</pre>
 
                         <!-- Botões de Ação Direta no Treinador -->
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-trainer" onclick="openChordInTrainer('D')">
+                            <button class="crono-action-btn btn-trainer" data-action="openChordInTrainer" data-args='["D"]'>
                                 <i class="fa-solid fa-crosshairs"></i> Praticar [D] no Treinador
                             </button>
-                            <button class="crono-action-btn btn-trainer" onclick="openChordInTrainer('Dm')">
+                            <button class="crono-action-btn btn-trainer" data-action="openChordInTrainer" data-args='["Dm"]'>
                                 <i class="fa-solid fa-crosshairs"></i> Praticar [Dm] no Treinador
                             </button>
                         </div>
@@ -928,13 +928,13 @@ B  -> C  (Sem # natural!)</pre>
                 <span class="challenge-timer-unit">trocas feitas</span>
             </div>
             <div class="challenge-controls">
-                <button class="crono-action-btn btn-metro" id="btn-start-challenge-3" onclick="startOneMinChallenge('3')">
+                <button class="crono-action-btn btn-metro" id="btn-start-challenge-3" data-action="startOneMinChallenge" data-args='["3"]'>
                     <i class="fa-solid fa-play"></i> Iniciar 60s
                 </button>
-                <button class="btn-challenge-tap" id="btn-tap-day-3" onclick="countOneMinChange('3')" disabled title="Ou aperte a Barra de Espaço no teclado">
+                <button class="btn-challenge-tap" id="btn-tap-day-3" data-action="countOneMinChange" data-args='["3"]' disabled title="Ou aperte a Barra de Espaço no teclado">
                     <i class="fa-solid fa-hand-fist"></i> +1 Troca (ou Espaço)
                 </button>
-                <button class="crono-action-btn" onclick="resetOneMinChallenge('3')" title="Zerar cronômetro">
+                <button class="crono-action-btn" data-action="resetOneMinChallenge" data-args='["3"]' title="Zerar cronômetro">
                     <i class="fa-solid fa-rotate-left"></i>
                 </button>
             </div>
@@ -956,7 +956,7 @@ B  -> C  (Sem # natural!)</pre>
                             <h3 class="tab-title">4. Mecânica: Exercício 3 - Digitação 1-3-2-4 (Coordenação Motora)</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="20 min"><i class="fa-solid fa-clock"></i> <strong>20 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d3_ex3" onclick="toggleCronoStep('d3_ex3', '3')">
+                        <button class="crono-check-btn" id="btn-check-d3_ex3" data-action="toggleCronoStep" data-args='["d3_ex3", "3"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -964,7 +964,7 @@ B  -> C  (Sem # natural!)</pre>
                         <p style="color: var(--text-muted); font-size: 0.9rem;">Treino de independência dos dedos com o padrão 1-3-2-4 descendo e 4-2-3-1 subindo.</p>
                             <pre style="overflow-x: auto;" data-tab="4-mecanica-exercicio-3-digitacao-1-3-2-4-coorden"></pre>
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(65)">
+                            <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[65]'>
                                 <i class="fa-solid fa-stopwatch"></i> Ligar Metrônomo em 65 BPM
                             </button>
                             <span style="font-size: 12px; color: var(--text-muted);">Não levante os dedos exageradamente. Mantenha as pontas a menos de 1 cm da escala.</span>
@@ -981,7 +981,7 @@ B  -> C  (Sem # natural!)</pre>
                             <span class="badge normal" style="margin-left: 8px;">NORMAL 🟡</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="15 min"><i class="fa-solid fa-clock"></i> <strong>15 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d3_rep" onclick="toggleCronoStep('d3_rep', '3')">
+                        <button class="crono-check-btn" id="btn-check-d3_rep" data-action="toggleCronoStep" data-args='["d3_rep", "3"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -991,10 +991,10 @@ B  -> C  (Sem # natural!)</pre>
                         </p>
                         <pre style="overflow-x: auto;" data-tab="5-repertorio-real-behind-blue-eyes-arpejo"></pre>
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(0)">
+                            <button class="crono-action-btn btn-teacher" data-action="openRiffInTeacher" data-args='[0]'>
                                 <i class="fa-solid fa-chalkboard-user"></i> Tocar no Professor Virtual (Feedback em Tempo Real)
                             </button>
-                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(65)">
+                            <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[65]'>
                                 <i class="fa-solid fa-stopwatch"></i> Metrônomo (65 BPM)
                             </button>
                         </div>
@@ -1028,7 +1028,7 @@ B  -> C  (Sem # natural!)</pre>
                 <h3 class="tab-title">1. Aquecimento: Alongamento de Abertura (Stretch)</h3>
                 <span class="crono-duration-badge" data-express="2 min" data-full="5 min"><i class="fa-solid fa-clock"></i> <strong>5 min</strong> (Completo)</span>
             </div>
-            <button class="crono-check-btn" id="btn-check-d4_along" onclick="toggleCronoStep('d4_along', '4')">
+            <button class="crono-check-btn" id="btn-check-d4_along" data-action="toggleCronoStep" data-args='["d4_along", "4"]'>
                 <i class="fa-regular fa-circle-check"></i> Concluir Etapa
             </button>
         </div>
@@ -1079,7 +1079,7 @@ B  -> C  (Sem # natural!)</pre>
                             <h3 class="tab-title">2. Teoria do Dia: A Tríade Sagrada da Música (I - IV - V)</h3>
                             <span class="crono-duration-badge" data-express="3 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d4_teoria" onclick="toggleCronoStep('d4_teoria', '4')">
+                        <button class="crono-check-btn" id="btn-check-d4_teoria" data-action="toggleCronoStep" data-args='["d4_teoria", "4"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -1104,7 +1104,7 @@ B  -> C  (Sem # natural!)</pre>
                             <h3 class="tab-title">3. Harmonia: Acordes de Dó Maior (C) e Sol Maior (G)</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d4_acorde" onclick="toggleCronoStep('d4_acorde', '4')">
+                        <button class="crono-check-btn" id="btn-check-d4_acorde" data-action="toggleCronoStep" data-args='["d4_acorde", "4"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -1187,10 +1187,10 @@ B  -> C  (Sem # natural!)</pre>
 
                         <!-- Botões de Ação Direta no Treinador -->
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-trainer" onclick="openChordInTrainer('C')">
+                            <button class="crono-action-btn btn-trainer" data-action="openChordInTrainer" data-args='["C"]'>
                                 <i class="fa-solid fa-crosshairs"></i> Praticar [C] no Treinador
                             </button>
-                            <button class="crono-action-btn btn-trainer" onclick="openChordInTrainer('G')">
+                            <button class="crono-action-btn btn-trainer" data-action="openChordInTrainer" data-args='["G"]'>
                                 <i class="fa-solid fa-crosshairs"></i> Praticar [G] no Treinador
                             </button>
                         </div>
@@ -1216,13 +1216,13 @@ B  -> C  (Sem # natural!)</pre>
                 <span class="challenge-timer-unit">trocas feitas</span>
             </div>
             <div class="challenge-controls">
-                <button class="crono-action-btn btn-metro" id="btn-start-challenge-4" onclick="startOneMinChallenge('4')">
+                <button class="crono-action-btn btn-metro" id="btn-start-challenge-4" data-action="startOneMinChallenge" data-args='["4"]'>
                     <i class="fa-solid fa-play"></i> Iniciar 60s
                 </button>
-                <button class="btn-challenge-tap" id="btn-tap-day-4" onclick="countOneMinChange('4')" disabled title="Ou aperte a Barra de Espaço no teclado">
+                <button class="btn-challenge-tap" id="btn-tap-day-4" data-action="countOneMinChange" data-args='["4"]' disabled title="Ou aperte a Barra de Espaço no teclado">
                     <i class="fa-solid fa-hand-fist"></i> +1 Troca (ou Espaço)
                 </button>
-                <button class="crono-action-btn" onclick="resetOneMinChallenge('4')" title="Zerar cronômetro">
+                <button class="crono-action-btn" data-action="resetOneMinChallenge" data-args='["4"]' title="Zerar cronômetro">
                     <i class="fa-solid fa-rotate-left"></i>
                 </button>
             </div>
@@ -1244,7 +1244,7 @@ B  -> C  (Sem # natural!)</pre>
                             <h3 class="tab-title">4. Mecânica: Exercício 4 - Digitação Diagonal</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="20 min"><i class="fa-solid fa-clock"></i> <strong>20 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d4_ex4" onclick="toggleCronoStep('d4_ex4', '4')">
+                        <button class="crono-check-btn" id="btn-check-d4_ex4" data-action="toggleCronoStep" data-args='["d4_ex4", "4"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -1252,7 +1252,7 @@ B  -> C  (Sem # natural!)</pre>
                         <p style="color: var(--text-muted); font-size: 0.9rem;">Padrão em pares (1-3 na corda de cima, 2-4 na de baixo) movendo-se na diagonal.</p>
                             <pre style="overflow-x: auto;" data-tab="4-mecanica-exercicio-4-digitacao-diagonal"></pre>
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(75)">
+                            <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[75]'>
                                 <i class="fa-solid fa-stopwatch"></i> Ligar Metrônomo em 75 BPM
                             </button>
                         </div>
@@ -1267,7 +1267,7 @@ B  -> C  (Sem # natural!)</pre>
                             <h3 class="tab-title">5. Repertório Real: Clássicos do Rock & Pop</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="15 min"><i class="fa-solid fa-clock"></i> <strong>15 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d4_rep" onclick="toggleCronoStep('d4_rep', '4')">
+                        <button class="crono-check-btn" id="btn-check-d4_rep" data-action="toggleCronoStep" data-args='["d4_rep", "4"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -1319,10 +1319,10 @@ B  -> C  (Sem # natural!)</pre>
                         </div>
 
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(1)">
+                            <button class="crono-action-btn btn-teacher" data-action="openRiffInTeacher" data-args='[1]'>
                                 <i class="fa-solid fa-chalkboard-user"></i> Tocar Smoke On The Water no Professor Virtual
                             </button>
-                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(112)">
+                            <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[112]'>
                                 <i class="fa-solid fa-stopwatch"></i> Metrônomo (112 BPM)
                             </button>
                         </div>
@@ -1356,7 +1356,7 @@ B  -> C  (Sem # natural!)</pre>
                 <h3 class="tab-title">1. Aquecimento: Relaxamento de Punho para Batida</h3>
                 <span class="crono-duration-badge" data-express="2 min" data-full="5 min"><i class="fa-solid fa-clock"></i> <strong>5 min</strong> (Completo)</span>
             </div>
-            <button class="crono-check-btn" id="btn-check-d5_along" onclick="toggleCronoStep('d5_along', '5')">
+            <button class="crono-check-btn" id="btn-check-d5_along" data-action="toggleCronoStep" data-args='["d5_along", "5"]'>
                 <i class="fa-regular fa-circle-check"></i> Concluir Etapa
             </button>
         </div>
@@ -1407,7 +1407,7 @@ B  -> C  (Sem # natural!)</pre>
                             <h3 class="tab-title">2. Teoria do Dia: Backing Tracks & A Sétima Dominante</h3>
                             <span class="crono-duration-badge" data-express="3 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d5_teoria" onclick="toggleCronoStep('d5_teoria', '5')">
+                        <button class="crono-check-btn" id="btn-check-d5_teoria" data-action="toggleCronoStep" data-args='["d5_teoria", "5"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -1440,7 +1440,7 @@ B  -> C  (Sem # natural!)</pre>
                             <h3 class="tab-title">3. Harmonia: Acordes com Sétima (E7, A7, D7, C7)</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="15 min"><i class="fa-solid fa-clock"></i> <strong>15 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d5_acorde" onclick="toggleCronoStep('d5_acorde', '5')">
+                        <button class="crono-check-btn" id="btn-check-d5_acorde" data-action="toggleCronoStep" data-args='["d5_acorde", "5"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -1592,10 +1592,10 @@ B  -> C  (Sem # natural!)</pre>
 
                         <!-- Botões de Ação Direta no Treinador -->
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-trainer" onclick="openChordInTrainer('E7')">
+                            <button class="crono-action-btn btn-trainer" data-action="openChordInTrainer" data-args='["E7"]'>
                                 <i class="fa-solid fa-crosshairs"></i> Praticar [E7] no Treinador
                             </button>
-                            <button class="crono-action-btn btn-trainer" onclick="openChordInTrainer('A7')">
+                            <button class="crono-action-btn btn-trainer" data-action="openChordInTrainer" data-args='["A7"]'>
                                 <i class="fa-solid fa-crosshairs"></i> Praticar [A7] no Treinador
                             </button>
                         </div>
@@ -1621,13 +1621,13 @@ B  -> C  (Sem # natural!)</pre>
                 <span class="challenge-timer-unit">trocas feitas</span>
             </div>
             <div class="challenge-controls">
-                <button class="crono-action-btn btn-metro" id="btn-start-challenge-5" onclick="startOneMinChallenge('5')">
+                <button class="crono-action-btn btn-metro" id="btn-start-challenge-5" data-action="startOneMinChallenge" data-args='["5"]'>
                     <i class="fa-solid fa-play"></i> Iniciar 60s
                 </button>
-                <button class="btn-challenge-tap" id="btn-tap-day-5" onclick="countOneMinChange('5')" disabled title="Ou aperte a Barra de Espaço no teclado">
+                <button class="btn-challenge-tap" id="btn-tap-day-5" data-action="countOneMinChange" data-args='["5"]' disabled title="Ou aperte a Barra de Espaço no teclado">
                     <i class="fa-solid fa-hand-fist"></i> +1 Troca (ou Espaço)
                 </button>
-                <button class="crono-action-btn" onclick="resetOneMinChallenge('5')" title="Zerar cronômetro">
+                <button class="crono-action-btn" data-action="resetOneMinChallenge" data-args='["5"]' title="Zerar cronômetro">
                     <i class="fa-solid fa-rotate-left"></i>
                 </button>
             </div>
@@ -1649,7 +1649,7 @@ B  -> C  (Sem # natural!)</pre>
                             <h3 class="tab-title">4. Mecânica: Exercício 5 - Rítmica Universal de Batida</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="20 min"><i class="fa-solid fa-clock"></i> <strong>20 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d5_ex5" onclick="toggleCronoStep('d5_ex5', '5')">
+                        <button class="crono-check-btn" id="btn-check-d5_ex5" data-action="toggleCronoStep" data-args='["d5_ex5", "5"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -1657,7 +1657,7 @@ B  -> C  (Sem # natural!)</pre>
                         <p style="color: var(--text-muted); font-size: 0.9rem;">Prática de ritmo cravado. Atenção ao sentido correto da palhetada (↓ para baixo, ↑ para cima).</p>
                             <pre style="overflow-x: auto;" data-tab="4-mecanica-exercicio-5-ritmica-universal-de-bati"></pre>
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(80)">
+                            <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[80]'>
                                 <i class="fa-solid fa-stopwatch"></i> Ligar Metrônomo em 80 BPM
                             </button>
                         </div>
@@ -1672,7 +1672,7 @@ B  -> C  (Sem # natural!)</pre>
                             <h3 class="tab-title">5. Repertório Real: Tocando a Trilha Completa</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="15 min"><i class="fa-solid fa-clock"></i> <strong>15 min</strong> (Completo)</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-d5_rep" onclick="toggleCronoStep('d5_rep', '5')">
+                        <button class="crono-check-btn" id="btn-check-d5_rep" data-action="toggleCronoStep" data-args='["d5_rep", "5"]'>
                             <i class="fa-regular fa-circle-check"></i> Concluir Etapa
                         </button>
                     </div>
@@ -1681,10 +1681,10 @@ B  -> C  (Sem # natural!)</pre>
                                 é pegar os riffs aprendidos na semana (Under Pressure, Boys Don't Cry, Numb, Molly's
                                 Lips) e focar puramente na sua pegada (feeling) e diversão.</p>
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(0)">
+                            <button class="crono-action-btn btn-teacher" data-action="openRiffInTeacher" data-args='[0]'>
                                 <i class="fa-solid fa-chalkboard-user"></i> Praticar Riffs com Feedback em Tempo Real
                             </button>
-                            <button class="crono-action-btn btn-trainer" onclick="showTab('treinador')">
+                            <button class="crono-action-btn btn-trainer" data-action="showTab" data-args='["treinador"]'>
                                 <i class="fa-solid fa-bullseye"></i> Modo Desafio no Treinador
                             </button>
                         </div>
@@ -1705,11 +1705,11 @@ B  -> C  (Sem # natural!)</pre>
             <!-- Ações Rápidas de Navegação -->
             <div class="crono-action-bar" style="margin-bottom: 24px;">
                 <div class="crono-quick-links">
-                    <button class="crono-action-btn secondary" onclick="showTab('cronograma')"><i class="fa-solid fa-calendar-days"></i> Cronograma de Estudos</button>
-                    <button class="crono-action-btn secondary" onclick="showTab('iconic-riffs')"><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
-                    <button class="crono-action-btn secondary" onclick="showTab('repertorio')"><i class="fa-solid fa-compact-disc"></i> Repertório</button>
-                    <button class="crono-action-btn secondary" onclick="showTab('treinador')"><i class="fa-solid fa-guitar"></i> Treinador de Acordes</button>
-                    <button class="crono-action-btn secondary" onclick="showTab('guitar-teacher')"><i class="fa-solid fa-chalkboard-user"></i> Professor Virtual</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["cronograma"]'><i class="fa-solid fa-calendar-days"></i> Cronograma de Estudos</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["iconic-riffs"]'><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["repertorio"]'><i class="fa-solid fa-compact-disc"></i> Repertório</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["treinador"]'><i class="fa-solid fa-guitar"></i> Treinador de Acordes</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["guitar-teacher"]'><i class="fa-solid fa-chalkboard-user"></i> Professor Virtual</button>
                 </div>
             </div>
 
@@ -1731,32 +1731,32 @@ B  -> C  (Sem # natural!)</pre>
                     <div class="crono-progress-bar" id="ex-progress-bar" style="width: 0%; background: linear-gradient(90deg, #30d158, #00c6ff);"></div>
                 </div>
                 <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
-                    <button class="crono-action-btn secondary" style="padding: 4px 10px; font-size: 11px;" onclick="resetExProgress()"><i class="fa-solid fa-rotate-left"></i> Resetar Treino Diário</button>
+                    <button class="crono-action-btn secondary" style="padding: 4px 10px; font-size: 11px;" data-action="resetExProgress"><i class="fa-solid fa-rotate-left"></i> Resetar Treino Diário</button>
                 </div>
             </div>
 
             <!-- Barra de Controles e Filtros de Exercícios -->
             <div class="riff-controls-bar">
                 <div class="riff-filter-group">
-                    <button class="riff-filter-btn active" onclick="filterExercicios('all', this)">
+                    <button class="riff-filter-btn active" data-action="filterExercicios" data-args='["all", "$el"]'>
                         <i class="fa-solid fa-layer-group"></i> Todos (7)
                     </button>
-                    <button class="riff-filter-btn" onclick="filterExercicios('palhetada', this)">
+                    <button class="riff-filter-btn" data-action="filterExercicios" data-args='["palhetada", "$el"]'>
                         <i class="fa-solid fa-bolt"></i> Palhetada Alternada ⚡
                     </button>
-                    <button class="riff-filter-btn" onclick="filterExercicios('digitacao', this)">
+                    <button class="riff-filter-btn" data-action="filterExercicios" data-args='["digitacao", "$el"]'>
                         <i class="fa-solid fa-hand"></i> Digitação & Agilidade 🖐️
                     </button>
-                    <button class="riff-filter-btn" onclick="filterExercicios('acordes', this)">
+                    <button class="riff-filter-btn" data-action="filterExercicios" data-args='["acordes", "$el"]'>
                         <i class="fa-solid fa-guitar"></i> Acordes & Trocas 🎸
                     </button>
-                    <button class="riff-filter-btn" onclick="filterExercicios('ritmo', this)">
+                    <button class="riff-filter-btn" data-action="filterExercicios" data-args='["ritmo", "$el"]'>
                         <i class="fa-solid fa-drum"></i> Ritmo & Palm Muting 🥁
                     </button>
                 </div>
                 <div class="riff-search-wrapper">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="ex-search-input" class="riff-search-input" placeholder="Buscar exercício técnico..." oninput="searchExercicios()">
+                    <input type="text" id="ex-search-input" class="riff-search-input" placeholder="Buscar exercício técnico..." data-action="searchExercicios" data-on="input">
                 </div>
             </div>
 
@@ -1770,7 +1770,7 @@ B  -> C  (Sem # natural!)</pre>
                             <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-ex-1" onclick="toggleExCheck('ex-1')">
+                        <button class="crono-check-btn" id="btn-check-ex-1" data-action="toggleExCheck" data-args='["ex-1"]'>
                             <i class="fa-regular fa-circle-check"></i> Praticar Hoje
                         </button>
                     </div>
@@ -1783,10 +1783,10 @@ B  -> C  (Sem # natural!)</pre>
                         </p>
                         <pre style="overflow-x: auto;" data-tab="1-a-aranha-cromatica-spider-1-2-3-4"></pre>
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(60)">
+                            <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[60]'>
                                 <i class="fa-solid fa-stopwatch"></i> Metrônomo Inicial (60 BPM)
                             </button>
-                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(85)">
+                            <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[85]'>
                                 <i class="fa-solid fa-forward"></i> Meta Média (85 BPM)
                             </button>
                         </div>
@@ -1802,7 +1802,7 @@ B  -> C  (Sem # natural!)</pre>
                             <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-ex-2" onclick="toggleExCheck('ex-2')">
+                        <button class="crono-check-btn" id="btn-check-ex-2" data-action="toggleExCheck" data-args='["ex-2"]'>
                             <i class="fa-regular fa-circle-check"></i> Praticar Hoje
                         </button>
                     </div>
@@ -1812,10 +1812,10 @@ B  -> C  (Sem # natural!)</pre>
                         </p>
                         <pre style="overflow-x: auto;" data-tab="2-palhetada-alternada-estrita-em-6-cordas-down-u"></pre>
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(70)">
+                            <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[70]'>
                                 <i class="fa-solid fa-stopwatch"></i> Metrônomo (70 BPM)
                             </button>
-                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(100)">
+                            <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[100]'>
                                 <i class="fa-solid fa-gauge-high"></i> Meta Rápida (100 BPM)
                             </button>
                         </div>
@@ -1831,7 +1831,7 @@ B  -> C  (Sem # natural!)</pre>
                             <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-ex-3" onclick="toggleExCheck('ex-3')">
+                        <button class="crono-check-btn" id="btn-check-ex-3" data-action="toggleExCheck" data-args='["ex-3"]'>
                             <i class="fa-regular fa-circle-check"></i> Praticar Hoje
                         </button>
                     </div>
@@ -1841,10 +1841,10 @@ B  -> C  (Sem # natural!)</pre>
                         </p>
                         <pre style="overflow-x: auto;" data-tab="come-as-you-are-nirvana"></pre>
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(80)">
+                            <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[80]'>
                                 <i class="fa-solid fa-stopwatch"></i> Metrônomo (80 BPM)
                             </button>
-                            <button class="crono-action-btn btn-teacher" onclick="openRiffInTeacher(2)">
+                            <button class="crono-action-btn btn-teacher" data-action="openRiffInTeacher" data-args='[2]'>
                                 <i class="fa-solid fa-chalkboard-user"></i> Praticar no Professor Virtual
                             </button>
                         </div>
@@ -1860,7 +1860,7 @@ B  -> C  (Sem # natural!)</pre>
                             <span class="badge normal" style="margin-left: 8px;">NORMAL 🟡</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-ex-4" onclick="toggleExCheck('ex-4')">
+                        <button class="crono-check-btn" id="btn-check-ex-4" data-action="toggleExCheck" data-args='["ex-4"]'>
                             <i class="fa-regular fa-circle-check"></i> Praticar Hoje
                         </button>
                     </div>
@@ -1870,7 +1870,7 @@ B  -> C  (Sem # natural!)</pre>
                         </p>
                         <pre style="overflow-x: auto;" data-tab="4-independencia-dos-4-dedos-padrao-1-3-2-4"></pre>
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(65)">
+                            <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[65]'>
                                 <i class="fa-solid fa-stopwatch"></i> Metrônomo (65 BPM)
                             </button>
                         </div>
@@ -1886,7 +1886,7 @@ B  -> C  (Sem # natural!)</pre>
                             <span class="badge normal" style="margin-left: 8px;">NORMAL 🟡</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-ex-5" onclick="toggleExCheck('ex-5')">
+                        <button class="crono-check-btn" id="btn-check-ex-5" data-action="toggleExCheck" data-args='["ex-5"]'>
                             <i class="fa-regular fa-circle-check"></i> Praticar Hoje
                         </button>
                     </div>
@@ -1896,7 +1896,7 @@ B  -> C  (Sem # natural!)</pre>
                         </p>
                         <pre style="overflow-x: auto;" data-tab="5-ligados-fluidos-hammer-on-h-pull-off-p"></pre>
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(75)">
+                            <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[75]'>
                                 <i class="fa-solid fa-stopwatch"></i> Metrônomo (75 BPM)
                             </button>
                         </div>
@@ -1912,7 +1912,7 @@ B  -> C  (Sem # natural!)</pre>
                             <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-ex-6" onclick="toggleExCheck('ex-6')">
+                        <button class="crono-check-btn" id="btn-check-ex-6" data-action="toggleExCheck" data-args='["ex-6"]'>
                             <i class="fa-regular fa-circle-check"></i> Praticar Hoje
                         </button>
                     </div>
@@ -1922,10 +1922,10 @@ B  -> C  (Sem # natural!)</pre>
                         </p>
                         <pre style="overflow-x: auto;" data-tab="6-power-chords-palm-muting-cerrado-blitzkrieg-bo"></pre>
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-metro" onclick="startMetronomeAt(95)">
+                            <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[95]'>
                                 <i class="fa-solid fa-stopwatch"></i> Metrônomo (95 BPM)
                             </button>
-                            <button class="crono-action-btn btn-trainer" onclick="openChordInTrainer('A5')">
+                            <button class="crono-action-btn btn-trainer" data-action="openChordInTrainer" data-args='["A5"]'>
                                 <i class="fa-solid fa-guitar"></i> Treinar Power Chords no Treinador
                             </button>
                         </div>
@@ -1941,7 +1941,7 @@ B  -> C  (Sem # natural!)</pre>
                             <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
-                        <button class="crono-check-btn" id="btn-check-ex-7" onclick="toggleExCheck('ex-7')">
+                        <button class="crono-check-btn" id="btn-check-ex-7" data-action="toggleExCheck" data-args='["ex-7"]'>
                             <i class="fa-regular fa-circle-check"></i> Praticar Hoje
                         </button>
                     </div>
@@ -1960,13 +1960,13 @@ B  -> C  (Sem # natural!)</pre>
                             </div>
                         </div>
                         <div class="crono-action-bar">
-                            <button class="crono-action-btn btn-trainer" onclick="openChordInTrainer('Am')">
+                            <button class="crono-action-btn btn-trainer" data-action="openChordInTrainer" data-args='["Am"]'>
                                 <i class="fa-solid fa-crosshairs"></i> Testar [Am] no Treinador
                             </button>
-                            <button class="crono-action-btn btn-trainer" onclick="openChordInTrainer('C')">
+                            <button class="crono-action-btn btn-trainer" data-action="openChordInTrainer" data-args='["C"]'>
                                 <i class="fa-solid fa-crosshairs"></i> Testar [C] no Treinador
                             </button>
-                            <button class="crono-action-btn btn-teacher" onclick="showTab('cronograma')">
+                            <button class="crono-action-btn btn-teacher" data-action="showTab" data-args='["cronograma"]'>
                                 <i class="fa-solid fa-stopwatch"></i> Ir para o Desafio de 1 Minuto no Cronograma
                             </button>
                         </div>
@@ -1985,30 +1985,30 @@ B  -> C  (Sem # natural!)</pre>
             <!-- Ações Rápidas de Navegação -->
             <div class="crono-action-bar" style="margin-bottom: 24px;">
                 <div class="crono-quick-links">
-                    <button class="crono-action-btn secondary" onclick="showTab('cronograma')"><i class="fa-solid fa-calendar-days"></i> Cronograma</button>
-                    <button class="crono-action-btn secondary" onclick="showTab('exercicios')"><i class="fa-solid fa-dumbbell"></i> Exercícios</button>
-                    <button class="crono-action-btn secondary" onclick="showTab('iconic-riffs')"><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
-                    <button class="crono-action-btn secondary" onclick="showTab('guitar-teacher')"><i class="fa-solid fa-chalkboard-user"></i> Professor Virtual</button>
-                    <button class="crono-action-btn secondary" onclick="showTab('treinador')"><i class="fa-solid fa-guitar"></i> Treinador de Acordes</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["cronograma"]'><i class="fa-solid fa-calendar-days"></i> Cronograma</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["exercicios"]'><i class="fa-solid fa-dumbbell"></i> Exercícios</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["iconic-riffs"]'><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["guitar-teacher"]'><i class="fa-solid fa-chalkboard-user"></i> Professor Virtual</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["treinador"]'><i class="fa-solid fa-guitar"></i> Treinador de Acordes</button>
                 </div>
             </div>
 
             <!-- Barra de Filtros e Busca no Repertório -->
             <div class="riff-controls-bar" style="margin-bottom: 25px;">
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button class="nav-btn rep-btn active" id="btn-rep-easy" onclick="showRep('easy')">
+                    <button class="nav-btn rep-btn active" id="btn-rep-easy" data-action="showRep" data-args='["easy"]'>
                         <i class="fa-solid fa-seedling"></i> Iniciante 🟢 (20)
                     </button>
-                    <button class="nav-btn rep-btn" id="btn-rep-normal" onclick="showRep('normal')">
+                    <button class="nav-btn rep-btn" id="btn-rep-normal" data-action="showRep" data-args='["normal"]'>
                         <i class="fa-solid fa-bolt"></i> Intermediário 🟡 (19)
                     </button>
-                    <button class="nav-btn rep-btn" id="btn-rep-hard" onclick="showRep('hard')">
+                    <button class="nav-btn rep-btn" id="btn-rep-hard" data-action="showRep" data-args='["hard"]'>
                         <i class="fa-solid fa-fire"></i> Avançado 🔴 (3)
                     </button>
                 </div>
                 <div class="riff-search-wrapper">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="rep-search-input" class="riff-search-input" placeholder="Buscar música ou artista no repertório..." oninput="searchRepertorio()">
+                    <input type="text" id="rep-search-input" class="riff-search-input" placeholder="Buscar música ou artista no repertório..." data-action="searchRepertorio" data-on="input">
                 </div>
             </div>
 
@@ -2045,11 +2045,11 @@ B  -> C  (Sem # natural!)</pre>
             <!-- Ações Rápidas de Navegação -->
             <div class="crono-action-bar" style="margin-bottom: 24px;">
                 <div class="crono-quick-links">
-                    <button class="crono-action-btn secondary" onclick="showTab('cronograma')"><i class="fa-solid fa-calendar-days"></i> Cronograma</button>
-                    <button class="crono-action-btn secondary" onclick="showTab('exercicios')"><i class="fa-solid fa-dumbbell"></i> Exercícios</button>
-                    <button class="crono-action-btn secondary" onclick="showTab('repertorio')"><i class="fa-solid fa-compact-disc"></i> Repertório</button>
-                    <button class="crono-action-btn secondary" onclick="showTab('guitar-teacher')"><i class="fa-solid fa-chalkboard-user"></i> Professor Virtual</button>
-                    <button class="crono-action-btn secondary" onclick="showTab('treinador')"><i class="fa-solid fa-guitar"></i> Treinador de Acordes</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["cronograma"]'><i class="fa-solid fa-calendar-days"></i> Cronograma</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["exercicios"]'><i class="fa-solid fa-dumbbell"></i> Exercícios</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["repertorio"]'><i class="fa-solid fa-compact-disc"></i> Repertório</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["guitar-teacher"]'><i class="fa-solid fa-chalkboard-user"></i> Professor Virtual</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["treinador"]'><i class="fa-solid fa-guitar"></i> Treinador de Acordes</button>
                 </div>
             </div>
 
@@ -2071,7 +2071,7 @@ B  -> C  (Sem # natural!)</pre>
                     <div class="crono-progress-bar" id="riffs-mastery-bar" style="width: 0%; background: linear-gradient(90deg, #ffd60a, #ff9500);"></div>
                 </div>
                 <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
-                    <button class="crono-action-btn secondary" style="padding: 4px 10px; font-size: 11px;" onclick="resetRiffsMastery()"><i class="fa-solid fa-rotate-left"></i> Resetar Marcações</button>
+                    <button class="crono-action-btn secondary" style="padding: 4px 10px; font-size: 11px;" data-action="resetRiffsMastery"><i class="fa-solid fa-rotate-left"></i> Resetar Marcações</button>
                 </div>
             </div>
 
@@ -2086,12 +2086,12 @@ B  -> C  (Sem # natural!)</pre>
                 <div class="metro-controls">
                     <div class="metro-slider-wrap">
                         <i class="fa-solid fa-gauge-simple-high" style="color: var(--text-muted); font-size: 13px;"></i>
-                        <input type="range" id="metro-slider" min="40" max="240" value="100" class="metro-slider" oninput="updateMetroBpm(this.value)" title="Ajuste o andamento">
+                        <input type="range" id="metro-slider" min="40" max="240" value="100" class="metro-slider" data-action="updateMetroBpm" data-args='["$value"]' data-on="input" title="Ajuste o andamento">
                     </div>
-                    <button class="metro-btn metro-btn-tap" onclick="tapTempo()" title="Clique no ritmo desejado para calcular o BPM">
+                    <button class="metro-btn metro-btn-tap" data-action="tapTempo" title="Clique no ritmo desejado para calcular o BPM">
                         <i class="fa-solid fa-fingerprint"></i> Tap
                     </button>
-                    <button id="metro-btn-toggle" class="metro-btn metro-btn-toggle" onclick="toggleMetronome()">
+                    <button id="metro-btn-toggle" class="metro-btn metro-btn-toggle" data-action="toggleMetronome">
                         <i class="fa-solid fa-play"></i> Iniciar
                     </button>
                 </div>
@@ -2100,22 +2100,22 @@ B  -> C  (Sem # natural!)</pre>
             <!-- Barra de Controles e Filtros -->
             <div class="riff-controls-bar">
                 <div class="riff-filter-group">
-                    <button class="riff-filter-btn active" onclick="filterIconicRiffs('all', this)">
+                    <button class="riff-filter-btn active" data-action="filterIconicRiffs" data-args='["all", "$el"]'>
                         <i class="fa-solid fa-layer-group"></i> Todos (42)
                     </button>
-                    <button class="riff-filter-btn" onclick="filterIconicRiffs('easy', this)">
+                    <button class="riff-filter-btn" data-action="filterIconicRiffs" data-args='["easy", "$el"]'>
                         <i class="fa-solid fa-seedling"></i> Mais Fáceis (🟢 20)
                     </button>
-                    <button class="riff-filter-btn" onclick="filterIconicRiffs('medium', this)">
+                    <button class="riff-filter-btn" data-action="filterIconicRiffs" data-args='["medium", "$el"]'>
                         <i class="fa-solid fa-bolt"></i> Nível Médio (🟡 19)
                     </button>
-                    <button class="riff-filter-btn" onclick="filterIconicRiffs('hard', this)">
+                    <button class="riff-filter-btn" data-action="filterIconicRiffs" data-args='["hard", "$el"]'>
                         <i class="fa-solid fa-fire"></i> Avançados (🔴 3)
                     </button>
                 </div>
                 <div class="riff-search-wrapper">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="riff-search-input" class="riff-search-input" placeholder="Buscar riff, artista ou tom..." oninput="searchIconicRiffs()">
+                    <input type="text" id="riff-search-input" class="riff-search-input" placeholder="Buscar riff, artista ou tom..." data-action="searchIconicRiffs" data-on="input">
                 </div>
             </div>
 
@@ -2136,11 +2136,11 @@ B  -> C  (Sem # natural!)</pre>
             <!-- Ações Rápidas de Navegação -->
             <div class="crono-action-bar" style="margin-bottom: 24px;">
                 <div class="crono-quick-links">
-                    <button class="crono-action-btn secondary" onclick="showTab('cronograma')"><i class="fa-solid fa-calendar-days"></i> Cronograma</button>
-                    <button class="crono-action-btn secondary" onclick="showTab('exercicios')"><i class="fa-solid fa-dumbbell"></i> Exercícios</button>
-                    <button class="crono-action-btn secondary" onclick="showTab('iconic-riffs')"><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
-                    <button class="crono-action-btn secondary" onclick="showTab('repertorio')"><i class="fa-solid fa-compact-disc"></i> Repertório</button>
-                    <button class="crono-action-btn secondary" onclick="showTab('treinador')"><i class="fa-solid fa-guitar"></i> Treinador de Acordes</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["cronograma"]'><i class="fa-solid fa-calendar-days"></i> Cronograma</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["exercicios"]'><i class="fa-solid fa-dumbbell"></i> Exercícios</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["iconic-riffs"]'><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["repertorio"]'><i class="fa-solid fa-compact-disc"></i> Repertório</button>
+                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["treinador"]'><i class="fa-solid fa-guitar"></i> Treinador de Acordes</button>
                 </div>
             </div>
 
@@ -2178,16 +2178,16 @@ B  -> C  (Sem # natural!)</pre>
 
                         <!-- Botões de Ação Rápida -->
                         <div class="teacher-btn-group">
-                            <button class="teacher-btn teacher-btn-primary" onclick="guitarTeacher.initWebMIDI()">
+                            <button class="teacher-btn teacher-btn-primary" data-action="guitarTeacher.initWebMIDI">
                                 <i class="fa-solid fa-plug-circle-bolt"></i> Conectar Web MIDI
                             </button>
-                            <button class="teacher-btn teacher-btn-secondary" id="btn-toggle-teacher-mic" onclick="guitarTeacher.toggleMicrophone()">
+                            <button class="teacher-btn teacher-btn-secondary" id="btn-toggle-teacher-mic" data-action="guitarTeacher.toggleMicrophone">
                                 <i class="fa-solid fa-microphone-lines"></i> Ativar Microfone (Violão/Guitarra)
                             </button>
-                            <button class="teacher-btn teacher-btn-outline" onclick="guitarTeacher.openInJourney()" title="Treinar este riff na pista da Jornada, com metrônomo e aumento progressivo de velocidade">
+                            <button class="teacher-btn teacher-btn-outline" data-action="guitarTeacher.openInJourney" title="Treinar este riff na pista da Jornada, com metrônomo e aumento progressivo de velocidade">
                                 <i class="fa-solid fa-gauge-high"></i> Treinar na Pista (Agilidade)
                             </button>
-                            <button class="teacher-btn teacher-btn-outline" onclick="guitarTeacher.reiniciarTreino()" style="margin-left: auto;">
+                            <button class="teacher-btn teacher-btn-outline" data-action="guitarTeacher.reiniciarTreino" style="margin-left: auto;">
                                 <i class="fa-solid fa-rotate-right"></i> Reiniciar
                             </button>
                         </div>
@@ -2206,7 +2206,7 @@ B  -> C  (Sem # natural!)</pre>
 
                         <!-- Seletor de Interface MIDI -->
                         <div class="midi-select-wrap">
-                            <select id="midi-device-select" onchange="guitarTeacher.selectMidiInput(this.value)">
+                            <select id="midi-device-select" data-action="guitarTeacher.selectMidiInput" data-args='["$value"]' data-on="change">
                                 <option value="">-- Clique em 'Conectar Web MIDI' para listar dispositivos --</option>
                             </select>
                         </div>
@@ -2251,22 +2251,22 @@ B  -> C  (Sem # natural!)</pre>
 
                         <!-- Seletor de Riffs -->
                         <div class="riff-selector-pills">
-                            <button class="riff-pill active" onclick="selectRiffTab(0, this)">
+                            <button class="riff-pill active" data-action="selectRiffTab" data-args='[0, "$el"]'>
                                 <i class="fa-solid fa-eye" style="color: #60a5fa;"></i> Behind Blue Eyes
                             </button>
-                            <button class="riff-pill" onclick="selectRiffTab(1, this)">
+                            <button class="riff-pill" data-action="selectRiffTab" data-args='[1, "$el"]'>
                                 <i class="fa-solid fa-fire" style="color: #f97316;"></i> Smoke On The Water
                             </button>
-                            <button class="riff-pill" onclick="selectRiffTab(2, this)">
+                            <button class="riff-pill" data-action="selectRiffTab" data-args='[2, "$el"]'>
                                 <i class="fa-solid fa-water" style="color: #06b6d4;"></i> Come As You Are
                             </button>
-                            <button class="riff-pill" onclick="selectRiffTab(3, this)">
+                            <button class="riff-pill" data-action="selectRiffTab" data-args='[3, "$el"]'>
                                 <i class="fa-solid fa-bolt" style="color: #eab308;"></i> Seven Nation Army
                             </button>
-                            <button class="riff-pill" onclick="selectRiffTab(4, this)">
+                            <button class="riff-pill" data-action="selectRiffTab" data-args='[4, "$el"]'>
                                 <i class="fa-solid fa-burst" style="color: #ec4899;"></i> Smells Like Teen Spirit
                             </button>
-                            <button class="riff-pill" onclick="selectRiffTab(5, this)">
+                            <button class="riff-pill" data-action="selectRiffTab" data-args='[5, "$el"]'>
                                 <i class="fa-solid fa-clock-rotate-left" style="color: #a855f7;"></i> In The End
                             </button>
                         </div>
@@ -2306,9 +2306,9 @@ B  -> C  (Sem # natural!)</pre>
       <p>Prática interativa de digitação, escuta sintetizada e detecção em tempo real via microfone</p>
     </div>
     <div class="header-actions">
-      <button class="btn-outline" id="btn-quiz" onclick="toggleQuizMode()"><i class="fa-solid fa-bullseye"></i> Modo Desafio</button>
-      <button class="btn-outline" id="btn-midi-toggle" onclick="toggleMidiInTrainer()"><i class="fa-solid fa-plug"></i> <span id="midi-trainer-label">Conectar MIDI</span></button>
-      <button class="btn-mic" id="btn-listen-toggle" onclick="toggleListening()">
+      <button class="btn-outline" id="btn-quiz" data-action="toggleQuizMode"><i class="fa-solid fa-bullseye"></i> Modo Desafio</button>
+      <button class="btn-outline" id="btn-midi-toggle" data-action="toggleMidiInTrainer"><i class="fa-solid fa-plug"></i> <span id="midi-trainer-label">Conectar MIDI</span></button>
+      <button class="btn-mic" id="btn-listen-toggle" data-action="toggleListening">
         <span id="mic-icon"><i class="fa-solid fa-microphone"></i></span> <span id="mic-label">Ativar Microfone</span>
       </button>
     </div>
@@ -2319,34 +2319,34 @@ B  -> C  (Sem # natural!)</pre>
       <span>&#127942; Modo Desafio Ativo: Toque o acorde sorteado no seu instrumento!</span>
       <span id="quiz-score">Pontos: 0 / 0</span>
     </div>
-    <button class="btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="nextQuizChord()">&#8635; Sortear Próximo Acorde</button>
+    <button class="btn-primary" style="padding: 6px 12px; font-size: 12px;" data-action="nextQuizChord">&#8635; Sortear Próximo Acorde</button>
   </div>
 
   <!-- Ações Rápidas de Navegação -->
   <div class="crono-action-bar" style="margin-bottom: 20px;">
     <div class="crono-quick-links">
-      <button class="crono-action-btn secondary" onclick="showTab('cronograma')"><i class="fa-solid fa-calendar-days"></i> Cronograma de Estudos</button>
-      <button class="crono-action-btn secondary" onclick="showTab('exercicios')"><i class="fa-solid fa-dumbbell"></i> Academia de Exercícios</button>
-      <button class="crono-action-btn secondary" onclick="showTab('iconic-riffs')"><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
-      <button class="crono-action-btn secondary" onclick="showTab('repertorio')"><i class="fa-solid fa-compact-disc"></i> Repertório</button>
-      <button class="crono-action-btn secondary" onclick="showTab('guitar-teacher')"><i class="fa-solid fa-chalkboard-user"></i> Professor Virtual</button>
-      <button class="crono-action-btn secondary" onclick="showTab('jornada')"><i class="fa-solid fa-route"></i> Jornada</button>
+      <button class="crono-action-btn secondary" data-action="showTab" data-args='["cronograma"]'><i class="fa-solid fa-calendar-days"></i> Cronograma de Estudos</button>
+      <button class="crono-action-btn secondary" data-action="showTab" data-args='["exercicios"]'><i class="fa-solid fa-dumbbell"></i> Academia de Exercícios</button>
+      <button class="crono-action-btn secondary" data-action="showTab" data-args='["iconic-riffs"]'><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
+      <button class="crono-action-btn secondary" data-action="showTab" data-args='["repertorio"]'><i class="fa-solid fa-compact-disc"></i> Repertório</button>
+      <button class="crono-action-btn secondary" data-action="showTab" data-args='["guitar-teacher"]'><i class="fa-solid fa-chalkboard-user"></i> Professor Virtual</button>
+      <button class="crono-action-btn secondary" data-action="showTab" data-args='["jornada"]'><i class="fa-solid fa-route"></i> Jornada</button>
     </div>
   </div>
 
   <div class="app-layout">
     <div class="sidebar">
       <div class="filter-tabs">
-        <button class="tab-btn active" onclick="filterCategory('all', this)">Todos</button>
-        <button class="tab-btn" onclick="filterCategory('Maiores', this)">Maiores</button>
-        <button class="tab-btn" onclick="filterCategory('Menores', this)">Menores</button>
-        <button class="tab-btn" onclick="filterCategory('Com 7ª', this)">Com 7ª</button>
-        <button class="tab-btn" onclick="filterCategory('Aumentados', this)">Aumentados (#5)</button>
-        <button class="tab-btn" onclick="filterCategory('Power Chords', this)">Power Chords</button>
+        <button class="tab-btn active" data-action="filterCategory" data-args='["all", "$el"]'>Todos</button>
+        <button class="tab-btn" data-action="filterCategory" data-args='["Maiores", "$el"]'>Maiores</button>
+        <button class="tab-btn" data-action="filterCategory" data-args='["Menores", "$el"]'>Menores</button>
+        <button class="tab-btn" data-action="filterCategory" data-args='["Com 7ª", "$el"]'>Com 7ª</button>
+        <button class="tab-btn" data-action="filterCategory" data-args='["Aumentados", "$el"]'>Aumentados (#5)</button>
+        <button class="tab-btn" data-action="filterCategory" data-args='["Power Chords", "$el"]'>Power Chords</button>
       </div>
 
       <div class="search-box">
-        <input type="text" id="search-input" placeholder="Buscar acorde (ex: C, F#m, G5, E(#5))..." oninput="filterChords()">
+        <input type="text" id="search-input" placeholder="Buscar acorde (ex: C, F#m, G5, E(#5))..." data-action="filterChords" data-on="input">
       </div>
 
       <div class="chord-list" id="chord-list"></div>
@@ -2361,8 +2361,8 @@ B  -> C  (Sem # natural!)</pre>
             <div class="chord-formula-text" id="view-formula">Fórmula: 1 - 3M - 5J</div>
           </div>
           <div class="chord-controls">
-            <button class="btn-primary" onclick="playChordStrum()"><i class="fa-solid fa-volume-high"></i> Ouvir Batida</button>
-            <button class="btn-accent" onclick="playChordArpeggio()"><i class="fa-solid fa-music"></i> Ouvir Dedilhado</button>
+            <button class="btn-primary" data-action="playChordStrum"><i class="fa-solid fa-volume-high"></i> Ouvir Batida</button>
+            <button class="btn-accent" data-action="playChordArpeggio"><i class="fa-solid fa-music"></i> Ouvir Dedilhado</button>
           </div>
         </div>
 
@@ -2372,14 +2372,14 @@ B  -> C  (Sem # natural!)</pre>
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
               <div style="display: flex; gap: 6px;">
-                <button id="btn-mode-strum" class="tab-btn active" onclick="setDetectionMode('strum')" title="Reconhecer ao tocar todas as cordas de uma vez (Batida)">
+                <button id="btn-mode-strum" class="tab-btn active" data-action="setDetectionMode" data-args='["strum"]' title="Reconhecer ao tocar todas as cordas de uma vez (Batida)">
                   <i class="fa-solid fa-guitar"></i> Modo Batida (Acorde)
                 </button>
-                <button id="btn-mode-single" class="tab-btn" onclick="setDetectionMode('single')" title="Reconhecer corda por corda individualmente (Dedilhado)">
+                <button id="btn-mode-single" class="tab-btn" data-action="setDetectionMode" data-args='["single"]' title="Reconhecer corda por corda individualmente (Dedilhado)">
                   <i class="fa-solid fa-list-check"></i> Corda a Corda
                 </button>
               </div>
-              <button class="btn-outline" style="padding: 5px 12px; font-size: 11.5px; border-radius: 6px;" onclick="resetChordVerification()" title="Zerar status das cordas">
+              <button class="btn-outline" style="padding: 5px 12px; font-size: 11.5px; border-radius: 6px;" data-action="resetChordVerification" title="Zerar status das cordas">
                 <i class="fa-solid fa-rotate-right"></i> Zerar
               </button>
             </div>
@@ -2430,17 +2430,17 @@ B  -> C  (Sem # natural!)</pre>
           <div class="detector-toolbar">
             <div class="toolbar-group">
               <span class="toolbar-label"><i class="fa-solid fa-sliders" style="color: #00c6ff;"></i> Sensibilidade (Ganho): <span id="gain-val" style="color: #00c6ff;">2.5x</span></span>
-              <input type="range" class="mic-gain-slider" id="mic-gain-slider" min="1" max="6" step="0.5" value="2.5" oninput="setMicGain(this.value)">
+              <input type="range" class="mic-gain-slider" id="mic-gain-slider" min="1" max="6" step="0.5" value="2.5" data-action="setMicGain" data-args='["$value"]' data-on="input">
               <div style="display: flex; gap: 4px;">
-                <button type="button" class="preset-btn" onclick="applyGainPreset(1.5, this)" title="Ideal para violão perto do microfone">Violão (1.5x)</button>
-                <button type="button" class="preset-btn active" onclick="applyGainPreset(2.5, this)" title="Padrão recomendado para violão ou guitarra">Guitarra (2.5x)</button>
-                <button type="button" class="preset-btn" onclick="applyGainPreset(4.5, this)" title="Ideal para guitarra desplugada / sinal baixo">Desplugada (4.5x)</button>
+                <button type="button" class="preset-btn" data-action="applyGainPreset" data-args='[1.5, "$el"]' title="Ideal para violão perto do microfone">Violão (1.5x)</button>
+                <button type="button" class="preset-btn active" data-action="applyGainPreset" data-args='[2.5, "$el"]' title="Padrão recomendado para violão ou guitarra">Guitarra (2.5x)</button>
+                <button type="button" class="preset-btn" data-action="applyGainPreset" data-args='[4.5, "$el"]' title="Ideal para guitarra desplugada / sinal baixo">Desplugada (4.5x)</button>
               </div>
             </div>
 
             <div class="toolbar-group" id="device-select-container" style="display: none;">
               <span class="toolbar-label"><i class="fa-solid fa-microphone-lines"></i> Dispositivo:</span>
-              <select id="audio-device-select" class="device-select" onchange="onAudioDeviceChange(this.value)"></select>
+              <select id="audio-device-select" class="device-select" data-action="onAudioDeviceChange" data-args='["$value"]' data-on="change"></select>
             </div>
           </div>
 
@@ -2473,6 +2473,7 @@ B  -> C  (Sem # natural!)</pre>
 
         </section>
     </main>
+    <script src="js/actions.js"></script>
     <script src="data/chords.js"></script>
     <script src="data/tabs.js"></script>
     <script src="data/riffs.js"></script>

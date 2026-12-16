@@ -5,6 +5,9 @@
  */
 
 (function () {
+    // Ações chamadas pelos botões (data-action, js/actions.js) — registradas no fim do módulo
+    const ACTIONS = {};
+
     const STORAGE_KEY_PROGRESS = 'guitarpulse_crono_progress_v1';
     const STORAGE_KEY_MODE = 'guitarpulse_crono_mode_v1';
     const STORAGE_KEY_RECORDS = 'guitarpulse_crono_records_v1';
@@ -93,7 +96,7 @@
     }
 
     // Alterna o status de uma etapa do cronograma
-    window.toggleCronoStep = function (stepId, dayNum) {
+    ACTIONS.toggleCronoStep = function (stepId, dayNum) {
         const isCurrentlyDone = !!progress[stepId];
         progress[stepId] = !isCurrentlyDone;
         saveState();
@@ -225,7 +228,7 @@
     }
 
     // Alternador de Modo de Prática (Express vs Completo)
-    window.setCronoMode = function (mode) {
+    ACTIONS.setCronoMode = function (mode) {
         if (mode !== 'express' && mode !== 'full') return;
         currentMode = mode;
         saveState();
@@ -258,7 +261,7 @@
     // Widget: Desafio de 1 Minuto (One-Minute Chord Changes - JustinGuitar Method)
     // ==========================================================================
 
-    window.startOneMinChallenge = function (dayNum) {
+    ACTIONS.startOneMinChallenge = function (dayNum) {
         if (challengeState.isRunning) return;
 
         challengeState.activeDay = dayNum;
@@ -286,7 +289,7 @@
         }, 1000);
     };
 
-    window.countOneMinChange = function (dayNum) {
+    ACTIONS.countOneMinChange = function (dayNum) {
         if (!challengeState.isRunning || challengeState.activeDay !== dayNum) return;
 
         challengeState.count++;
@@ -302,7 +305,7 @@
         }
     };
 
-    window.resetOneMinChallenge = function (dayNum) {
+    ACTIONS.resetOneMinChallenge = function (dayNum) {
         if (challengeState.intervalId) {
             clearInterval(challengeState.intervalId);
             challengeState.intervalId = null;
@@ -384,7 +387,7 @@
             if (e.code === 'Space' && challengeState.isRunning && challengeState.activeDay) {
                 // Previne scroll da página
                 e.preventDefault();
-                window.countOneMinChange(challengeState.activeDay);
+                ACTIONS.countOneMinChange(challengeState.activeDay);
             }
         });
     }
@@ -393,7 +396,7 @@
     // Deep Linking: Conexão Direta com Treinador, Guitar Teacher e Metrônomo
     // ==========================================================================
 
-    window.openChordInTrainer = function (chordName) {
+    ACTIONS.openChordInTrainer = function (chordName) {
         if (typeof showTab === 'function') {
             showTab('treinador');
         }
@@ -418,7 +421,7 @@
         }, 120);
     };
 
-    window.openRiffInTeacher = function (riffIndex) {
+    ACTIONS.openRiffInTeacher = function (riffIndex) {
         if (typeof showTab === 'function') {
             showTab('guitar-teacher');
         }
@@ -434,26 +437,23 @@
         }, 120);
     };
 
-    window.startMetronomeAt = function (bpm) {
-        if (typeof updateMetroBpm === 'function') {
-            updateMetroBpm(bpm);
+    ACTIONS.startMetronomeAt = function (bpm) {
+        const M = window.GPMetronome;
+        if (M) {
+            M.setBpm(bpm);
             const slider = document.getElementById('metro-slider');
             const display = document.getElementById('metro-bpm-val');
             if (slider) slider.value = bpm;
             if (display) display.textContent = bpm;
         }
 
-        if (typeof isMetroPlaying !== 'undefined' && !isMetroPlaying) {
-            if (typeof startMetronome === 'function') {
-                startMetronome();
-            }
-        }
+        if (M && !M.isPlaying()) M.start();
 
         showCronoToast(`⏱️ Metrônomo ativado em ${bpm} BPM!`, 'info');
     };
 
     // Reset geral do progresso com confirmação
-    window.resetAllCronoProgress = function () {
+    ACTIONS.resetAllCronoProgress = function () {
         if (confirm('Tem certeza que deseja resetar todo o progresso do cronograma?')) {
             progress = {};
             saveState();
@@ -537,7 +537,7 @@
         }
     }
 
-    window.toggleExCheck = function (exId) {
+    ACTIONS.toggleExCheck = function (exId) {
         exProgress[exId] = !exProgress[exId];
         saveExState();
         updateExVisual(exId, exProgress[exId]);
@@ -580,7 +580,7 @@
         if (barEl) barEl.style.width = `${pct}%`;
     }
 
-    window.resetExProgress = function () {
+    ACTIONS.resetExProgress = function () {
         if (confirm("Deseja resetar as marcações de exercícios praticados hoje?")) {
             exProgress = {};
             saveExState();
@@ -614,7 +614,7 @@
         }
     }
 
-    window.toggleRiffMastery = function (riffId) {
+    ACTIONS.toggleRiffMastery = function (riffId) {
         riffsMastery[riffId] = !riffsMastery[riffId];
         saveRiffsState();
         updateRiffVisual(riffId, riffsMastery[riffId]);
@@ -657,7 +657,7 @@
         if (barEl) barEl.style.width = `${pct}%`;
     }
 
-    window.resetRiffsMastery = function () {
+    ACTIONS.resetRiffsMastery = function () {
         if (confirm("Tem certeza que deseja resetar todas as marcações de maestria de riffs?")) {
             riffsMastery = {};
             saveRiffsState();
@@ -668,5 +668,7 @@
             showCronoToast("Marcações de riffs resetadas.", "info");
         }
     };
+
+    window.GPActions.register(ACTIONS);
 
 })();

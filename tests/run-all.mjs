@@ -226,7 +226,7 @@ const GROUPS = {
       await page.goto(BASE + '/index.html?midi=' + Date.now(), { waitUntil: 'load' });
       // Laboratório: Em pelas notas E2, G3, B3
       const lab = await page.evaluate(async () => {
-        showTab('treinador'); selectChord('e_min'); await toggleMidiInTrainer();
+        showTab('treinador'); selectChord('e_min'); await GPActions.call('toggleMidiInTrainer');
         [40, 55, 59].forEach(n => window.__midi(0x90, n, 100));
         [40, 55, 59].forEach(n => window.__midi(0x80, n, 0));
         return document.querySelector('#status-banner').textContent;
@@ -241,7 +241,7 @@ const GROUPS = {
       });
       check('midi', 'Professor lista o dispositivo e avalia E2 com velocity', /Guitarra MIDI de teste/.test(teacher.device) && /Excelente/.test(teacher.speech) && /90/.test(teacher.vel), `${teacher.speech.replace(/\s+/g, ' ').trim().slice(0, 60)} | ${teacher.vel}`);
       // Jornada: lição "Cordas graves" no modo Espera recebe E2 por MIDI
-      await page.evaluate(() => { showTab('jornada'); journeyOpenLesson('u1-l1'); journeyStart('wait'); });
+      await page.evaluate(() => { showTab('jornada'); GPActions.call('journeyOpenLesson', 'u1-l1'); GPActions.call('journeyStart', 'wait'); });
       await page.waitForTimeout(4600);
       await page.evaluate(() => { window.__midi(0x90, 40, 100); window.__midi(0x80, 40, 0); });
       await page.waitForTimeout(300);
@@ -251,14 +251,22 @@ const GROUPS = {
       check('midi', 'um único pedido de acesso MIDI para o site todo', reqs === 1, `${reqs} pedido(s)`);
       // Metrônomo dos Iconic Riffs: mesmo AudioContext e o clique fica registrado para a escuta
       const metro = await page.evaluate(async () => {
-        showTab('iconic-riffs'); toggleMetronome();
+        showTab('iconic-riffs'); GPActions.call('toggleMetronome');
         await new Promise(r => setTimeout(r, 700));
-        const same = GPCore.context() === metroAudioCtx && GPAudio.getContext() === GPCore.context();
+        const same = GPCore.context() === GPMetronome.context() && GPAudio.getContext() === GPCore.context();
         const click = GPCore.lastClickAt;
-        toggleMetronome();
+        GPActions.call('toggleMetronome');
         return { same, click };
       });
       check('midi', 'metrônomo usa o AudioContext único e avisa a escuta dos cliques', metro.same && metro.click > 0, JSON.stringify(metro));
+      // botão "Metrônomo (N BPM)" de um card do Repertório (clique real) inicia o metrônomo no andamento
+      await page.evaluate(() => showTab('repertorio'));
+      const btnSel = '#rep-easy [data-action="startMetronomeAt"]';
+      const bpmWanted = await page.evaluate(sel => GPActions.firstArg(document.querySelector(sel)), btnSel);
+      await page.click(btnSel);
+      const metroNow = await page.evaluate(() => ({ playing: GPMetronome.isPlaying(), bpm: document.querySelector('#metro-bpm-val').textContent }));
+      await page.evaluate(() => GPMetronome.stop());
+      check('midi', 'botão "Metrônomo (N BPM)" do Repertório liga o metrônomo no andamento', metroNow.playing && Number(metroNow.bpm) === Number(bpmWanted), `pedido ${bpmWanted}, ${JSON.stringify(metroNow)}`);
       check('midi', 'sem erros no console', !errors.length, errors.join(' | '));
     } finally { await browser.close(); }
   },
@@ -272,16 +280,59 @@ const GROUPS = {
           const o = window[m[1]];
           if (m[2] ? !(o && typeof o[m[2]] === 'function') : typeof o !== 'function') missing.push(m[0]);
         });
-        for (const id of ['cronograma', 'exercicios', 'repertorio', 'iconic-riffs', 'jornada', 'guitar-teacher', 'treinador']) { showTab(id); await new Promise(r => setTimeout(r, 120)); }
+        const navOk = [];
+        for (const id of ['cronograma', 'exercicios', 'repertorio', 'iconic-riffs', 'jornada', 'guitar-teacher', 'treinador']) {
+          showTab(id); await new Promise(r => setTimeout(r, 120));
+          const act = document.querySelector('.nav-link.active');
+          navOk.push(!!act && GPActions.firstArg(act) === id);
+        }
         showTab('jornada');
+        // delegação de eventos: toda data-action resolve para uma função (inclusive as geradas pela Jornada)
+        document.querySelectorAll('[data-action]').forEach(el => { if (!GPActions.resolve(el.dataset.action)) missing.push(el.dataset.action); });
+        const inline = document.querySelectorAll('[onclick], [oninput], [onchange]').length;
         const lib = GPTabLibrary.build();
-        return { missing: [...new Set(missing)], lib: lib.length, tuned: lib.filter(l => l.tuning).length, units: document.querySelectorAll('#journey-root .jr-unit').length };
+        return { missing: [...new Set(missing)], inline, actions: document.querySelectorAll('[data-action]').length, navOk: navOk.every(Boolean), lib: lib.length, tuned: lib.filter(l => l.tuning).length, units: document.querySelectorAll('#journey-root .jr-unit').length };
       });
-      check('interface', 'todos os botões apontam para funções existentes', !r.missing.length, r.missing.join(', '));
+      check('interface', 'todos os controles apontam para funções existentes (data-action)', !r.missing.length, r.missing.length ? r.missing.join(', ') : `${r.actions} controles`);
+      check('interface', 'nenhum handler inline (onclick/oninput/onchange) no HTML', r.inline === 0, `${r.inline}`);
+      check('interface', 'menu destaca a aba ativa', r.navOk, '');
+      // cliques e digitação de verdade passando pela delegação de eventos
+      await page.click('.nav-link[data-action="showTab"][data-args=\'["repertorio"]\']');
+      const tabNow = await page.evaluate(() => document.querySelector('section.card.active').id);
+      await page.fill('#rep-search-input', 'Nirvana');
+      await page.waitForTimeout(200);
+      const repVisible = await page.evaluate(() => [...document.querySelectorAll('#repertorio .tab-box')].filter(g => g.offsetParent !== null).length);
+      await page.click('.nav-link[data-action="showTab"][data-args=\'["iconic-riffs"]\']');
+      await page.click('.riff-filter-btn[data-action="filterIconicRiffs"][data-args^=\'["hard"\']');
+      await page.waitForTimeout(150);
+      const riffsVisible = await page.evaluate(() => [...document.querySelectorAll('.riff-card')].filter(c => c.offsetParent !== null).length);
+      await page.click('.nav-link[data-action="showTab"][data-args=\'["jornada"]\']');
+      await page.click('#journey-root [data-action="journeyOpenLesson"]');
+      const introTitle = await page.evaluate(() => (document.querySelector('#journey-root .jr-intro-main h2') || {}).textContent || '');
+      // ações do Cronograma, Exercícios e Riffs (registradas em GPActions pelo crono-engine), com cliques reais
+      await page.evaluate(() => { localStorage.removeItem('guitarpulse_crono_progress_v1'); localStorage.removeItem('guitarpulse_ex_progress_v1'); localStorage.removeItem('guitarpulse_riffs_mastery_v1'); showTab('cronograma'); });
+      await page.click('#crono-1 [data-action="toggleCronoStep"]');
+      await page.evaluate(() => showTab('exercicios'));
+      await page.click('[data-action="toggleExCheck"]');
+      await page.evaluate(() => showTab('iconic-riffs'));
+      await page.click('.riff-filter-btn[data-action="filterIconicRiffs"][data-args^=\'["all"\']');
+      await page.click('[data-action="toggleRiffMastery"]');
+      const mastery = await page.evaluate(() => document.querySelector('#riffs-mastery-count').textContent);
+      const saved = await page.evaluate(() => ({ crono: localStorage.getItem('guitarpulse_crono_progress_v1'), ex: localStorage.getItem('guitarpulse_ex_progress_v1') }));
+      await page.evaluate(() => showTab('cronograma'));
+      await page.click('#crono-1 [data-action="openChordInTrainer"]');
+      const afterChord = await page.evaluate(() => document.querySelector('section.card.active').id);
+      check('interface', 'cliques reais: etapa do Cronograma, exercício do dia, riff dominado e acorde no Laboratório',
+        !!saved.crono && saved.crono.length > 2 && !!saved.ex && saved.ex.length > 2 && /^1 de 42/.test(mastery) && afterChord === 'treinador',
+        `cronograma=${saved.crono}, exercícios=${saved.ex}, maestria="${mastery}", acorde→${afterChord}`);
+      await page.evaluate(() => showTab('repertorio'));
+      check('interface', 'cliques reais: menu, busca do Repertório, filtro de riffs e lição da Jornada',
+        tabNow === 'repertorio' && repVisible > 0 && repVisible < 42 && riffsVisible === 3 && introTitle.length > 0,
+        `aba=${tabNow}, repertório filtrado=${repVisible}, riffs avançados=${riffsVisible}, lição="${introTitle}"`);
       check('interface', 'biblioteca de agilidade com as tablaturas do site', r.lib >= 100, `${r.lib} lições, ${r.tuned} em afinação alternativa`);
       check('interface', 'Jornada: 4 unidades + seção de agilidade', r.units >= 5, `${r.units}`);
       // lição completa no modo "sem instrumento"
-      await page.evaluate(() => { localStorage.removeItem('gp_journey_v1'); journeySetInput('tap'); journeyOpenLesson('u1-l1'); journeySetSpeed(100); journeyStart('wait'); });
+      await page.evaluate(() => { localStorage.removeItem('gp_journey_v1'); showTab('jornada'); GPActions.call('journeySetInput', 'tap'); GPActions.call('journeyOpenLesson', 'u1-l1'); GPActions.call('journeySetSpeed', 100); GPActions.call('journeyStart', 'wait'); });
       await page.waitForTimeout(4700);
       for (let i = 0; i < 10; i++) { await page.keyboard.press('Space'); await page.waitForTimeout(i === 0 ? 300 : 1100); }
       await page.waitForTimeout(2500);
@@ -290,8 +341,8 @@ const GROUPS = {
       // tablatura com double stops e afinação alternativa abrem sem erro; atalho do Professor abre a Jornada
       await page.evaluate(() => {
         const L = GPTabLibrary.build();
-        journeyOpenLesson(L.find(l => l.events.some(e => e.type === 'chord')).id);
-        journeyOpenLesson(L.find(l => l.tuning).id);
+        GPActions.call('journeyOpenLesson', L.find(l => l.events.some(e => e.type === 'chord')).id);
+        GPActions.call('journeyOpenLesson', L.find(l => l.tuning).id);
         showTab('guitar-teacher'); guitarTeacher.openInJourney();
       });
       const active = await page.evaluate(() => document.querySelector('section.card.active').id);
@@ -303,13 +354,13 @@ const GROUPS = {
     const mic = { input: 'mic', speed: 100, calibrated: true };
     const runs = await pool([
       () => withPage(BASE, { wav: 'lesson_u1l1.wav', settings: mic }, async (page, errors) => {
-        await page.evaluate(() => { localStorage.removeItem('gp_journey_v1'); showTab('jornada'); journeyOpenLesson('u1-l1'); journeyStart('wait'); });
+        await page.evaluate(() => { localStorage.removeItem('gp_journey_v1'); showTab('jornada'); GPActions.call('journeyOpenLesson', 'u1-l1'); GPActions.call('journeyStart', 'wait'); });
         await page.waitForTimeout(22000);
         const res = await page.evaluate(() => (document.querySelector('.jr-result') || {}).innerText || '');
         return ['Jornada: lição "Cordas graves" pelo microfone com voz e palma no meio', /100%/.test(res), res.replace(/\s+/g, ' ').slice(0, 90), errors];
       }),
       () => withPage(BASE, { wav: 'sna.wav', settings: mic }, async (page, errors) => {
-        await page.evaluate(() => { showTab('jornada'); const l = GPTabLibrary.build().find(x => /Seven Nation/.test(x.title) && x.source === 'cronograma'); journeyOpenLesson(l.id); journeyStart('wait'); });
+        await page.evaluate(() => { showTab('jornada'); const l = GPTabLibrary.build().find(x => /Seven Nation/.test(x.title) && x.source === 'cronograma'); GPActions.call('journeyOpenLesson', l.id); GPActions.call('journeyStart', 'wait'); });
         await page.waitForTimeout(21000);
         const res = await page.evaluate(() => (document.querySelector('.jr-result') || {}).innerText || '');
         return ['Agilidade: tablatura Seven Nation Army pelo microfone', /100%/.test(res), res.replace(/\s+/g, ' ').slice(0, 90), errors];
@@ -318,7 +369,7 @@ const GROUPS = {
         const log = [];
         await page.exposeFunction('__log', s => log.push(s));
         await page.evaluate(async () => {
-          showTab('treinador'); selectChord('e_min'); setDetectionMode('strum'); await toggleListening();
+          showTab('treinador'); selectChord('e_min'); GPActions.call('setDetectionMode', 'strum'); await GPActions.call('toggleListening');
           const el = document.querySelector('#status-banner'); let last = '';
           setInterval(() => { const t = el.textContent; if (t !== last) { last = t; window.__log(t); } }, 50);
         });
@@ -341,7 +392,7 @@ const GROUPS = {
         return ['Professor Virtual: acerto (E2) e erro (A2 no lugar de B2) avaliados pelo microfone', hit && wrongCaught, log.slice(1, 3).join(' / ').slice(0, 140), errors];
       }),
       () => withPage(BASE, { wav: 'ftuned_laptop.wav' }, async (page, errors) => {
-        await page.evaluate(() => { showTab('jornada'); journeyOpenTuner(); });
+        await page.evaluate(() => { showTab('jornada'); GPActions.call('journeyOpenTuner'); });
         await page.waitForTimeout(6500);
         const txt = await page.evaluate(() => document.querySelector('#tn-note').textContent + ' ' + document.querySelector('#tn-cents').textContent);
         return ['Afinador: Mi grave afinada em Fá mostra ~+100¢ e "afrouxe"', /Mi \(E2\)/.test(txt) && /\+9\d|\+10\d/.test(txt) && /afrouxe/.test(txt), txt.replace(/\s+/g, ' '), errors];

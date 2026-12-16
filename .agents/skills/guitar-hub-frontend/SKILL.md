@@ -24,6 +24,7 @@ Este documento define as regras de estilo, design, didática e o **Sistema do Pr
   - Navegação global: `showTab('cronograma')`, `showTab('exercicios')`, `showTab('repertorio')`, `showTab('iconic-riffs')`, `showTab('jornada')` (aulas guiadas + Treino de Agilidade), `showTab('guitar-teacher')`, `showTab('treinador')` (Laboratório de Acordes).
   - Sub-abas de cronograma: `showCrono('1')`, `showCrono('2')`, etc.
   - Sub-abas de repertório: `showRep('easy')`, `showRep('normal')`, `showRep('hard')`.
+- **Ações por delegação de eventos (sem `onclick` inline):** controles declaram `data-action="nome"`, `data-args='["texto", 80, "$el"]'` (`"$el"` = o elemento, `"$value"` = valor do campo) e `data-on="input"`/`"change"` quando não for clique. Módulos registram suas ações com `GPActions.register({...})` em vez de publicar funções em `window`; em templates JS use `GPActions.attrs('nome', ...args)`. O teste de interface falha se aparecer `onclick`/`oninput`/`onchange` no HTML.
 - **Navegação Unificada:** Minimize a complexidade. A teoria deve estar integrada à aba da prática correspondente (ex: Dia 1 = Teoria + Exercícios) para centralizar a atenção do aluno.
 
 ---

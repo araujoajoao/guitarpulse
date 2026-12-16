@@ -38,7 +38,7 @@ Sai com código 1 se qualquer critério falhar. Os áudios gerados ficam em `tes
 | ataques | clique de contato, corpo "abrindo" e polegar (≥ 17/18), zero falsos positivos |
 | difíceis | mínimos de palhetada rápida, nota repetida, ligados e dedilhado suave; zero falsos positivos, inclusive com TV |
 | midi | dispositivo MIDI simulado: Laboratório, Professor e Jornada recebem as notas; um único acesso MIDI; metrônomo no AudioContext único |
-| interface | botões, 7 abas, biblioteca de tablaturas, lição completa salva progresso, atalho do Professor |
+| interface | toda `data-action` resolve para uma função e não há handler inline; menu destaca a aba; cliques reais (menu, busca, filtros, Cronograma, Exercícios, maestria de riffs, lição da Jornada); biblioteca de tablaturas; lição completa salva progresso; atalho do Professor |
 | fluxos | lição e tablatura pelo microfone (100%), Laboratório, Professor e afinador com corda desafinada |
 | conteudo | menu e 7 abas idênticos ao retrato de referência (`fixtures/content-baseline.json`): textos, tablaturas, estrutura, estilos e ação de cada botão. Atualize com `node snapshot.mjs --write` **somente** quando a mudança de conteúdo for intencional |
 
