@@ -24,7 +24,7 @@ window.GP_DATA.repertoire = {
           "style": "color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"
         },
         {
-          "tab": "sinfonia-no9-ode-a-alegria-beethoven",
+          "tab": "riff-sinfonia-no9-ode-a-alegria",
           "style": "overflow-x: auto;"
         },
         {
@@ -213,7 +213,7 @@ window.GP_DATA.repertoire = {
           "style": "color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"
         },
         {
-          "tab": "tempo-perdido-legiao-urbana"
+          "tab": "riff-tempo-perdido"
         }
       ]
     },
@@ -384,7 +384,7 @@ window.GP_DATA.repertoire = {
           "style": "color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"
         },
         {
-          "tab": "smells-like-teen-spirit-nirvana",
+          "tab": "riff-smells-like-teen-spirit",
           "style": "overflow-x: auto;"
         }
       ]
@@ -402,7 +402,7 @@ window.GP_DATA.repertoire = {
           "style": "color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"
         },
         {
-          "tab": "in-the-end-linkin-park",
+          "tab": "riff-in-the-end",
           "style": "overflow-x: auto;"
         }
       ]
@@ -420,7 +420,7 @@ window.GP_DATA.repertoire = {
           "style": "color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"
         },
         {
-          "tab": "killing-in-the-name-rage-against-the-machine",
+          "tab": "riff-killing-in-the-name",
           "style": "overflow-x: auto;"
         }
       ]
@@ -438,7 +438,7 @@ window.GP_DATA.repertoire = {
           "style": "color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"
         },
         {
-          "tab": "aerials-system-of-a-down",
+          "tab": "riff-aerials",
           "style": "overflow-x: auto;"
         }
       ]
@@ -529,7 +529,7 @@ window.GP_DATA.repertoire = {
           "style": "color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"
         },
         {
-          "tab": "black-no-1-type-o-negative"
+          "tab": "riff-black-no-1"
         },
         {
           "p": "<strong>Riff 2</strong> (Tocar 3 vezes)",
@@ -867,7 +867,7 @@ window.GP_DATA.repertoire = {
           "style": "color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"
         },
         {
-          "tab": "my-own-summer-shove-it-deftones",
+          "tab": "riff-my-own-summer-shove-it",
           "style": "overflow-x: auto;"
         }
       ]
@@ -885,7 +885,7 @@ window.GP_DATA.repertoire = {
           "style": "color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"
         },
         {
-          "tab": "symphony-of-destruction-megadeth",
+          "tab": "riff-symphony-of-destruction",
           "style": "overflow-x: auto;"
         }
       ]
@@ -905,7 +905,7 @@ window.GP_DATA.repertoire = {
           "style": "color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"
         },
         {
-          "tab": "black-dog-led-zeppelin",
+          "tab": "riff-black-dog",
           "style": "overflow-x: auto;"
         }
       ],
