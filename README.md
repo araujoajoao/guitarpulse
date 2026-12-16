@@ -123,6 +123,25 @@ Um único motor (`js/string-listener.js`) atende Jornada, Laboratório e Profess
 
 ---
 
+## 🗂️ Estrutura do Projeto
+
+| Onde | O quê |
+|---|---|
+| `index.html` | Estrutura das abas (o conteúdo musical é montado a partir de `data/`) |
+| `data/tabs.js` | Todas as tablaturas do site, uma vez cada (fonte única) |
+| `data/riffs.js` · `data/repertoire.js` | Cards dos Iconic Riffs e do Repertório (apontam para as tablaturas) |
+| `data/teacher-riffs.js` · `data/chords.js` | Treino nota a nota do Professor e os 54 acordes |
+| `js/content-render.js` | Monta os cards e as tablaturas a partir dos dados |
+| `js/actions.js` | Delegação de eventos: controles usam `data-action` (sem `onclick` inline) |
+| `js/audio-core.js` | AudioContext e acesso MIDI únicos do site |
+| `js/string-listener.js` | Escuta por microfone (só cordas) |
+| `js/journey-engine.js` · `js/tab-library.js` | Jornada e Treino de Agilidade |
+| `js/trainer-engine.js` · `js/guitar-teacher-engine.js` · `js/crono-engine.js` · `js/main.js` | Laboratório, Professor, Cronograma/Exercícios e navegação/metrônomo |
+| `css/tokens.css` | Cores e medidas (fonte única) |
+| `tests/` | Bateria de ponta a ponta e retrato do conteúdo |
+
+---
+
 ## 🧪 Testes
 
 Bateria de ponta a ponta com áudio sintetizado como microfone (cordas, voz, TV, palmas, cordas desafinadas, palhetada rápida, ligados, microfone de notebook) — veja [`tests/README.md`](tests/README.md):
