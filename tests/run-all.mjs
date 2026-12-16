@@ -333,6 +333,10 @@ const GROUPS = {
         `aba=${tabNow}, repertório filtrado=${repVisible}, riffs avançados=${riffsVisible}, lição="${introTitle}"`);
       check('interface', 'biblioteca de agilidade com as tablaturas do site', r.lib >= 100, `${r.lib} lições, ${r.tuned} em afinação alternativa`);
       check('interface', 'Jornada: 4 unidades + seção de agilidade', r.units >= 5, `${r.units}`);
+      // afinações alternativas vindas dos rótulos da tablatura e do texto do card
+      const tun = await page.evaluate(() => Object.fromEntries(['Killing In The Name', 'Aerials'].map(t => [t, [...new Set(GPTabLibrary.build().filter(l => l.title.startsWith(t)).map(l => l.tuningName || 'padrão'))].join(' / ')])));
+      check('interface', 'afinações alternativas: Killing In The Name em Drop D e Aerials em Drop C',
+        tun['Killing In The Name'] === 'D A D G B E' && tun['Aerials'] === 'C G C F A D', JSON.stringify(tun));
       // lição completa no modo "sem instrumento"
       await page.evaluate(() => { localStorage.removeItem('gp_journey_v1'); showTab('jornada'); GPActions.call('journeySetInput', 'tap'); GPActions.call('journeyOpenLesson', 'u1-l1'); GPActions.call('journeySetSpeed', 100); GPActions.call('journeyStart', 'wait'); });
       await page.waitForTimeout(4700);

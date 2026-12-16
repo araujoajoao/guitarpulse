@@ -34,7 +34,7 @@ function tuningFromLabels(labels) {
 const tuningName = tun => tun.map(m => (({ 'A#': 'Bb', 'D#': 'Eb', 'G#': 'Ab' })[NOTE_NAMES[m % 12]] || NOTE_NAMES[m % 12])).join(' ');
 const FLAT = { 'A#': 'Bb', 'D#': 'Eb', 'G#': 'Ab' };
 const nice = n => FLAT[n] || n;
-// afinação citada no texto do card (tem prioridade sobre rótulos de tablatura digitados à mão)
+// afinação citada no texto do card (vale quando a tablatura usa os rótulos padrão E A D G B E)
 function tuningFromText(text) {
   const t = text || '';
   if (/drop\s*d\b/i.test(t)) return [38, 45, 50, 55, 59, 64];
@@ -287,9 +287,9 @@ function build(force) {
       const label = [meta.part, sec.label].filter(Boolean).join(' — ') || null;
       const chunks = [];
       for (let i = 0; i < sec.events.length; i += MAX_EVENTS) chunks.push(sec.events.slice(i, i + MAX_EVENTS));
-      // afinação: rótulos da tablatura ou menção a "meio tom abaixo" no card
-      const fromText = tuningFromText([label, meta.howto, meta.part].join(' '));
-      let tuning = fromText || sec.tuning;
+      // afinação: rótulos fora do padrão na tablatura (ex.: D A D G B E) valem primeiro;
+      // senão, menção no card ("Drop D", "meio tom abaixo")
+      let tuning = sec.tuning || tuningFromText([label, meta.howto, meta.part].join(' '));
       if (tuning && tuning.join() === BASE_MIDI.join()) tuning = null;
       chunks.forEach((evs, k) => {
         if (evs.length < 3) return;
