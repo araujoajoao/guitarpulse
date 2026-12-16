@@ -15,9 +15,11 @@ Toda vez que o usuário pedir para adicionar, editar ou postar uma nova música,
    - **Técnica, Articulação & Timbre:** *Let ring* (sustentação contínua de arpejo), bends, slides, dinâmica e sugestão de timbre.
    - **Metrônomo:** BPM original, BPM inicial de estudo (50% a 70% da velocidade) e progressão gradual.
 
-3. **Dupla Sincronização no GuitarPulse:**
-   - Adicionar na sub-aba correspondente de **Central de Repertório** (`#rep-easy`, `#rep-normal` ou `#rep-hard`).
-   - Adicionar o card correspondente em **Riffs Icônicos** (`#iconic-riffs`) com atributos `data-difficulty`, `data-title`, `data-artist`, tag de BPM com `setRiffBpm(...)`, tag de tom, grid de dicas (`riff-tips-grid`) e atualização dos contadores de filtro (`Todos`, `🟢`, `🟡`).
+3. **Conteúdo como dados no GuitarPulse (fonte única):**
+   - Tablatura: **uma vez** em `data/tabs.js` (id + texto ASCII no formato `e|B|G|D|A|E|`).
+   - **Central de Repertório:** card em `data/repertoire.js`, no nível certo (`easy`, `normal` ou `hard`), com `blocks` (texto "Como tocar" + `{tab: id}`) e `actions` (metrônomo/Professor).
+   - **Riffs Icônicos:** card em `data/riffs.js` com `difficulty`, `title`, `artist`, `key`, `bpm`/`bpmLabel`, `tab: id` e `tips` (4 eixos); atualizar os contadores dos filtros (`Todos`, `🟢`, `🟡`, `🔴`) em `index.html`.
+   - Os cards são montados por `js/content-render.js`; a Jornada importa a tablatura para o Treino de Agilidade automaticamente.
 
 4. **Retorno Didático ao Usuário:**
    - Explicar o motivo da classificação e apresentar as dicas de forma motivadora e clara.

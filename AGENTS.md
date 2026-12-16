@@ -11,9 +11,11 @@ Sempre que for adicionada, editada ou postada qualquer nova música, riff ou tab
    - **Mão Esquerda:** Digitação (dedos 1 a 4), fôrmas, dedos-âncora e ergonomia.
    - **Técnica & Dinâmica:** *Let ring*, articulações e timbre.
    - **Metrônomo:** BPM original, BPM de treino (50-70%) e progressão gradual.
-3. **Sincronização Dupla:**
-   - Inserir na sub-aba apropriada de `#repertorio` (`rep-easy`, `rep-normal` ou `rep-hard`).
-   - Inserir o card em `#iconic-riffs` com tags de tom e BPM para o metrônomo interativo, grid de dicas e atualização dos contadores de filtro.
+3. **Conteúdo como dados (fonte única):**
+   - A tablatura entra **uma vez** em `data/tabs.js` (id + texto ASCII).
+   - O card do Repertório entra em `data/repertoire.js` no nível certo (`easy`, `normal` ou `hard`), apontando para o id da tablatura.
+   - O card dos Iconic Riffs entra em `data/riffs.js` (tom, BPM do metrônomo, dicas dos 4 eixos), apontando para o mesmo id; atualize os contadores dos filtros em `#iconic-riffs`.
+   - Tablaturas do Cronograma/Exercícios usam `<pre data-tab="id"></pre>`. Tudo é montado por `js/content-render.js`, e a Jornada importa automaticamente para o Treino de Agilidade.
 4. **Treinador Interativo Nativo (Web MIDI API & Web Audio API / Microfone):**
    - O projeto possui o módulo de feedback em tempo real com **Web MIDI API** e detecção por **Microfone** em `#guitar-teacher` e no módulo `#treinador` (SPA nativa).
 5. **Escuta de Cordas Unificada & Treino de Agilidade:**

@@ -67,7 +67,7 @@ export async function captureSnapshot(BASE) {
       const style = (node.getAttribute('style') || '').replace(/\s+/g, '').replace(/;$/, '');
       const attrs = ['href', 'src', 'title', 'type', 'placeholder', 'value', 'min', 'max', 'step', 'alt', 'target', 'role', 'aria-label']
         .map(a => node.hasAttribute(a) ? `${a}=${node.getAttribute(a)}` : null).filter(Boolean)
-        .concat(Object.keys(node.dataset || {}).filter(k => !['action', 'args', 'on'].includes(k)).sort().map(k => `data-${k}=${node.dataset[k]}`));
+        .concat(Object.keys(node.dataset || {}).filter(k => !['action', 'args', 'on', 'tab'].includes(k)).sort().map(k => `data-${k}=${node.dataset[k]}`));
       const act = actionOf(node);
       out.push(`<${node.tagName.toLowerCase()}${node.id ? '#' + node.id : ''}${cls ? '.' + cls : ''}${style ? ' {' + style + '}' : ''}${attrs.length ? ' [' + attrs.join(' ') + ']' : ''}${act ? ' ⚡' + act : ''}>`);
       if (node.tagName === 'PRE') { out.push('PRE«' + node.textContent + '»'); out.push('</pre>'); return; }
@@ -127,12 +127,12 @@ export async function compareSnapshot(BASE) {
     let detail = `${lines.length} linhas (ref. ${info.lines})`;
     const fullRef = path.join(FULL_DIR, `snapshot_${id}.txt`);
     if (fs.existsSync(fullRef)) {
-      const ref = fs.readFileSync(fullRef, 'utf8').split('\n');
+      const ref = fs.readFileSync(fullRef, 'utf8').split('\n').map(l => JSON.parse(l));
       const i = ref.findIndex((l, k) => l !== lines[k]);
       detail += ` — 1ª diferença na linha ${i + 1}:\n      ref: ${(ref[i] || '∅').slice(0, 220)}\n      atual: ${(lines[i] || '∅').slice(0, 220)}`;
     }
     fs.mkdirSync(FULL_DIR, { recursive: true });
-    fs.writeFileSync(path.join(FULL_DIR, `snapshot_${id}.atual.txt`), lines.join('\n'));
+    fs.writeFileSync(path.join(FULL_DIR, `snapshot_${id}.atual.txt`), lines.map(l => JSON.stringify(l)).join('\n'));
     diffs.push({ id, detail });
   }
   for (const id of Object.keys(cur)) if (!base.sections[id]) diffs.push({ id, detail: 'seção nova (não está na referência)' });
@@ -158,7 +158,7 @@ if (isMain) {
       fs.mkdirSync(FULL_DIR, { recursive: true });
       for (const [id, lines] of Object.entries(snap.res)) {
         sections[id] = { sha: sha(lines), lines: lines.length, css: sha(snap.css[id] || []) };
-        fs.writeFileSync(path.join(FULL_DIR, `snapshot_${id}.txt`), lines.join('\n'));
+        fs.writeFileSync(path.join(FULL_DIR, `snapshot_${id}.txt`), lines.map(l => JSON.stringify(l)).join('\n'));
         fs.writeFileSync(path.join(FULL_DIR, `snapshot_${id}.css.txt`), (snap.css[id] || []).join('\n'));
       }
       fs.mkdirSync(path.dirname(BASE_FILE), { recursive: true });
