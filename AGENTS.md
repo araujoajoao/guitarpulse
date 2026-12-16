@@ -16,3 +16,7 @@ Sempre que for adicionada, editada ou postada qualquer nova música, riff ou tab
    - Inserir o card em `#iconic-riffs` com tags de tom e BPM para o metrônomo interativo, grid de dicas e atualização dos contadores de filtro.
 4. **Treinador Interativo Nativo (Web MIDI API & Web Audio API / Microfone):**
    - O projeto possui o módulo de feedback em tempo real com **Web MIDI API** e detecção por **Microfone** em `#guitar-teacher` e no módulo `#treinador` (SPA nativa).
+5. **Escuta de Cordas Unificada & Treino de Agilidade:**
+   - A **Jornada** é uma aba independente (`#jornada`, `showTab('jornada')`); o `#treinador` contém só o Laboratório de Acordes.
+   - Toda escuta por microfone (Jornada, Laboratório de Acordes, Professor Virtual) usa **somente** `js/string-listener.js` (`window.GPListener`). Não crie outra detecção de altura: chame `GPListener.start('<dono>')`, defina `expectNote(midi, {legato})` / `expectChord(acorde)` e filtre os eventos por `d.owner`.
+   - Toda tablatura ASCII do site é importada automaticamente para o **Treino de Agilidade** da Jornada (`js/tab-library.js`). Para isso, mantenha o formato: 6 linhas `e|`, `B|`, `G|`, `D|`, `A|`, `E|` (de cima para baixo), rótulos de trecho como `[Intro]:`, o badge de nível e o BPM (`startMetronomeAt(N)` / `setRiffBpm(N)`) no card, e cite afinações alternativas no texto (ex.: "Drop D", "meio tom abaixo").
