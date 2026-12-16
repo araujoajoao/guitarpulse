@@ -26,8 +26,9 @@ O **GuitarPulse** é um hub completo de aprendizado acelerado e prática diária
 - 🏋️ **Academia de Exercícios Técnicos:** 7 treinos deliberados com filtros por categoria motora e metrônomo integrado.
 - 🎼 **Central de Repertório:** 42 músicas com classificação pedagógica rigorosa (🟢 Iniciante, 🟡 Intermediário, 🔴 Avançado) e busca instantânea.
 - ⚡ **42 Riffs Icônicos & Metrônomo One-Click:** Clássicos do Rock, Heavy Metal, Grunge e Pop tabulados com os 4 Eixos Didáticos e tags de BPM.
-- 🤖 **Professor de Guitarra Virtual:** Treino nota a nota com feedback visual em tempo real via **Web MIDI** e **Microfone**.
-- 🎯 **Treinador & Afinador de Acordes:** Módulo dedicado com osciloscópio em canvas, detecção espectral via microfone e síntese de cordas.
+- 🧭 **Jornada:** Aulas guiadas com pista de notas que escuta o seu violão, estrelas, XP, sequência diária e o **Treino de Agilidade** com todas as tablaturas do site.
+- 🤖 **Professor de Guitarra Virtual:** Treino nota a nota com feedback em tempo real via **Web MIDI** e **Microfone**.
+- 🎯 **Treinador (Laboratório de Acordes):** Diagramas, escuta de acordes por microfone (batida ou corda a corda) e síntese de cordas.
 
 ---
 
@@ -80,21 +81,57 @@ Coleção completa dos riffs mais lendários do Rock, Metal, Grunge e Pop:
 
 ---
 
-### 5. 🤖 Professor de Guitarra Virtual (Interativo)
-Treinador com feedback visual em tempo real nota a nota:
-* **Web MIDI API:** Conecte sua guitarra ou teclado USB para capturar as notas tocadas com medição de dinâmica (*velocity*).
-* **Detecção via Microfone:** Algoritmo nativo de **Autocorrelação Temporal** (Web Audio API) que ouve o instrumento acústico ou elétrico sem fios.
-* **Riffs Disponíveis:** *Behind Blue Eyes*, *Smoke On The Water*, *Come As You Are*, *Seven Nation Army*, *Smells Like Teen Spirit* e *In The End*.
+### 5. 🧭 Jornada (aba própria)
+Aulas guiadas no estilo "toque e o app escuta":
+* **Trilha de 16 lições em 4 unidades:** cordas soltas → primeiras notas e melodias (domínio público) → acordes abertos → progressões. Cada lição traz os 4 eixos do Professor.
+* **Pista de notas:** as notas vêm rolando pelas 6 cordas até a linha de ataque. **Modo Espera** (a pista espera você acertar, até 2★), **Modo Ritmo** (metrônomo, 3★) e **Demonstração**.
+* **Treino de Agilidade:** todas as tablaturas do site (Cronograma, Exercícios, Repertório, Iconic Riffs e Professor — 118 trechos) viram lições tocáveis, com double stops, ligados e afinações alternativas (Drop D, Drop C, meio tom abaixo). Cada execução com ≥ 90% de acerto sobe a velocidade em 5%; o recorde de BPM limpo fica salvo.
+* **Afinador e teste do microfone:** mostra quanto ajustar cada corda (mesmo um semitom fora) e quais sons foram aceitos ou ignorados.
+* **Entrada:** microfone, guitarra MIDI ou "sem instrumento" (barra de espaço).
 
 ---
 
-### 6. 🎯 Treinador & Afinador de Acordes
+### 6. 🤖 Professor de Guitarra Virtual (Interativo)
+Treinador com feedback visual em tempo real nota a nota:
+* **Web MIDI API:** Conecte sua guitarra ou teclado USB para capturar as notas tocadas com medição de dinâmica (*velocity*).
+* **Detecção via Microfone:** usa a mesma escuta da Jornada (veja abaixo) — só o som das cordas é avaliado.
+* **Riffs Disponíveis:** *Behind Blue Eyes*, *Smoke On The Water*, *Come As You Are*, *Seven Nation Army*, *Smells Like Teen Spirit* e *In The End*.
+* **Treinar na Pista:** abre o riff atual na Jornada, com metrônomo e aumento progressivo de velocidade.
+
+---
+
+### 7. 🎯 Treinador — Laboratório de Acordes
 Módulo SPA totalmente integrado:
-* Afinador cromático de alta precisão com indicador de cents e frequência em Hertz (Hz).
-* Verificação interativa corda a corda do acorde com detecção espectral via microfone.
+* **Modo Batida:** reconhece o acorde inteiro e, se estiver errado, diz qual acorde soou ("parece Am").
+* **Modo Corda a Corda:** confere cada nota contra as cordas do acorde e avisa corda desafinada.
 * Diagrama dinâmico em SVG com digitação anatômica (dedos 1 a 4).
 * Modo Desafio / Quiz com sorteio randômico de acordes.
 * Osciloscópio visual em tempo real (canvas) com controle de ganho de entrada.
+
+---
+
+## 👂 Escuta por Microfone (StringListener)
+
+Um único motor (`js/string-listener.js`) atende Jornada, Laboratório e Professor e aceita **somente som de cordas**:
+* **Ataque de corda:** salto de volume ou rajada de agudos da palheta/unha (pega notas rápidas sobre cordas soando), com re-ancoragem quando o dedo encosta antes de soltar a corda e suporte a polegar/ataque lento.
+* **Altura:** YIN + modelo harmônico aplicado só à energia *nova* depois do ataque; tolerância a corda desafinada numa lição (até 70¢, com aviso para afinar) — casa errada (100¢) continua sendo erro.
+* **Acordes:** cada um dos acordes do site prevê o som que faria; o esperado precisa explicar o som melhor que todos os outros (Em × E, D × Dm).
+* **Ignora:** voz, fala, canto, TV, palmas, batidas, assobio, clique de metrônomo e os sons do próprio site.
+* **Diagnóstico sempre ativo:** cada decisão aparece com as medidas num painel (Jornada, afinador, Laboratório, Professor) e pode ser copiada para análise.
+
+> Dica: use fones de ouvido e, no Mac, deixe o "Modo do Microfone" em **Padrão** (o "Isolamento de Voz" apaga o som do violão).
+
+---
+
+## 🧪 Testes
+
+Bateria de ponta a ponta com áudio sintetizado como microfone (cordas, voz, TV, palmas, cordas desafinadas, palhetada rápida, ligados, microfone de notebook) — veja [`tests/README.md`](tests/README.md):
+
+```bash
+cd tests && npm install && npx playwright install chromium && python3 -m pip install -r requirements.txt
+node run-all.mjs                                              # local
+node run-all.mjs --url https://guitarpulse-smoky.vercel.app   # site publicado
+```
 
 ---
 
