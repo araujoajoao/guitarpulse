@@ -1,5 +1,5 @@
 /**
- * Guitar Hub - Professor de Guitarra Virtual (Engine Híbrido)
+ * GuitarPulse - Professor de Guitarra Virtual (Engine Híbrido)
  * Integração Web MIDI API + escuta por microfone (StringListener, js/string-listener.js)
  */
 

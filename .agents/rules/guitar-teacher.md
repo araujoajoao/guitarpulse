@@ -1,6 +1,6 @@
 # Regra Obrigatória: Consulta ao Professor de Guitarra para Músicas e Riffs
 
-Toda vez que o usuário pedir para adicionar, editar ou postar uma nova música, riff ou exercício de repertório no projeto **Guitar Hub**, você **DEVE OBRIGATORIAMENTE** seguir o protocolo do **Professor de Guitarra** definido na skill `guitar-hub-frontend`:
+Toda vez que o usuário pedir para adicionar, editar ou postar uma nova música, riff ou exercício de repertório no projeto **GuitarPulse**, você **DEVE OBRIGATORIAMENTE** seguir o protocolo do **Professor de Guitarra** definido na skill `guitar-hub-frontend`:
 
 1. **Consulta de Dificuldade:**
    - Analisar tecnicamente a música (extensão de cordas, velocidade/BPM, aberturas de mão esquerda, saltos e técnicas).
@@ -15,7 +15,7 @@ Toda vez que o usuário pedir para adicionar, editar ou postar uma nova música,
    - **Técnica, Articulação & Timbre:** *Let ring* (sustentação contínua de arpejo), bends, slides, dinâmica e sugestão de timbre.
    - **Metrônomo:** BPM original, BPM inicial de estudo (50% a 70% da velocidade) e progressão gradual.
 
-3. **Dupla Sincronização no Guitar Hub:**
+3. **Dupla Sincronização no GuitarPulse:**
    - Adicionar na sub-aba correspondente de **Central de Repertório** (`#rep-easy`, `#rep-normal` ou `#rep-hard`).
    - Adicionar o card correspondente em **Riffs Icônicos** (`#iconic-riffs`) com atributos `data-difficulty`, `data-title`, `data-artist`, tag de BPM com `setRiffBpm(...)`, tag de tom, grid de dicas (`riff-tips-grid`) e atualização dos contadores de filtro (`Todos`, `🟢`, `🟡`).
 

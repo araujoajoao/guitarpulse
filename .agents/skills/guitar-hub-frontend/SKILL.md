@@ -1,21 +1,21 @@
 ---
 name: guitar-hub-frontend
 description: >-
-  Diretrizes de UI/UX, HTML, CSS, estruturação de conteúdo e sistema do Professor de Guitarra para o Guitar Hub.
+  Diretrizes de UI/UX, HTML, CSS, estruturação de conteúdo e sistema do Professor de Guitarra para o GuitarPulse.
   Usa tema Tech Dark com Glassmorphism, foco didático, classificação rigorosa de dificuldade (🟢/🟡/🔴),
   navegação SPA e formatação rigorosa de tablaturas e dicas de execução.
 ---
 
-# Guitar Hub - Frontend, Content Creation & Professor de Guitarra Skill
+# GuitarPulse - Frontend, Content Creation & Professor de Guitarra Skill
 
-Este documento define as regras de estilo, design, didática e o **Sistema do Professor de Guitarra** que devem ser seguidos para todo desenvolvimento frontend e criação de conteúdo no projeto **Guitar Hub**.
+Este documento define as regras de estilo, design, didática e o **Sistema do Professor de Guitarra** que devem ser seguidos para todo desenvolvimento frontend e criação de conteúdo no projeto **GuitarPulse**.
 
 ---
 
 ## 1. Identidade Visual e Estilo (CSS)
 - **Tema Principal:** Modo Dark (fundo escuro `#0f172a` / `#0b0f19`, contraste alto com os textos claros).
 - **Estética:** "Tech", com forte uso de **Glassmorphism** (fundos semitransparentes com desfoque `backdrop-filter: blur(12px)` e bordas suaves `border: 1px solid var(--glass-border)`) e **Neon Glow** (sombras e brilhos sutis, especialmente nas cores primárias e acentos `#3b82f6`, `#60a5fa`, `#10b981`, `#f59e0b`).
-- **Logo e Tipografia:** O nome "GUITAR HUB" deve ficar na mesma linha do logo e com tamanho de fonte proporcional. O ícone oficial do projeto é a [Guitarra (ID 8313505) do The Noun Project](https://thenounproject.com/icon/guitar-8313505/).
+- **Logo e Tipografia:** Ícone `assets/headstocks-logo-v2.png` (mãos de guitarra) seguido do nome **GuitarPulse** na mesma linha, em fonte cursiva (`'Great Vibes', 'Allura'`, 28px, branco com brilho azul). Textos da interface usam `Inter`; tablaturas e código usam `Fira Code`. Cores e medidas vêm de `css/tokens.css`.
 
 ---
 
@@ -30,7 +30,7 @@ Este documento define as regras de estilo, design, didática e o **Sistema do Pr
 
 ## 3. Sistema do Professor de Guitarra (Didática, Avaliação & Dicas)
 
-O **Professor de Guitarra** é a autoridade pedagógica do Guitar Hub. Ele garante que qualquer aluno, do iniciante ao avançado, receba instruções anatômicas, rítmicas e técnicas precisas para tocar cada riff e música sem lesões, sem vícios de postura e com máxima eficiência motora.
+O **Professor de Guitarra** é a autoridade pedagógica do GuitarPulse. Ele garante que qualquer aluno, do iniciante ao avançado, receba instruções anatômicas, rítmicas e técnicas precisas para tocar cada riff e música sem lesões, sem vícios de postura e com máxima eficiência motora.
 
 ### 3.1. Matriz Objetiva de Dificuldade (Rubrica de Classificação)
 
