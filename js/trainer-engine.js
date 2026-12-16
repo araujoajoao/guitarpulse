@@ -49,6 +49,8 @@ const STRING_NAMES = ['6ª (Mi grave)', '5ª (Lá)', '4ª (Ré)', '3ª (Sol)', '
 
 function initTrainer() {
   renderChordList();
+  const diagEl = document.getElementById('lab-diag');
+  if (diagEl && !diagEl.dataset.mounted && window.GPListener) { diagEl.dataset.mounted = '1'; window.GPListener.mountDiagPanel(diagEl, 'lab', 5); }
   if (CHORDS && CHORDS.length > 0) {
     if (!currentChord) currentChord = CHORDS[0];
     selectChord(currentChord.id || CHORDS[0].id);
@@ -126,6 +128,7 @@ function selectChord(id) {
   if (isListening) {
     updateStatus('listening', `Escutando... toque o acorde ${found.name} no violão/guitarra!`);
   }
+  labSyncExpectation();
 }
 
 function setDetectionMode(mode) {
@@ -142,6 +145,7 @@ function setDetectionMode(mode) {
       tip.innerHTML = '<i class="fa-solid fa-circle-info" style="color: var(--accent);"></i> <strong>Modo Corda a Corda:</strong> Toque uma corda por vez (da mais grave para a aguda) para conferir a digitação de cada dedo.';
     }
   }
+  labSyncExpectation();
 }
 
 function resetChordVerification() {
@@ -171,6 +175,11 @@ function resetChordVerification() {
 function renderChordSVG(chord) {
   const container = document.getElementById('svg-container');
   if (!container || !chord || !chord.frets) return;
+  container.innerHTML = chordSVGMarkup(chord);
+}
+
+function chordSVGMarkup(chord) {
+  if (!chord || !chord.frets) return '';
   const width = 160;
   const height = 195;
   const padLeft = 32;
@@ -227,7 +236,7 @@ function renderChordSVG(chord) {
   });
 
   svg.push(`</svg>`);
-  container.innerHTML = svg.join('');
+  return svg.join('');
 }
 
 function renderStringsTable(chord) {
@@ -527,7 +536,8 @@ async function startListening() {
       audio: {
         echoCancellation: false,
         noiseSuppression: false,
-        autoGainControl: false
+        autoGainControl: false,
+        voiceIsolation: false
       }
     };
     if (selectedAudioDeviceId) {
@@ -553,6 +563,8 @@ async function startListening() {
 
     updateAudioDeviceList();
     startAudioLoop();
+    bindLabListener();
+    labActivateListener();
   } catch (err) {
     alert('Não foi possível acessar o microfone. Verifique as permissões do navegador: ' + err.message);
     stopListening();
@@ -608,73 +620,12 @@ function updateStatus(type, message) {
   banner.innerHTML = `<span>${icon}</span> ${message}`;
 }
 
-function autoCorrelate(buf, sampleRate) {
-  const SIZE = buf.length;
-  let rms = 0;
-  for (let i = 0; i < SIZE; i++) {
-    const val = buf[i];
-    rms += val * val;
-  }
-  rms = Math.sqrt(rms / SIZE);
-  if (rms < 0.003) return -1;
-
-  let r1 = 0, r2 = SIZE - 1;
-  const thres = 0.1;
-  for (let i = 0; i < SIZE / 2; i++) {
-    if (Math.abs(buf[i]) < thres) { r1 = i; break; }
-  }
-  for (let i = 1; i < SIZE / 2; i++) {
-    if (Math.abs(buf[SIZE - i]) < thres) { r2 = SIZE - i; break; }
-  }
-
-  const buf2 = buf.slice(r1, r2);
-  if (buf2.length < 150) return -1;
-
-  const maxLag = Math.min(buf2.length, Math.round(sampleRate / 65));
-  const c = new Array(maxLag).fill(0);
-  for (let i = 0; i < maxLag; i++) {
-    for (let j = 0; j < buf2.length - i; j++) {
-      c[i] = c[i] + buf2[j] * buf2[j + i];
-    }
-  }
-
-  let d = 0;
-  while (d < maxLag - 1 && c[d] > c[d + 1]) d++;
-
-  let maxval = -1, maxpos = -1;
-  for (let i = d; i < maxLag; i++) {
-    if (c[i] > maxval) {
-      maxval = c[i];
-      maxpos = i;
-    }
-  }
-
-  if (c[0] <= 0 || (maxval / c[0]) < 0.48 || maxpos <= 0) {
-    return -1;
-  }
-
-  let T0 = maxpos;
-  if (T0 > 0 && T0 < maxLag - 1) {
-    const x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1];
-    const a = (x1 + x3 - 2 * x2) / 2;
-    const b = (x3 - x1) / 2;
-    if (a !== 0) {
-      T0 = T0 - b / (2 * a);
-    }
-  }
-
-  return sampleRate / T0;
+function noteFromMidi(midi) {
+  return { pitchClass: midi % 12, fullName: `${NOTE_STRINGS[midi % 12]}${Math.floor(midi / 12) - 1}` };
 }
 
-function noteFromPitch(freq) {
-  const noteNum = 12 * (Math.log(freq / 440) / Math.log(2));
-  const rounded = Math.round(noteNum) + 69;
-  const noteName = NOTE_STRINGS[rounded % 12];
-  const octave = Math.floor(rounded / 12) - 1;
-  const cents = Math.floor((noteNum - Math.round(noteNum)) * 100);
-  return { noteNum: rounded % 12, fullName: `${noteName}${octave}`, pitchClass: rounded % 12, cents };
-}
-
+// Laço visual do Laboratório: osciloscópio + VU. A ESCUTA das cordas é feita pelo
+// StringListener (js/string-listener.js), o mesmo motor da Jornada.
 function startAudioLoop() {
   const canvas = document.getElementById('visualizer');
   if (!canvas || !analyser) return;
@@ -682,16 +633,11 @@ function startAudioLoop() {
   if (!canvasCtx) return;
   canvas.width = canvas.clientWidth || 600;
   canvas.height = canvas.clientHeight || 60;
-
   const buf = new Float32Array(analyser.fftSize);
-  const freqData = new Uint8Array(analyser.frequencyBinCount);
 
   function loop() {
     if (!isListening) return;
-
     analyser.getFloatTimeDomainData(buf);
-    analyser.getByteFrequencyData(freqData);
-
     canvasCtx.fillStyle = '#09090b';
     canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
     canvasCtx.lineWidth = 2.5;
@@ -700,80 +646,63 @@ function startAudioLoop() {
     canvasCtx.shadowBlur = 8;
     canvasCtx.beginPath();
     const sliceWidth = canvas.width / buf.length;
-    let x = 0;
+    let x = 0, rms = 0;
     for (let i = 0; i < buf.length; i++) {
-      const v = buf[i] * 65;
-      const y = canvas.height / 2 + v;
-      if (i === 0) canvasCtx.moveTo(x, y);
-      else canvasCtx.lineTo(x, y);
+      const y = canvas.height / 2 + buf[i] * 65;
+      if (i === 0) canvasCtx.moveTo(x, y); else canvasCtx.lineTo(x, y);
       x += sliceWidth;
+      rms += buf[i] * buf[i];
     }
     canvasCtx.stroke();
     canvasCtx.shadowBlur = 0;
-
-    let rms = 0;
-    for (let i = 0; i < buf.length; i++) {
-      rms += buf[i] * buf[i];
-    }
     rms = Math.sqrt(rms / buf.length);
-
     const vuPct = Math.min(100, Math.round(rms * 900));
     const vuBar = document.getElementById('vu-bar-fill');
-    const vuPctLabel = document.getElementById('vu-meter-pct');
     if (vuBar) {
       vuBar.style.width = `${vuPct}%`;
-      if (vuPct > 70) {
-        vuBar.style.background = 'linear-gradient(90deg, #30d158 0%, #ffd60a 70%, #ff453a 100%)';
-      } else if (vuPct > 20) {
-        vuBar.style.background = 'linear-gradient(90deg, #00c6ff 0%, #30d158 100%)';
-      } else {
-        vuBar.style.background = '#00c6ff';
-      }
+      vuBar.style.background = vuPct > 70 ? 'linear-gradient(90deg, #30d158 0%, #ffd60a 70%, #ff453a 100%)'
+        : vuPct > 20 ? 'linear-gradient(90deg, #00c6ff 0%, #30d158 100%)' : '#00c6ff';
     }
-    if (vuPctLabel) {
-      vuPctLabel.textContent = `${vuPct}%`;
-    }
-
-    if (strumWindowFrames === 0 && strumAttackCooldown === 0) {
-      noiseFloor = noiseFloor * 0.96 + rms * 0.04;
-    }
-
-    const isStrumAttack = (rms > noiseFloor * 1.5 + 0.006) && (rms > prevRms * 1.25) && (rms > 0.007);
-
-    if (strumAttackCooldown > 0) {
-      strumAttackCooldown--;
-    } else if (isStrumAttack) {
-      strumWindowFrames = 12;
-      strumAttackCooldown = 35;
-    }
-    prevRms = rms;
-
-    if (rms > noiseFloor * 1.4 + 0.005) {
-      const freq = autoCorrelate(buf, audioCtx.sampleRate);
-      if (freq > 70 && freq < 1000) {
-        const noteInfo = noteFromPitch(freq);
-        const freqEl = document.getElementById('det-freq');
-        if (freqEl) freqEl.textContent = `${freq.toFixed(1)} Hz`;
-        const noteEl = document.getElementById('det-note');
-        if (noteEl) noteEl.textContent = noteInfo.fullName;
-        const centsEl = document.getElementById('det-cents');
-        if (centsEl) centsEl.textContent = `${noteInfo.cents > 0 ? '+' : ''}${noteInfo.cents} cents`;
-        evaluateSingleNoteAgainstChord(freq, noteInfo);
-      }
-    } else if (rms < noiseFloor * 1.15) {
-      resetDetectionDisplays();
-    }
-
-    if (strumWindowFrames > 0) {
-      strumWindowFrames--;
-      evaluatePolyphonicStrum(freqData, rms);
-    }
-
-    if (typeof requestAnimationFrame === 'function') {
-      animFrameId = requestAnimationFrame(loop);
-    }
+    const vuPctLabel = document.getElementById('vu-meter-pct');
+    if (vuPctLabel) vuPctLabel.textContent = `${vuPct}%`;
+    if (typeof requestAnimationFrame === 'function') animFrameId = requestAnimationFrame(loop);
   }
   loop();
+}
+
+// ---------- Escuta do Laboratório via StringListener ----------
+function labIsActive() {
+  const sec = document.getElementById('treinador');
+  const lab = document.getElementById('trainer-lab');
+  return !!(sec && sec.classList.contains('active') && lab && lab.classList.contains('active'));
+}
+
+function labSyncExpectation() {
+  const GL = window.GPListener;
+  if (!GL || GL.getOwner() !== 'lab') return;
+  if (detectionMode === 'strum' && currentChord) GL.expectChord(currentChord);
+  else GL.clearExpectation(); // corda a corda: escuta livre, cada nota é conferida contra o acorde
+}
+
+async function labActivateListener() {
+  const GL = window.GPListener;
+  if (!GL || !isListening || !labIsActive()) return;
+  await GL.start('lab');
+  labSyncExpectation();
+}
+
+let labHooksBound = false;
+function bindLabListener() {
+  const GL = window.GPListener;
+  if (!GL || labHooksBound) return;
+  labHooksBound = true;
+  GL.on('note', d => { if (d.owner === 'lab' && isListening) labOnNote(d); });
+  GL.on('chord', d => { if (d.owner === 'lab' && isListening) labOnChord(d); });
+  GL.on('reject', d => {
+    if (d.owner !== 'lab' || !isListening) return;
+    const matchEl = document.getElementById('det-chord-match');
+    if (matchEl) matchEl.textContent = `Ignorado: ${d.reason}`;
+  });
 }
 
 function markStringVerified(index) {
@@ -787,172 +716,50 @@ function markStringVerified(index) {
   }
 }
 
-function evaluateSingleNoteAgainstChord(freq, noteInfo) {
-  if (!currentChord || !currentChord.pitchClasses) return;
-  const isChordPitch = currentChord.pitchClasses.includes(noteInfo.pitchClass);
-  const matchText = isChordPitch ? `${NOTE_STRINGS[noteInfo.pitchClass]} (Nota do acorde!)` : `${NOTE_STRINGS[noteInfo.pitchClass]} (Fora do acorde)`;
-  const matchEl = document.getElementById('det-chord-match');
-  if (matchEl) matchEl.textContent = matchText;
+function labOnNote(d) {
+  const info = noteFromMidi(d.midi);
+  const freqEl = document.getElementById('det-freq');
+  if (freqEl) freqEl.textContent = `${d.freq.toFixed(1)} Hz`;
+  const noteEl = document.getElementById('det-note');
+  if (noteEl) noteEl.textContent = info.fullName;
+  const centsEl = document.getElementById('det-cents');
+  if (centsEl) { const c = Math.round(d.cents); centsEl.textContent = `${c > 0 ? '+' : ''}${c} cents`; }
+  if (!currentChord || !currentChord.frets) return;
 
-  if (!isChordPitch) return;
-
-  const candidateIndices = [];
+  // qual corda do acorde produz exatamente esta nota? (tolerância de oitava para microfones sem graves)
+  const BASE = [40, 45, 50, 55, 59, 64];
+  const exact = [], octave = [];
   currentChord.frets.forEach((fret, i) => {
-    if (fret >= 0) {
-      const noteClean = currentChord.notes[i].trim();
-      const expPitch = NOTE_NAME_TO_CLASS[noteClean];
-      if (expPitch === noteInfo.pitchClass) {
-        candidateIndices.push(i);
-      }
-    }
+    if (fret < 0) return;
+    const m = BASE[i] + fret;
+    // nota da corda mesmo desafinada (até 70¢): conta, e o aluno é avisado para afinar
+    if (m === d.midi || (d.mf != null && Math.abs(d.mf - m) <= 0.7)) exact.push(i);
+    else if (m < 52 && d.midi === m + 12) octave.push(i); // corda grave ouvida uma oitava acima (microfone pequeno)
   });
-
-  if (candidateIndices.length === 1) {
-    const idx = candidateIndices[0];
-    const expFreq = getNoteFrequency(idx, currentChord.frets[idx]);
-    const ratio = freq / expFreq;
-    const isHarmonic = (Math.abs(ratio - 1.0) <= 0.12) || (Math.abs(ratio - 2.0) <= 0.20) || (Math.abs(ratio - 0.5) <= 0.08);
-    if (isHarmonic && Math.abs(noteInfo.cents) <= 45) {
-      markStringVerified(idx);
-    }
-  } else if (candidateIndices.length > 1) {
-    let bestIdx = candidateIndices[0];
-    let bestDiff = 99999;
-    candidateIndices.forEach(idx => {
-      const expFreq = getNoteFrequency(idx, currentChord.frets[idx]);
-      const diff = Math.min(
-        Math.abs(freq - expFreq),
-        Math.abs(freq - expFreq * 2),
-        Math.abs(freq - expFreq / 2)
-      );
-      if (diff < bestDiff) {
-        bestDiff = diff;
-        bestIdx = idx;
-      }
-    });
-
-    if (stringVerifications[bestIdx]) {
-      const unverified = candidateIndices.find(idx => !stringVerifications[idx]);
-      if (unverified !== undefined) {
-        bestIdx = unverified;
-      }
-    }
-    markStringVerified(bestIdx);
+  const cands = exact.length ? exact : octave;
+  const matchEl = document.getElementById('det-chord-match');
+  if (!cands.length) {
+    if (matchEl) matchEl.textContent = `${info.fullName} (fora do acorde)`;
+    if (detectionMode === 'single') updateStatus('error', `A nota ${info.fullName} não pertence ao acorde ${currentChord.name}. Confira a casa e o dedo.`);
+    return;
   }
-
+  const dev = d.mf != null ? Math.round((d.mf - Math.round(d.mf)) * 100) : 0;
+  if (matchEl) matchEl.textContent = `${info.fullName} (nota do acorde!)${Math.abs(dev) > 25 ? ` · corda desafinada ${dev > 0 ? '+' : ''}${dev}¢` : ''}`;
+  const idx = cands.find(i => !stringVerifications[i]);
+  markStringVerified(idx !== undefined ? idx : cands[0]);
   checkAllStringsCompletion();
 }
 
-function evaluatePolyphonicStrum(freqData, rms) {
-  if (!audioCtx || !analyser || !currentChord || !currentChord.pitchClasses) return;
-  const sampleRate = audioCtx.sampleRate;
-  const fftSize = analyser.fftSize;
-  const binRes = sampleRate / fftSize;
-
-  const bMin = Math.max(2, Math.round(75 / binRes));
-  const bMax = Math.min(freqData.length - 1, Math.round(1200 / binRes));
-
-  let maxEnergy = 0;
-  let sumEnergy = 0;
-  for (let b = bMin; b <= bMax; b++) {
-    const val = freqData[b];
-    sumEnergy += val;
-    if (val > maxEnergy) maxEnergy = val;
+function labOnChord(d) {
+  const matchEl = document.getElementById('det-chord-match');
+  if (d.match) {
+    currentChord.frets.forEach((fret, i) => { if (fret >= 0) markStringVerified(i); });
+    if (matchEl) matchEl.textContent = `${currentChord.name} (batida identificada!)`;
+    checkAllStringsCompletion();
+  } else {
+    if (matchEl) matchEl.textContent = d.heard ? `Soou como ${d.heard}` : 'Acorde diferente';
+    updateStatus('error', `Ouvi um acorde diferente de ${currentChord.name}${d.heard ? ` (parece ${d.heard})` : ''}. Confira cada dedo no diagrama e toque de novo.`);
   }
-  const meanEnergy = sumEnergy / (bMax - bMin + 1);
-  const peakDiff = maxEnergy - meanEnergy;
-
-  if (peakDiff < 20 || maxEnergy < 24) {
-    return;
-  }
-
-  const chroma = new Array(12).fill(0);
-  for (let b = bMin; b <= bMax; b++) {
-    const mag = freqData[b];
-    if (mag > 20) {
-      const weight = Math.pow(10, mag / 120.0);
-      const freq = b * binRes;
-      const noteNum = 12 * Math.log2(freq / 440) + 69;
-      const rounded = Math.round(noteNum);
-      const dist = Math.abs(noteNum - rounded);
-      if (dist <= 0.44) {
-        const pc = ((rounded % 12) + 12) % 12;
-        chroma[pc] += weight;
-      }
-    }
-  }
-
-  let totalChroma = 0;
-  for (let i = 0; i < 12; i++) totalChroma += chroma[i];
-  if (totalChroma < 14) return;
-
-  let chordChroma = 0;
-  currentChord.pitchClasses.forEach(pc => {
-    chordChroma += chroma[pc] || 0;
-  });
-  const chordRatio = chordChroma / totalChroma;
-
-  let activeChordPCs = 0;
-  let maxChordPCVal = 0;
-  currentChord.pitchClasses.forEach(pc => {
-    if (chroma[pc] > maxChordPCVal) maxChordPCVal = chroma[pc];
-  });
-  currentChord.pitchClasses.forEach(pc => {
-    if (chroma[pc] > 0.18 * maxChordPCVal) {
-      activeChordPCs++;
-    }
-  });
-
-  let activeStringsCount = 0;
-  let individualStringsDetected = 0;
-
-  currentChord.frets.forEach((fret, i) => {
-    if (fret >= 0) {
-      activeStringsCount++;
-      const targetFreq = getNoteFrequency(i, fret);
-      const bin1 = Math.round(targetFreq / binRes);
-      const bin2 = Math.round((targetFreq * 2) / binRes);
-
-      let peak = 0;
-      for (let b = Math.max(0, bin1 - 2); b <= Math.min(freqData.length - 1, bin1 + 2); b++) {
-        if (freqData[b] > peak) peak = freqData[b];
-      }
-      for (let b = Math.max(0, bin2 - 2); b <= Math.min(freqData.length - 1, bin2 + 2); b++) {
-        if (freqData[b] > peak) peak = freqData[b];
-      }
-
-      let floorSum = 0, floorCount = 0;
-      for (let b = Math.max(0, bin1 - 7); b <= Math.min(freqData.length - 1, bin1 + 7); b++) {
-        if (Math.abs(b - bin1) > 2) { floorSum += freqData[b]; floorCount++; }
-      }
-      const localFloor = floorCount > 0 ? (floorSum / floorCount) : 0;
-      const prominence = peak - localFloor;
-
-      if (prominence >= 10 && peak > 24) {
-        individualStringsDetected++;
-        if (detectionMode === 'single') {
-          markStringVerified(i);
-        }
-      }
-    }
-  });
-
-  const minActivePCs = Math.min(2, currentChord.pitchClasses.length);
-  const isChordStrumMatch = (chordRatio >= 0.48 && activeChordPCs >= minActivePCs && peakDiff >= 20);
-
-  if (detectionMode === 'strum') {
-    if (isChordStrumMatch) {
-      currentChord.frets.forEach((fret, i) => {
-        if (fret >= 0) markStringVerified(i);
-      });
-      const matchEl = document.getElementById('det-chord-match');
-      if (matchEl) matchEl.textContent = `${currentChord.name} (Batida identificada!)`;
-      strumWindowFrames = 0;
-      strumAttackCooldown = 45;
-    }
-  }
-
-  checkAllStringsCompletion();
 }
 
 function checkAllStringsCompletion() {
@@ -1064,9 +871,11 @@ function handleTrainerMidi(e) {
   const cmd = status >> 4;
   if (cmd === 9 && velocity > 0) {
     trainerHeldMidiNotes.add(note);
+    window.dispatchEvent(new CustomEvent('gp:midi', { detail: { note, on: true } }));
     checkMidiChordMatch();
   } else if (cmd === 8 || (cmd === 9 && velocity === 0)) {
     trainerHeldMidiNotes.delete(note);
+    window.dispatchEvent(new CustomEvent('gp:midi', { detail: { note, on: false } }));
   }
 }
 
@@ -1138,5 +947,62 @@ window.setDetectionMode = setDetectionMode;
 window.setMicGain = setMicGain;
 window.applyGainPreset = applyGainPreset;
 window.onAudioDeviceChange = onAudioDeviceChange;
+window.labActivateListener = () => { bindLabListener(); return labActivateListener(); };
+
+// API de áudio compartilhada com o modo Jornada (js/journey-engine.js)
+window.GPAudio = {
+  start: startListening,
+  stop: stopListening,
+  isListening: () => isListening,
+  getAnalyser: () => analyser,
+  getInputNode: () => (isListening ? micGainNode : null),
+  selfUntil: 0, // até quando (audioCtx.currentTime) o próprio site está emitindo som
+  markSelf(sec) { const ctx = getAudioContext(); if (ctx) this.selfUntil = Math.max(this.selfUntil, ctx.currentTime + sec); },
+  getContext: getAudioContext,
+  chordSVG: chordSVGMarkup,
+  isMidiConnected: () => !!trainerMidiAccess,
+  connectMidi: async () => { if (!trainerMidiAccess) await toggleMidiInTrainer(); return !!trainerMidiAccess; },
+  playNote(stringIdx, fret, duration = 1.4) {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    playGuitarString(getNoteFrequency(stringIdx, fret), ctx.currentTime + 0.01, duration);
+    this.markSelf(duration + 0.15);
+  },
+  playMidi(midi, duration = 1.4) {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    playGuitarString(440 * Math.pow(2, (midi - 69) / 12), ctx.currentTime + 0.01, duration);
+    this.markSelf(duration + 0.15);
+  },
+  playChord(chord) {
+    const ctx = getAudioContext();
+    if (!ctx || !chord || !chord.frets) return;
+    const now = ctx.currentTime + 0.01;
+    let k = 0;
+    chord.frets.forEach((fret, i) => {
+      if (fret >= 0) playGuitarString(getNoteFrequency(i, fret), now + (k++) * 0.03, 1.8);
+    });
+    this.markSelf(2.1);
+  },
+  click(accent = false) {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const t = ctx.currentTime + 0.005;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(accent ? 1760 : 1320, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(accent ? 0.12 : 0.07, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.06);
+    this.lastClickAt = t;
+  },
+  lastClickAt: -1,
+  success() { playSuccessSound(); this.markSelf(0.7); }
+};
 
 })();

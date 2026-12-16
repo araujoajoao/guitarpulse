@@ -40,6 +40,14 @@ function showTab(tabId) {
     // Inicialização do Professor Virtual quando a aba for selecionada
     if (tabId === 'guitar-teacher' && window.guitarTeacher) {
         window.guitarTeacher.renderRiffSteps();
+        if (window.guitarTeacher.onShow) window.guitarTeacher.onShow();
+    }
+    if (tabId === 'jornada' && typeof window.journeyOnShow === 'function') {
+        window.journeyOnShow();
+    }
+    // Laboratório de Acordes reassume a escuta se o microfone estiver ligado
+    if (tabId === 'treinador' && typeof window.labActivateListener === 'function') {
+        window.labActivateListener();
     }
 
     // Atualiza hash da URL sem causar reload

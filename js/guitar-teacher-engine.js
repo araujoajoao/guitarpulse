@@ -384,14 +384,15 @@ class GuitarTeacherEngine {
         const feedbackBox = document.getElementById('teacher-feedback-card');
 
         // Nota correta (mesmo número MIDI ou mesmo pitch class em oitava compatível)
-        const isPitchMatch = (playedNote.midi === target.midi) || (playedNote.name === target.note.replace(/[0-9]/g, ''));
+        const isPitchMatch = window.GPListener ? window.GPListener.matches(playedNote.midi, target.midi) : playedNote.midi === target.midi;
 
         if (isPitchMatch) {
             this.combo++;
             if (this.combo > this.maxCombo) this.maxCombo = this.combo;
             this.score += 100 + (this.combo * 10);
 
-            this.showTeacherSpeech(`🎯 <strong>Excelente!</strong> Você tocou <strong>${playedNote.fullName}</strong> (${target.text}).`, 'success');
+            const tuneTip = Math.abs(playedNote.cents || 0) > 25 ? ` <em>Corda desafinada (${playedNote.cents > 0 ? '+' : ''}${playedNote.cents}¢): ${playedNote.cents > 0 ? 'afrouxe' : 'aperte'} a tarraxa.</em>` : '';
+            this.showTeacherSpeech(`🎯 <strong>Excelente!</strong> Você tocou <strong>${playedNote.fullName}</strong> (${target.text}).${tuneTip}`, 'success');
             this.highlightStepState(this.currentNoteIndex, 'success');
 
             // Avança para a próxima nota
@@ -450,6 +451,8 @@ class GuitarTeacherEngine {
             `;
             container.appendChild(stepEl);
         });
+
+        this.syncExpectation();
 
         // Rola suavemente o container para manter a nota atual visível
         const activeNode = container.children[this.currentNoteIndex];
@@ -517,6 +520,12 @@ class GuitarTeacherEngine {
         this.showTeacherSpeech(`Vamos praticar <strong>${currentRiff.title}</strong> (${currentRiff.artist})! Toque a primeira nota indicada no braço.`, 'info');
     }
 
+    // Abre o riff atual na pista da Jornada (treino de agilidade com metrônomo)
+    openInJourney() {
+        const riff = this.practiceRiffs[this.activeRiffIndex];
+        if (riff && typeof window.journeyOpenLibrary === 'function') window.journeyOpenLibrary('teacher-' + riff.id);
+    }
+
     reiniciarTreino() {
         this.currentNoteIndex = 0;
         this.combo = 0;
@@ -525,47 +534,78 @@ class GuitarTeacherEngine {
     }
 
     // ========================================================
-    // Detecção por Microfone (Web Audio API - Pitch Detection)
+    // Detecção por Microfone — mesmo motor da Jornada (js/string-listener.js):
+    // só o som das cordas é avaliado; voz, palmas e ruído são ignorados.
     // ========================================================
     async toggleMicrophone() {
         if (this.isListeningMic) {
             this.stopMicrophone();
             return;
         }
-
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-            this.micStream = stream;
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            this.audioCtx = new AudioContext();
-            
-            const source = this.audioCtx.createMediaStreamSource(stream);
-            this.analyser = this.audioCtx.createAnalyser();
-            this.analyser.fftSize = 2048;
-            source.connect(this.analyser);
-
-            this.isListeningMic = true;
-            this.updateMicUI(true);
-            this.detectPitchLoop();
-            this.showFeedback('🎙️ Microfone ativado! O Professor de Guitarra está ouvindo suas notas.', 'success');
-        } catch (err) {
-            console.error('Erro ao acessar microfone:', err);
-            this.showFeedback('Não foi possível acessar o microfone. Verifique as permissões do navegador.', 'error');
+        const GL = window.GPListener;
+        if (!GL) {
+            this.showFeedback('Módulo de escuta indisponível. Recarregue a página.', 'error');
+            return;
         }
+        this.bindListener();
+        const ok = await GL.start('teacher');
+        if (!ok) {
+            this.showFeedback('Não foi possível acessar o microfone. Verifique as permissões do navegador.', 'error');
+            return;
+        }
+        this.isListeningMic = true;
+        this.updateMicUI(true);
+        this.syncExpectation();
+        this.showFeedback('🎙️ Microfone ativado! O Professor ouve somente as cordas: voz, palmas e ruídos são ignorados.', 'success');
     }
 
     stopMicrophone() {
-        if (this.micRafId) cancelAnimationFrame(this.micRafId);
-        if (this.micStream) {
-            this.micStream.getTracks().forEach(track => track.stop());
-            this.micStream = null;
-        }
-        if (this.audioCtx && this.audioCtx.state !== 'closed') {
-            this.audioCtx.close();
-        }
+        const GL = window.GPListener;
+        if (GL) GL.stop('teacher');
+        if (window.GPAudio && window.GPAudio.isListening()) window.GPAudio.stop();
         this.isListeningMic = false;
         this.updateMicUI(false);
         this.showFeedback('Microfone desativado.', 'info');
+    }
+
+    // Reassume a escuta ao voltar para a aba do Professor (outro módulo pode ter usado o microfone)
+    async onShow() {
+        if (!this.isListeningMic || !window.GPListener) return;
+        const ok = await window.GPListener.start('teacher');
+        if (!ok) { this.isListeningMic = false; this.updateMicUI(false); return; }
+        this.syncExpectation();
+    }
+
+    syncExpectation() {
+        const GL = window.GPListener;
+        if (!GL || !this.isListeningMic || GL.getOwner() !== 'teacher') return;
+        const riff = this.practiceRiffs[this.activeRiffIndex];
+        const target = riff && riff.notes[this.currentNoteIndex];
+        if (target) GL.expectNote(target.midi); else GL.clearExpectation();
+    }
+
+    bindListener() {
+        const GL = window.GPListener;
+        if (!GL || this._listenerBound) return;
+        this._listenerBound = true;
+        GL.on('note', d => {
+            if (!this.isListeningMic || d.owner !== 'teacher') return;
+            const info = this.midiToNoteInfo(d.midi);
+            info.frequency = Math.round(d.freq * 10) / 10;
+            info.cents = Math.round(d.cents || 0);
+            this.onNoteTriggered(info, 'mic');
+        });
+        GL.on('level', d => {
+            if (!this.isListeningMic || d.owner !== 'teacher') return;
+            const pct = Math.min(100, Math.round(d.rms * 900));
+            const velEl = document.getElementById('hud-velocity-fill');
+            if (velEl) velEl.style.width = `${pct}%`;
+        });
+        GL.on('reject', d => {
+            if (!this.isListeningMic || d.owner !== 'teacher') return;
+            const t = document.getElementById('hud-velocity-text');
+            if (t) t.textContent = `Ignorado: ${d.reason}`;
+        });
     }
 
     updateMicUI(active) {
@@ -580,72 +620,6 @@ class GuitarTeacherEngine {
             btn.innerHTML = '<i class="fa-solid fa-microphone-lines"></i> Ativar Microfone (Violão/Guitarra)';
             btn.style.background = '';
         }
-    }
-
-    detectPitchLoop() {
-        if (!this.isListeningMic || !this.analyser) return;
-
-        const buffer = new Float32Array(this.analyser.fftSize);
-        this.analyser.getFloatTimeDomainData(buffer);
-
-        // Algoritmo de Autocorrelação para encontrar frequência fundamental
-        const freq = this.autoCorrelate(buffer, this.audioCtx.sampleRate);
-        if (freq > 0 && freq >= 65 && freq <= 1100) { // Faixa da guitarra (E2 ~ 82Hz até C6 ~ 1046Hz)
-            const midiNote = Math.round(12 * (Math.log(freq / 440) / Math.log(2))) + 69;
-            if (midiNote >= 40 && midiNote <= 88) {
-                const noteInfo = this.midiToNoteInfo(midiNote);
-                noteInfo.frequency = Math.round(freq * 10) / 10;
-                noteInfo.velocity = 95; // Fixo simulado para mic
-                
-                // Evita disparo excessivo de repetição
-                const now = performance.now();
-                if (now - this.lastNoteTime > 280) {
-                    this.lastNoteTime = now;
-                    this.onNoteTriggered(noteInfo, 'mic');
-                }
-            }
-        }
-
-        this.micRafId = requestAnimationFrame(() => this.detectPitchLoop());
-    }
-
-    autoCorrelate(buf, sampleRate) {
-        const SIZE = buf.length;
-        let rms = 0;
-        for (let i = 0; i < SIZE; i++) {
-            const val = buf[i];
-            rms += val * val;
-        }
-        rms = Math.sqrt(rms / SIZE);
-        if (rms < 0.02) return -1; // Volume muito baixo / silêncio
-
-        let r1 = 0, r2 = SIZE - 1, thres = 0.2;
-        for (let i = 0; i < SIZE / 2; i++) {
-            if (Math.abs(buf[i]) < thres) { r1 = i; break; }
-        }
-        for (let i = 1; i < SIZE / 2; i++) {
-            if (Math.abs(buf[SIZE - i]) < thres) { r2 = SIZE - i; break; }
-        }
-
-        const bufTrim = buf.slice(r1, r2);
-        const c = new Array(bufTrim.length).fill(0);
-        for (let i = 0; i < bufTrim.length; i++) {
-            for (let j = 0; j < bufTrim.length - i; j++) {
-                c[i] = c[i] + bufTrim[j] * bufTrim[j + i];
-            }
-        }
-
-        let d = 0;
-        while (c[d] > c[d + 1]) d++;
-        let maxval = -1, maxpos = -1;
-        for (let i = d; i < bufTrim.length; i++) {
-            if (c[i] > maxval) {
-                maxval = c[i];
-                maxpos = i;
-            }
-        }
-        let T0 = maxpos;
-        return sampleRate / T0;
     }
 
     // ========================================================
@@ -745,3 +719,9 @@ class GuitarTeacherEngine {
 
 // Inicializa instância global
 window.guitarTeacher = new GuitarTeacherEngine();
+
+// Diagnóstico da escuta sempre visível no Professor (js/string-listener.js carrega depois deste arquivo)
+window.addEventListener('DOMContentLoaded', () => {
+    const el = document.getElementById('teacher-diag');
+    if (el && window.GPListener) window.GPListener.mountDiagPanel(el, 'teacher', 5);
+});
