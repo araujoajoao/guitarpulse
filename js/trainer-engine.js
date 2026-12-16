@@ -15,10 +15,6 @@ let micGainNode = null;
 let currentMicGainValue = 2.5;
 let selectedAudioDeviceId = null;
 
-let noiseFloor = 0.003;
-let prevRms = 0.003;
-let strumAttackCooldown = 0;
-let strumWindowFrames = 0;
 
 let detectionMode = 'strum'; // 'strum' or 'single'
 let strumSuccessDebounce = false;
@@ -151,8 +147,6 @@ function setDetectionMode(mode) {
 function resetChordVerification() {
   stringVerifications = [false, false, false, false, false, false];
   strumSuccessDebounce = false;
-  strumAttackCooldown = 0;
-  strumWindowFrames = 0;
   if (currentChord && currentChord.frets) {
     currentChord.frets.forEach((fret, i) => {
       const badge = document.getElementById(`verify-badge-${i}`);
@@ -587,10 +581,6 @@ function stopListening() {
   updateStatus('standby', 'Microfone inativo. Clique em "Ativar Microfone" para avaliar seu acorde.');
   resetDetectionDisplays();
 
-  strumAttackCooldown = 0;
-  strumWindowFrames = 0;
-  noiseFloor = 0.003;
-  prevRms = 0.003;
 
   const vuBar = document.getElementById('vu-bar-fill');
   if (vuBar) vuBar.style.width = '0%';

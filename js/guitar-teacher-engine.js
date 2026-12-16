@@ -1,6 +1,6 @@
 /**
  * Guitar Hub - Professor de Guitarra Virtual (Engine Híbrido)
- * Integração Web MIDI API + Flat.io Embed SDK + Detecção por Microfone (Web Audio API)
+ * Integração Web MIDI API + escuta por microfone (StringListener, js/string-listener.js)
  */
 
 class GuitarTeacherEngine {
@@ -17,13 +17,7 @@ class GuitarTeacherEngine {
         this.isListeningMic = false;
         this.micRafId = null;
         
-        // Estado do Flat.io Embed
-        this.flatEmbed = null;
-        this.isFlatReady = false;
-        this.currentScoreId = '64e4a77df3497d5193910c26'; // Score de estudo de violão/guitarra acústica exemplo
-        
         // Treino Interativo
-        this.currentMode = 'riffs'; // 'riffs', 'chords', 'metronome'
         this.activeRiffIndex = 0;
         this.currentNoteIndex = 0;
         this.score = 0;
@@ -158,25 +152,6 @@ class GuitarTeacherEngine {
                     { note: 'F#4', midi: 66, string: 1, fret: 2, text: 'Dedo 1 F#4 (corda e casa 2)' },
                     { note: 'D4', midi: 62, string: 2, fret: 3, text: 'Resolve em D4' }
                 ]
-            }
-        ];
-
-        // Partituras Pré-configuradas no Flat.io
-        this.flatScores = [
-            {
-                id: '64e4a77df3497d5193910c26',
-                title: 'Acoustic Guitar Fingerpicking & Tab (Flat.io)',
-                type: 'tab'
-            },
-            {
-                id: '58e2689539d48b06692233b2',
-                title: 'Guitar Chords & Pentatonic Exercises',
-                type: 'chords'
-            },
-            {
-                id: '5b8fc65efc94e03102432924',
-                title: 'Rock Guitar Licks & Riffs Demo',
-                type: 'licks'
             }
         ];
 
@@ -326,10 +301,7 @@ class GuitarTeacherEngine {
         // Atualiza display do HUD
         this.updateHUDDisplay(noteInfo, source);
 
-        // Se estiver no modo de treino de Riffs
-        if (this.currentMode === 'riffs') {
-            this.checkRiffTargetNote(noteInfo);
-        }
+        this.checkRiffTargetNote(noteInfo);
     }
 
     /**
@@ -619,92 +591,6 @@ class GuitarTeacherEngine {
             btn.className = 'teacher-btn teacher-btn-secondary';
             btn.innerHTML = '<i class="fa-solid fa-microphone-lines"></i> Ativar Microfone (Violão/Guitarra)';
             btn.style.background = '';
-        }
-    }
-
-    // ========================================================
-    // Integração com Flat.io Embed SDK
-    // ========================================================
-    initFlatEmbed() {
-        const container = document.getElementById('flat-embed-container');
-        if (!container) return;
-
-        // Se o SDK já estiver no DOM
-        if (window.Flat && window.Flat.Embed) {
-            this.createFlatInstance(container);
-            return;
-        }
-
-        // Carrega o script CDN do Flat.io dinamicamente
-        const script = document.createElement('script');
-        script.src = 'https://prod.flat-cdn.com/embed-js/v2.12.1/embed.min.js';
-        script.async = true;
-        script.onload = () => {
-            this.createFlatInstance(container);
-        };
-        script.onerror = () => {
-            console.warn('Não foi possível carregar o Embed SDK do Flat.io via CDN.');
-            container.innerHTML = `
-                <div style="padding: 30px; text-align: center; color: var(--text-muted);">
-                    <i class="fa-solid fa-cloud-arrow-down" style="font-size: 2rem; color: var(--primary); margin-bottom: 12px; display: block;"></i>
-                    <p>O visualizador Flat.io requer conexão à internet. Você pode usar o <a href="https://flat.io" target="_blank" style="color: var(--primary);">Flat.io</a> inserindo qualquer Score ID abaixo.</p>
-                </div>
-            `;
-        };
-        document.head.appendChild(script);
-    }
-
-    createFlatInstance(container) {
-        try {
-            container.innerHTML = '';
-            this.flatEmbed = new window.Flat.Embed(container, {
-                score: this.currentScoreId,
-                embedParams: {
-                    mode: 'view',
-                    controlsPosition: 'bottom',
-                    layout: 'responsive',
-                    themePrimary: '#3b82f6',
-                    videoPosition: 'none'
-                }
-            });
-
-            this.flatEmbed.ready().then(() => {
-                this.isFlatReady = true;
-                this.showFeedback('Partitura do Flat.io carregada com sucesso!', 'success');
-            }).catch(e => console.warn('Erro ao inicializar embed do Flat:', e));
-        } catch (e) {
-            console.warn('Flat.io inicializado em modo fallback:', e);
-        }
-    }
-
-    loadFlatScore(scoreId) {
-        if (!scoreId) return;
-        this.currentScoreId = scoreId;
-        const container = document.getElementById('flat-embed-container');
-        if (container) {
-            if (this.flatEmbed && typeof this.flatEmbed.loadFlatScore === 'function') {
-                this.flatEmbed.loadFlatScore(scoreId);
-            } else {
-                this.initFlatEmbed();
-            }
-        }
-    }
-
-    playFlat() {
-        if (this.flatEmbed && typeof this.flatEmbed.play === 'function') {
-            this.flatEmbed.play();
-        }
-    }
-
-    pauseFlat() {
-        if (this.flatEmbed && typeof this.flatEmbed.pause === 'function') {
-            this.flatEmbed.pause();
-        }
-    }
-
-    stopFlat() {
-        if (this.flatEmbed && typeof this.flatEmbed.stop === 'function') {
-            this.flatEmbed.stop();
         }
     }
 

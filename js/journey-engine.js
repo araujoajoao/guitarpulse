@@ -1368,7 +1368,6 @@ window.journeySetSpeed = v => {
   const el = document.getElementById('jr-speed-val');
   if (el && currentLesson) el.textContent = `${val}% · ${Math.round(currentLesson.bpm * val / 100)} BPM`;
 };
-window.journeyPreviewChord = id => playShape(chordById(id));
 window.journeyPreviewShape = i => playShape(introShapes[i]);
 window.journeyPreviewMidi = m => playMidiNote(m, 1.4);
 window.journeyLibFilter = (k, v) => {
@@ -1376,18 +1375,6 @@ window.journeyLibFilter = (k, v) => {
   libFilter.limit = 24;
   renderLibrary();
   if (k === 'q') { const inp = document.querySelector('.jr-lib-search'); if (inp) { inp.focus(); inp.setSelectionRange(v.length, v.length); } }
-};
-window.journeyCopyDiag = async btn => {
-  const GL = window.GPListener;
-  if (!GL) return;
-  const txt = GL.getDiagnostics();
-  let ok = false;
-  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
-    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
-    try { ok = document.execCommand('copy'); } catch (e2) { /* sem clipboard */ }
-    ta.remove();
-  }
-  if (btn) { const old = btn.innerHTML; btn.innerHTML = ok ? '<i class="fa-solid fa-check"></i> Copiado!' : 'Não foi possível copiar'; setTimeout(() => { btn.innerHTML = old; }, 1800); }
 };
 window.journeyLibMore = () => { libFilter.limit += 24; renderLibrary(); };
 // abre uma lição da biblioteca a partir de qualquer parte do site (ex.: Professor Virtual)
