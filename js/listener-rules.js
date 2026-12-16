@@ -44,12 +44,17 @@ function pluckGates(m, isChord) {
   return null;
 }
 
+// volume de corda pinçada: cai, mas continua soando (palma/batida somem; voz sustenta ou cresce)
+const decaysLikeString = m => m.sus != null && m.sus >= 0.25 && m.sus <= 0.75 && m.grow <= 0.9;
+
 // nota: depois de achar a altura candidata, o som precisa ser de corda
 function noteVerdict(m) {
   const dk = dkOf(m);
   // sem altura estável no YIN: só vale com rajada de palheta e timbre escurecendo (voz/TV clareiam na vogal)
   if (m.tplOnly && (m.hf < 1.8 || dk > 1.0)) return 'som sem ataque de corda (voz/TV?)';
-  if (!m.forced && dk > 1.3 && !(m.yinStable && m.hf >= 2)) return 'timbre clareando (voz?)';
+  // timbre clareando sugere voz, mas corda grave tocada com o dedo também clareia (dado real: brilho ×1,4–5).
+  // O que separa as duas é o volume: corda decai (25–75% do pico aos 80–130 ms, sem voltar a crescer); voz sustenta.
+  if (!m.forced && dk > 1.3 && !(m.yinStable && m.hf >= 2) && !decaysLikeString(m)) return 'timbre clareando (voz?)';
   if (m.midi == null) return m.forced ? 'nota curta sem altura clara' : 'sem altura definida (ruído/batida)';
   if (!m.forced && !envelopeOk(m, false)) return 'envelope não é de corda';
   const g = pluckGates(m, false);
