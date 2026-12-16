@@ -74,23 +74,54 @@ export async function captureSnapshot(BASE) {
       node.childNodes.forEach(c => sig(c, out));
       out.push(`</${node.tagName.toLowerCase()}>`);
     };
-    const res = {};
+    // estilos calculados pelo navegador (para reorganizações de CSS): a aba é exibida antes de medir
+    const PROPS = ['color', 'backgroundColor', 'backgroundImage', 'borderTopColor', 'borderTopWidth', 'borderRadius', 'boxShadow',
+      'fontFamily', 'fontSize', 'fontWeight', 'paddingTop', 'paddingLeft', 'marginTop', 'gap', 'display', 'opacity'];
+    const cssSig = root => {
+      const out = [];
+      root.querySelectorAll('*').forEach((el, i) => {
+        if (el.matches('canvas, script, style, svg *')) return;
+        const cs = getComputedStyle(el);
+        out.push(i + ':' + PROPS.map(p => cs[p]).join('|'));
+      });
+      return out;
+    };
+    const res = {}, css = {};
     const parts = [...document.querySelectorAll('.global-nav, section.card')];
-    parts.forEach(sec => { const out = []; sig(sec, out); res[sec.id || 'menu'] = out; });
-    return res;
+    parts.forEach(sec => {
+      const id = sec.id || 'menu';
+      const out = []; sig(sec, out); res[id] = out;
+      if (sec.id && typeof window.showTab === 'function') window.showTab(sec.id);
+      css[id] = cssSig(sec);
+    });
+    if (typeof window.showTab === 'function') window.showTab('cronograma');
+    return { res, css };
   });
   await browser.close();
-  return data;
+  return data; // { res: linhas de estrutura/texto, css: estilos calculados }
 }
 
 const sha = lines => crypto.createHash('sha256').update(lines.join('\n')).digest('hex').slice(0, 16);
 
 export async function compareSnapshot(BASE) {
   const base = JSON.parse(fs.readFileSync(BASE_FILE, 'utf8'));
-  const cur = await captureSnapshot(BASE);
+  const snap = await captureSnapshot(BASE);
+  const cur = snap.res;
   const diffs = [];
   for (const [id, info] of Object.entries(base.sections)) {
     const lines = cur[id] || [];
+    if (info.css && sha(snap.css[id] || []) !== info.css) {
+      const refCss = path.join(FULL_DIR, `snapshot_${id}.css.txt`);
+      let det = 'estilos calculados diferentes';
+      fs.mkdirSync(FULL_DIR, { recursive: true });
+      fs.writeFileSync(path.join(FULL_DIR, `snapshot_${id}.css.atual.txt`), (snap.css[id] || []).join('\n'));
+      if (fs.existsSync(refCss)) {
+        const ref = fs.readFileSync(refCss, 'utf8').split('\n'), now = snap.css[id] || [];
+        const i = ref.findIndex((l, k) => l !== now[k]);
+        det += ` — 1º elemento divergente ${i}:\n      ref: ${(ref[i] || '∅').slice(0, 220)}\n      atual: ${(now[i] || '∅').slice(0, 220)}`;
+      }
+      diffs.push({ id: id + ' (css)', detail: det });
+    }
     if (sha(lines) === info.sha) continue;
     // primeira divergência (o retrato completo de referência fica em tests/.audio/ quando gerado localmente)
     let detail = `${lines.length} linhas (ref. ${info.lines})`;
@@ -125,9 +156,10 @@ if (isMain) {
       const snap = await captureSnapshot(BASE);
       const sections = {};
       fs.mkdirSync(FULL_DIR, { recursive: true });
-      for (const [id, lines] of Object.entries(snap)) {
-        sections[id] = { sha: sha(lines), lines: lines.length };
+      for (const [id, lines] of Object.entries(snap.res)) {
+        sections[id] = { sha: sha(lines), lines: lines.length, css: sha(snap.css[id] || []) };
         fs.writeFileSync(path.join(FULL_DIR, `snapshot_${id}.txt`), lines.join('\n'));
+        fs.writeFileSync(path.join(FULL_DIR, `snapshot_${id}.css.txt`), (snap.css[id] || []).join('\n'));
       }
       fs.mkdirSync(path.dirname(BASE_FILE), { recursive: true });
       fs.writeFileSync(BASE_FILE, JSON.stringify({ geradoEm: new Date().toISOString().slice(0, 10), sections }, null, 1) + '\n');

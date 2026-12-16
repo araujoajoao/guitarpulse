@@ -3,35 +3,43 @@
  "sections": {
   "menu": {
    "sha": "1c4a820683778d06",
-   "lines": 40
+   "lines": 40,
+   "css": "dd0fb33f929ce87d"
   },
   "cronograma": {
    "sha": "5774b2665f22a6e0",
-   "lines": 2999
+   "lines": 2999,
+   "css": "3d3c93ec8660506e"
   },
   "exercicios": {
    "sha": "41237588f6e4ef62",
-   "lines": 488
+   "lines": 488,
+   "css": "bab82f440020121e"
   },
   "repertorio": {
    "sha": "72d6982d5609461d",
-   "lines": 2128
+   "lines": 2128,
+   "css": "aafd16e8d6da4c72"
   },
   "iconic-riffs": {
    "sha": "58bb85ce986550cc",
-   "lines": 4541
+   "lines": 4541,
+   "css": "caf0e8591c27bb6c"
   },
   "guitar-teacher": {
    "sha": "fa96762e1b275e7a",
-   "lines": 508
+   "lines": 508,
+   "css": "481a6546b2ea2c28"
   },
   "jornada": {
    "sha": "095e1d00e317fe26",
-   "lines": 1444
+   "lines": 1444,
+   "css": "c5028e773489c1ab"
   },
   "treinador": {
    "sha": "c79f1245ca2b527b",
-   "lines": 699
+   "lines": 699,
+   "css": "a72c9658f2bef4c3"
   }
  }
 }
