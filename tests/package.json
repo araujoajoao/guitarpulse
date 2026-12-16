@@ -1,0 +1,13 @@
+{
+  "name": "guitarpulse-tests",
+  "private": true,
+  "type": "module",
+  "description": "Testes de ponta a ponta do GuitarPulse: escuta por microfone (áudio sintetizado) e interface.",
+  "scripts": {
+    "test": "node run-all.mjs",
+    "test:prod": "node run-all.mjs --url https://guitarpulse-smoky.vercel.app"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

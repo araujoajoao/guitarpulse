@@ -30,3 +30,7 @@ scripts/
 recordings/
 materials/
 docs/*.pdf
+
+# Testes: áudios gerados e dependências
+tests/.audio/
+tests/node_modules/

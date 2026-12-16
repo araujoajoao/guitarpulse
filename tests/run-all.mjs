@@ -1,0 +1,323 @@
+// GuitarPulse — bateria de testes de ponta a ponta (escuta por microfone + interface).
+//
+// Uso:
+//   cd tests && npm install && npx playwright install chromium
+//   python3 -m pip install -r requirements.txt
+//   node run-all.mjs                       # sobe um servidor local na raiz do projeto
+//   node run-all.mjs --url https://guitarpulse-smoky.vercel.app   # valida o site publicado
+//   node run-all.mjs --only notas,acordes  # roda só alguns grupos
+//
+// O "microfone" é um WAV sintetizado (tests/audio/generate.py) entregue ao Chromium como
+// dispositivo de captura falso. Cada grupo tem um critério de aprovação explícito.
+import { chromium } from 'playwright';
+import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import net from 'node:net';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '..');
+const AUDIO = path.join(HERE, '.audio');
+const args = process.argv.slice(2);
+const opt = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
+const ONLY = (opt('--only') || '').split(',').filter(Boolean);
+const PY = process.env.PYTHON || 'python3';
+const CONCURRENCY = +(opt('--jobs') || 4);
+
+// ---------------- preparação ----------------
+function generateAudio() {
+  if (fs.existsSync(path.join(AUDIO, 'ftuned_laptop.wav')) && !args.includes('--regen')) return;
+  console.log('• gerando áudios de teste…');
+  const r = spawnSync(PY, [path.join(HERE, 'audio', 'generate.py'), AUDIO], { stdio: 'inherit' });
+  if (r.status !== 0) { console.error('Falha ao gerar áudio (precisa de numpy e scipy: pip install -r tests/requirements.txt)'); process.exit(2); }
+}
+const freePort = () => new Promise(res => { const s = net.createServer(); s.listen(0, () => { const p = s.address().port; s.close(() => res(p)); }); });
+async function startServer() {
+  const port = await freePort();
+  const proc = spawn(PY, ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
+  for (let i = 0; i < 50; i++) {
+    try { const r = await fetch(`http://127.0.0.1:${port}/index.html`); if (r.ok) return { url: `http://127.0.0.1:${port}`, proc }; } catch (e) { /* subindo */ }
+    await new Promise(r => setTimeout(r, 100));
+  }
+  throw new Error('servidor local não subiu');
+}
+const truth = name => JSON.parse(fs.readFileSync(path.join(AUDIO, name), 'utf8'));
+
+// ---------------- navegador ----------------
+async function withPage(BASE, { wav, settings, loop = false }, fn) {
+  const a = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'];
+  if (wav) a.push(`--use-file-for-fake-audio-capture=${path.join(AUDIO, wav)}${loop ? '' : '%noloop'}`);
+  const browser = await chromium.launch({ args: a });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const errors = [];
+  page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 200)); });
+  page.on('dialog', d => { errors.push('dialog: ' + d.message()); d.dismiss(); });
+  if (settings) await page.addInitScript(s => localStorage.setItem('gp_journey_v1_settings', JSON.stringify(s)), settings);
+  await page.goto(BASE + '/index.html?t=' + Date.now(), { waitUntil: 'load' });
+  try { return await fn(page, errors); } finally { await browser.close(); }
+}
+
+// escuta "pura": registra eventos do StringListener; opcionalmente acompanha um gabarito como numa lição
+async function listen(BASE, wav, seconds, { chord = null, sequence = null } = {}) {
+  return withPage(BASE, { wav }, async (page, errors) => {
+    await page.evaluate(async ({ chord, sequence }) => {
+      window.__ev = [];
+      const GL = window.GPListener;
+      ['note', 'chord', 'reject'].forEach(k => GL.on(k, d => window.__ev.push({ k, t: d.t0 - window.__c0, d: { midi: d.midi, cents: d.cents, match: d.match, heard: d.heard, reason: d.reason } })));
+      await GL.start('test');
+      const ctx = GPAudio.getContext();
+      window.__c0 = ctx.currentTime;
+      if (chord) GL.expectChord(CHORDS.find(c => c.id === chord));
+      // como numa lição no Modo Ritmo: a nota esperada avança quando é tocada ou quando a janela dela passa
+      if (sequence) {
+        let i = 0;
+        const ok = (p, t) => p === t || (t < 52 && p === t + 12);
+        const set = () => { if (sequence[i]) GL.expectNote(sequence[i].midi, { legato: sequence[i].kind === 'legato' }); else GL.clearExpectation(); };
+        GL.on('note', d => { if (sequence[i] && ok(d.midi, sequence[i].midi)) { i++; set(); } });
+        set();
+        setInterval(() => {
+          const now = ctx.currentTime - window.__c0;
+          let moved = false;
+          while (sequence[i] && now > sequence[i].t + 0.35) { i++; moved = true; }
+          if (moved) set();
+        }, 10);
+      }
+    }, { chord, sequence });
+    await page.waitForTimeout(seconds * 1000);
+    const ev = await page.evaluate(() => window.__ev);
+    if (process.env.DUMP) fs.writeFileSync(path.join(AUDIO, `eventos_${wav}${chord ? '_' + chord : ''}.json`), JSON.stringify(ev));
+    return { ev, errors };
+  });
+}
+
+// ---------------- pontuação ----------------
+const matches = (played, target) => played === target || (target < 52 && played === target + 12);
+// Alinhamento de tempo: o "microfone falso" começa um pouco antes/depois do marco zero da página
+// (varia com a carga da máquina). Procura o deslocamento que mais casa eventos com o gabarito.
+function alignOffset(ev, gab, tol) {
+  const notes = ev.filter(e => e.k === 'note' || e.k === 'chord');
+  const ts = gab.filter(x => x.kind !== 'junk').map(x => x.t);
+  let best = 0, bestN = -1;
+  for (let off = -1.5; off <= 1.5; off += 0.005) {
+    let n = 0;
+    for (const t of ts) if (notes.some(e => Math.abs(e.t - off - t) < tol)) n++;
+    if (n > bestN || (n === bestN && Math.abs(off) < Math.abs(best))) { bestN = n; best = off; }
+  }
+  return best;
+}
+function scoreNotes(evRaw, gab, tol) {
+  const off = alignOffset(evRaw, gab, tol);
+  const ev = evRaw.map(e => Object.assign({}, e, { t: e.t - off }));
+  const notes = ev.filter(e => e.k === 'note');
+  const used = new Set();
+  const groups = {};
+  for (const tr of gab) {
+    if (tr.kind === 'junk') continue;
+    const g = groups[tr.label || 'notas'] = groups[tr.label || 'notas'] || { ok: 0, n: 0 };
+    g.n++;
+    let bi = -1, bd = 1e9;
+    // ligado (hammer-on/pull-off) é reconhecido pela troca de altura ~50 ms depois: janela maior
+    const tl = tr.kind === 'legato' ? Math.max(tol, 0.12) : tol;
+    notes.forEach((e, i) => { const d = Math.abs(e.t - tr.t); if (!used.has(i) && d < tl && d < bd) { bd = d; bi = i; } });
+    if (bi < 0) continue;
+    used.add(bi);
+    if (matches(notes[bi].d.midi, tr.midi)) g.ok++;
+  }
+  const fp = notes.filter((e, i) => !used.has(i)).length;
+  return { groups, fp };
+}
+
+const results = [];
+function check(group, name, ok, detail) {
+  results.push({ group, name, ok, detail });
+  console.log(`${ok ? '  ✓' : '  ✗'} [${group}] ${name}${detail ? ' — ' + detail : ''}`);
+}
+
+// ---------------- grupos de teste ----------------
+const GROUPS = {
+  async notas(BASE) {
+    for (const wav of ['notes.wav', 'notes_laptop.wav']) {
+      const { ev, errors } = await listen(BASE, wav, 21);
+      const s = scoreNotes(ev, truth('notes_truth.json'), 0.1);
+      const g = s.groups.notas;
+      check('notas', `${wav}: 11 notas reconhecidas`, g.ok === g.n, `${g.ok}/${g.n}`);
+      check('notas', `${wav}: voz, fala, palmas, clique, assobio, batida ignorados`, s.fp === 0, `${s.fp} falso(s) positivo(s)`);
+      check('notas', `${wav}: sem erros no console`, !errors.length, errors.join(' | '));
+    }
+  },
+  async acordes(BASE) {
+    const ids = ['e_min', 'a_min', 'e_maj', 'g_maj', 'c_maj', 'd_maj', 'd_min'];
+    for (const wav of ['chords.wav', 'chords_laptop.wav']) {
+      const gab = truth('chords_truth.json');
+      const runs = await pool(ids.map(id => () => listen(BASE, wav, 27, { chord: id }).then(r => [id, r])), CONCURRENCY);
+      let diag = 0, falseMatch = 0, junkAccepted = 0;
+      for (const [id, { ev }] of runs) {
+        for (const tr of gab) {
+          const near = ev.filter(e => e.k === 'chord' && Math.abs(e.t - tr.t) < 0.4);
+          if (tr.kind === 'junk') { junkAccepted += near.length; continue; }
+          const matched = near.some(e => e.d.match);
+          if (tr.id === id && matched) diag++;
+          if (tr.id !== id && matched) falseMatch++;
+        }
+      }
+      // acorde não reconhecido = o aluno bate de novo; acorde ERRADO aceito ensinaria errado (tolerância zero abaixo)
+      const minDiag = wav.includes('laptop') ? 5 : 6;
+      check('acordes', `${wav}: acorde esperado reconhecido (mín. ${minDiag}/7)`, diag >= minDiag, `${diag}/7`);
+      check('acordes', `${wav}: acorde diferente nunca aceito (42 combinações, inclui Em×E e D×Dm)`, falseMatch === 0, `${falseMatch} aceito(s) por engano`);
+      check('acordes', `${wav}: canto/palma/fala/batida não viram acorde`, junkAccepted === 0, `${junkAccepted}`);
+    }
+  },
+  async cordas(BASE) {
+    for (const wav of ['strings.wav', 'strings_laptop.wav']) {
+      const gab = truth('strings_truth.json');
+      const { ev } = await listen(BASE, wav, 40, { sequence: gab });
+      let ok = 0; const bad = [];
+      for (const x of gab) {
+        const hit = ev.some(e => e.k === 'note' && Math.abs(e.t - x.t) < 0.15 && matches(e.d.midi, x.midi));
+        const good = x.played !== x.midi ? !hit : hit;
+        if (good) ok++; else bad.push(x.label);
+      }
+      check('cordas', `${wav}: 6 cordas afinadas/desafinadas aceitas e casa 1 recusada`, ok === gab.length, `${ok}/${gab.length}${bad.length ? ' falhas: ' + bad.join(', ') : ''}`);
+    }
+  },
+  async ataques(BASE) {
+    const gab = truth('real_truth.json');
+    const { ev } = await listen(BASE, 'real.wav', 25, { sequence: gab });
+    const s = scoreNotes(ev, gab, 0.08);
+    const tot = Object.values(s.groups).reduce((a, g) => a + g.ok, 0), n = Object.values(s.groups).reduce((a, g) => a + g.n, 0);
+    check('ataques', 'clique de contato, corpo "abrindo" e polegar', tot >= n - 1, `${tot}/${n} (${Object.entries(s.groups).map(([k, g]) => `${k} ${g.ok}/${g.n}`).join(', ')})`);
+    check('ataques', 'sem falsos positivos', s.fp === 0, `${s.fp}`);
+  },
+  async dificeis(BASE) {
+    const gab = truth('hard_truth.json');
+    const [quiet, noisy] = await Promise.all(['hard.wav', 'hard_noisy.wav'].map(w => listen(BASE, w, 21, { sequence: gab })));
+    const q = scoreNotes(quiet.ev, gab, 0.06), n = scoreNotes(noisy.ev, gab, 0.06);
+    const fmt = s => Object.entries(s.groups).map(([k, g]) => `${k} ${g.ok}/${g.n}`).join(', ');
+    check('difíceis', 'ambiente silencioso: mínimos (suave 5/6, rápido 8/12, repetida 5/6, ligados 4/4)',
+      q.groups.suave.ok >= 5 && q.groups.rapido.ok >= 8 && q.groups.repetida.ok >= 5 && q.groups.legato.ok >= 4, fmt(q));
+    check('difíceis', 'com TV ligada: mínimos (rápido 8/12, repetida 5/6, ligados 3/4)',
+      n.groups.rapido.ok >= 8 && n.groups.repetida.ok >= 5 && n.groups.legato.ok >= 3, fmt(n));
+    check('difíceis', 'zero falsos positivos (inclusive com TV ligada)', q.fp === 0 && n.fp === 0, `silencioso ${q.fp}, TV ${n.fp}`);
+  },
+  async interface(BASE) {
+    await withPage(BASE, {}, async (page, errors) => {
+      const r = await page.evaluate(async () => {
+        const missing = [];
+        document.querySelectorAll('[onclick]').forEach(el => {
+          const m = el.getAttribute('onclick').match(/^\s*([a-zA-Z_$][\w$]*)(?:\.([a-zA-Z_$][\w$]*))?\s*\(/);
+          if (!m) return;
+          const o = window[m[1]];
+          if (m[2] ? !(o && typeof o[m[2]] === 'function') : typeof o !== 'function') missing.push(m[0]);
+        });
+        for (const id of ['cronograma', 'exercicios', 'repertorio', 'iconic-riffs', 'jornada', 'guitar-teacher', 'treinador']) { showTab(id); await new Promise(r => setTimeout(r, 120)); }
+        showTab('jornada');
+        const lib = GPTabLibrary.build();
+        return { missing: [...new Set(missing)], lib: lib.length, tuned: lib.filter(l => l.tuning).length, units: document.querySelectorAll('#journey-root .jr-unit').length };
+      });
+      check('interface', 'todos os botões apontam para funções existentes', !r.missing.length, r.missing.join(', '));
+      check('interface', 'biblioteca de agilidade com as tablaturas do site', r.lib >= 100, `${r.lib} lições, ${r.tuned} em afinação alternativa`);
+      check('interface', 'Jornada: 4 unidades + seção de agilidade', r.units >= 5, `${r.units}`);
+      // lição completa no modo "sem instrumento"
+      await page.evaluate(() => { localStorage.removeItem('gp_journey_v1'); journeySetInput('tap'); journeyOpenLesson('u1-l1'); journeySetSpeed(100); journeyStart('wait'); });
+      await page.waitForTimeout(4700);
+      for (let i = 0; i < 10; i++) { await page.keyboard.press('Space'); await page.waitForTimeout(i === 0 ? 300 : 1100); }
+      await page.waitForTimeout(2500);
+      const prog = await page.evaluate(() => JSON.parse(localStorage.getItem('gp_journey_v1') || '{}'));
+      check('interface', 'lição concluída salva estrelas, XP e sequência', (prog.stars || {})['u1-l1'] === 2 && prog.xp > 0 && prog.streak === 1, JSON.stringify({ stars: prog.stars, xp: prog.xp, streak: prog.streak }));
+      // tablatura com double stops e afinação alternativa abrem sem erro; atalho do Professor abre a Jornada
+      await page.evaluate(() => {
+        const L = GPTabLibrary.build();
+        journeyOpenLesson(L.find(l => l.events.some(e => e.type === 'chord')).id);
+        journeyOpenLesson(L.find(l => l.tuning).id);
+        showTab('guitar-teacher'); guitarTeacher.openInJourney();
+      });
+      const active = await page.evaluate(() => document.querySelector('section.card.active').id);
+      check('interface', 'atalho "Treinar na Pista" do Professor abre a aba Jornada', active === 'jornada', active);
+      check('interface', 'sem erros no console', !errors.length, errors.join(' | '));
+    });
+  },
+  async fluxos(BASE) {
+    const mic = { input: 'mic', speed: 100, calibrated: true };
+    const runs = await pool([
+      () => withPage(BASE, { wav: 'lesson_u1l1.wav', settings: mic }, async (page, errors) => {
+        await page.evaluate(() => { localStorage.removeItem('gp_journey_v1'); showTab('jornada'); journeyOpenLesson('u1-l1'); journeyStart('wait'); });
+        await page.waitForTimeout(22000);
+        const res = await page.evaluate(() => (document.querySelector('.jr-result') || {}).innerText || '');
+        return ['Jornada: lição "Cordas graves" pelo microfone com voz e palma no meio', /100%/.test(res), res.replace(/\s+/g, ' ').slice(0, 90), errors];
+      }),
+      () => withPage(BASE, { wav: 'sna.wav', settings: mic }, async (page, errors) => {
+        await page.evaluate(() => { showTab('jornada'); const l = GPTabLibrary.build().find(x => /Seven Nation/.test(x.title) && x.source === 'cronograma'); journeyOpenLesson(l.id); journeyStart('wait'); });
+        await page.waitForTimeout(21000);
+        const res = await page.evaluate(() => (document.querySelector('.jr-result') || {}).innerText || '');
+        return ['Agilidade: tablatura Seven Nation Army pelo microfone', /100%/.test(res), res.replace(/\s+/g, ' ').slice(0, 90), errors];
+      }),
+      () => withPage(BASE, { wav: 'chords.wav' }, async (page, errors) => {
+        const log = [];
+        await page.exposeFunction('__log', s => log.push(s));
+        await page.evaluate(async () => {
+          showTab('treinador'); selectChord('e_min'); setDetectionMode('strum'); await toggleListening();
+          const el = document.querySelector('#status-banner'); let last = '';
+          setInterval(() => { const t = el.textContent; if (t !== last) { last = t; window.__log(t); } }, 50);
+        });
+        await page.waitForTimeout(7000);
+        const all = log.join(' | ');
+        return ['Laboratório: Em reconhecido e Am identificado como "parece Am"', /perfeição/.test(all) && /parece Am/.test(all), '', errors];
+      }),
+      () => withPage(BASE, { wav: 'notes.wav' }, async (page, errors) => {
+        const log = [];
+        await page.exposeFunction('__tlog', s => log.push(s));
+        await page.evaluate(async () => {
+          showTab('guitar-teacher'); selectRiffTab(0, document.querySelector('.riff-pill')); await guitarTeacher.toggleMicrophone();
+          const el = document.querySelector('#teacher-speech-bubble'); let last = '';
+          setInterval(() => { const t = el.textContent.replace(/\s+/g, ' '); if (t !== last) { last = t; window.__tlog(t); } }, 50);
+        });
+        await page.waitForTimeout(5000);
+        // riff 1 começa com Mi grave (E2) e depois Si (B2); o áudio toca E2, A2, D3, G3…
+        const hit = log.some(t => /Excelente/.test(t) && /E2/.test(t));
+        const wrongCaught = log.some(t => /Atenção/.test(t) && /A2/.test(t));
+        return ['Professor Virtual: acerto (E2) e erro (A2 no lugar de B2) avaliados pelo microfone', hit && wrongCaught, log.slice(1, 3).join(' / ').slice(0, 140), errors];
+      }),
+      () => withPage(BASE, { wav: 'ftuned_laptop.wav' }, async (page, errors) => {
+        await page.evaluate(() => { showTab('jornada'); journeyOpenTuner(); });
+        await page.waitForTimeout(6500);
+        const txt = await page.evaluate(() => document.querySelector('#tn-note').textContent + ' ' + document.querySelector('#tn-cents').textContent);
+        return ['Afinador: Mi grave afinada em Fá mostra ~+100¢ e "afrouxe"', /Mi \(E2\)/.test(txt) && /\+9\d|\+10\d/.test(txt) && /afrouxe/.test(txt), txt.replace(/\s+/g, ' '), errors];
+      }),
+    ], CONCURRENCY);
+    for (const [name, ok, detail, errors] of runs) {
+      check('fluxos', name, ok, detail);
+      if (errors.length) check('fluxos', name + ' — sem erros no console', false, errors.join(' | '));
+    }
+  }
+};
+
+async function pool(tasks, n) {
+  const out = new Array(tasks.length);
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, tasks.length) }, async () => {
+    while (i < tasks.length) { const k = i++; out[k] = await tasks[k](); }
+  }));
+  return out;
+}
+
+// ---------------- execução ----------------
+generateAudio();
+let server = null;
+let BASE = opt('--url');
+if (!BASE) { server = await startServer(); BASE = server.url; }
+BASE = BASE.replace(/\/$/, '');
+console.log(`• testando ${BASE}\n`);
+const names = Object.keys(GROUPS).filter(n => !ONLY.length || ONLY.includes(n));
+const t0 = Date.now();
+try {
+  // grupos independentes em paralelo (cada navegador tem seu próprio "microfone")
+  await pool(names.map(n => () => GROUPS[n](BASE).catch(e => check(n, 'execução', false, e.message))), Math.max(1, Math.floor(CONCURRENCY / 2)));
+} finally {
+  if (server) server.proc.kill();
+}
+const failed = results.filter(r => !r.ok);
+console.log(`\n${results.length - failed.length}/${results.length} verificações aprovadas em ${Math.round((Date.now() - t0) / 1000)}s`);
+if (failed.length) { console.log('Falhas:'); failed.forEach(f => console.log(`  ✗ [${f.group}] ${f.name} — ${f.detail}`)); }
+process.exit(failed.length ? 1 : 0);
