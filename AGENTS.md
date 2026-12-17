@@ -30,3 +30,7 @@ Sempre que for adicionada, editada ou postada qualquer nova música, riff ou tab
 - O "login" é por **perfis locais** (`js/profile.js`, carregado logo após `js/actions.js`): o progresso do perfil ativo fica nas chaves normais do `localStorage` e o dos demais em `gp_profile_<id>`. Toda chave nova de **progresso do aluno** entra em `PROFILE_KEYS`; configurações do aparelho (microfone, entrada) não.
 - Atividades relevantes vão para o histórico com `GPHistory.log(tipo, {id, title, ...})` (ou `GPHistory.once` para no máximo uma por dia) e ganham um texto em `EVENT_VIEW` (aba Perfil).
 
+## 3. Estilo visual
+- Tema "escuro sóbrio" em `css/theme.css` (carregado por último): fundo grafite liso, linhas finas, cantos de 4px, um azul de destaque (`#009AFF`), títulos em Newsreader (serifa) e texto em Inter. Nada de vidro fosco, brilho ou gradiente decorativo; brilho só como sinal (batida do metrônomo, afinador, nota atual).
+- Cada aba tem `data-label` no cabeçalho ("01 — Cronograma") e segue o modelo lista → item aberto (classes `sg-*` de `css/study.css`).
+

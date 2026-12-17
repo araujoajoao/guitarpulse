@@ -132,6 +132,7 @@ Um único motor (`js/string-listener.js`) atende Jornada, Laboratório e Profess
 | `data/journey-lessons.js` | Currículo da Jornada (4 unidades, 16 lições) |
 | `data/exercises.js` | Os 7 exercícios: categoria, nível, duração, BPM inicial e meta, tablatura, Regra de Ouro e os 4 eixos |
 | `js/songs.js` · `js/exercises.js` · `css/study.css` | Abas Músicas, Exercícios e Professor: lista, filtros, progresso e a tela de estudo de cada item |
+| `js/crono-ui.js` · `js/crono-engine.js` | Cronograma: lista dos 5 dias e dia aberto (roteiro das etapas); progresso, modo e Desafio de 1 Minuto |
 | `js/teacher-ui.js` · `js/guitar-teacher-engine.js` | Professor Virtual: lista de riffs e riff aberto (roteiro, treino nota a nota, monitor e 4 eixos) |
 | `js/profile.js` · `css/profile.css` | Perfis locais ("login"), troca do progresso por perfil, histórico (`GPHistory`) e a aba Perfil |
 | `js/content-render.js` | Preenche os `<pre data-tab>` do Cronograma a partir de `data/tabs.js` |
@@ -140,6 +141,7 @@ Um único motor (`js/string-listener.js`) atende Jornada, Laboratório e Profess
 | `js/string-listener.js` · `js/listener-worklet.js` · `js/listener-rules.js` | Escuta por microfone (só cordas), medição no processo de áudio e regras de decisão |
 | `js/journey-engine.js` · `js/tab-library.js` | Jornada e Treino de Agilidade |
 | `js/trainer-engine.js` · `js/guitar-teacher-engine.js` · `js/crono-engine.js` · `js/main.js` | Laboratório, Professor, Cronograma e navegação/metrônomo |
+| `css/theme.css` | Tema "escuro sóbrio" (inspirado no Atlas by Vaonis): títulos serifados, superfícies lisas, cantos de 4px e azul `#009AFF`; carregado por último |
 | `css/tokens.css` · `css/content.css` | Cores e medidas (fonte única) e as classes dos estilos que se repetiam inline |
 | `tests/` | Bateria de ponta a ponta e retrato do conteúdo |
 

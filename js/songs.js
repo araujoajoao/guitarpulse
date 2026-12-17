@@ -14,7 +14,8 @@ const SONGS = (window.GP_DATA && window.GP_DATA.songs) || [];
 const TABS = (window.GP_DATA && window.GP_DATA.tabs) || {};
 const STORE = 'gp_songs_v1';
 const OLD_MASTERY = 'guitarpulse_riffs_mastery_v1';
-const LEVELS = [['easy', '🟢 Iniciante'], ['normal', '🟡 Intermediário'], ['hard', '🔴 Avançado']];
+// o nível aparece com um ponto de cor (css: .lvl-dot)
+const LEVELS = [['easy', '<i class="lvl-dot easy"></i>Iniciante'], ['normal', '<i class="lvl-dot normal"></i>Intermediário'], ['hard', '<i class="lvl-dot hard"></i>Avançado']];
 const LEVEL_NAME = { easy: 'Iniciante', normal: 'Intermediário', hard: 'Avançado' };
 const STATUS = {
   none: { label: 'Para aprender', icon: 'fa-regular fa-circle' },

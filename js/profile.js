@@ -151,7 +151,7 @@ function renderNav() {
   const p = active();
   const el = document.getElementById('nav-profile');
   if (!el) return;
-  el.innerHTML = p ? `${avatar(p)} <span class="pf-nav-name">${esc(p.name)}</span>` : '<i class="fa-solid fa-user"></i> Entrar';
+  el.innerHTML = p ? `${avatar(p)}<span class="pf-nav-name">${esc(p.name)}</span>` : '<i class="fa-solid fa-user"></i><span>Entrar</span>';
 }
 
 // ---------------- aba Perfil ----------------

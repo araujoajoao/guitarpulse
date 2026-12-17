@@ -1,7 +1,7 @@
 /**
  * GuitarPulse - CronoEngine (Sistema Interativo de Progresso e Gamificação)
  * Gerenciamento de Checklist, Desafio de 1 Minuto (JustinGuitar), Modos Express/Completo
- * e Deep Linking para Treinador, Guitar Teacher e Metrônomo.
+ * e Deep Linking para Treinador, Professor Virtual e Metrônomo.
  */
 
 (function () {
@@ -328,6 +328,7 @@
             const recEl = document.getElementById(`record-day-${dayNum}`);
             if (recEl) recEl.textContent = `${finalScore} trocas/min (NOVO RECORDE!)`;
         }
+        document.dispatchEvent(new CustomEvent('gp:crono'));
         if (window.GPHistory) window.GPHistory.log('challenge', { id: 'challenge-' + dayNum, day: dayNum, score: finalScore, record: isNewRecord || undefined });
 
         const tapBtn = document.getElementById(`btn-tap-day-${dayNum}`);
@@ -377,7 +378,7 @@
     }
 
     // ==========================================================================
-    // Deep Linking: Conexão Direta com Treinador, Guitar Teacher e Metrônomo
+    // Deep Linking: Conexão Direta com Treinador, Professor Virtual e Metrônomo
     // ==========================================================================
 
     ACTIONS.openChordInTrainer = function (chordName) {
@@ -491,6 +492,19 @@
 
     // toasts também usados por outros módulos (ex.: Músicas)
     window.showCronoToast = showCronoToast;
+
+    // estado para a interface da aba (js/crono-ui.js); 'gp:crono' avisa cada mudança
+    window.GPCrono = {
+        steps: DAY_STEPS,
+        done: id => !!progress[id],
+        record: d => records[d] || 0,
+        mode: () => currentMode
+    };
+    const notify = () => document.dispatchEvent(new CustomEvent('gp:crono'));
+    ['toggleCronoStep', 'setCronoMode', 'resetAllCronoProgress'].forEach(k => {
+        const fn = ACTIONS[k];
+        ACTIONS[k] = function (...a) { const r = fn.apply(this, a); notify(); return r; };
+    });
 
     window.GPActions.register(ACTIONS);
 

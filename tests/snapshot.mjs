@@ -27,6 +27,8 @@ export async function captureSnapshot(BASE) {
   // perfil fixo (o site pede "Quem está tocando?"): o retrato não depende de quem testa
   await page.addInitScript(() => { localStorage.setItem('gp_profiles_v1', JSON.stringify({ active: 'ptest', list: [{ id: 'ptest', name: 'Teste', color: '#007aff', created: 0 }] })); });
   await page.goto(BASE + '/index.html?snap=' + Date.now(), { waitUntil: 'load' });
+  // espera as fontes da web (títulos em Newsreader): medidas antes disso variam por frações de pixel
+  await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(400);
   const data = await page.evaluate(() => {
     // ação normalizada: nome + argumentos (strings com aspas duplas, `this` → $el, sem espaços)

@@ -15,7 +15,7 @@
     <link rel="shortcut icon" href="favicon.ico">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Fira+Code:wght@400;600&family=Great+Vibes&family=Allura&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Fira+Code:wght@400;600&family=Great+Vibes&family=Allura&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/styles.css">
@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="css/journey.css">
     <link rel="stylesheet" href="css/study.css">
     <link rel="stylesheet" href="css/profile.css">
+    <link rel="stylesheet" href="css/theme.css">
     <link rel="stylesheet" href="css/cronograma.css">
     <link rel="stylesheet" href="css/content.css">
 </head>
@@ -39,13 +40,13 @@
                     style="font-family: 'Great Vibes', 'Allura', cursive; font-size: 28px; font-weight: 400; letter-spacing: 0.5px; line-height: 1; margin-top: -2px; color: #ffffff; text-shadow: 0 0 12px rgba(0, 122, 255, 0.45);">GuitarPulse</span>
             </a>
             <div class="nav-links">
-                <a class="nav-link active" data-action="showTab" data-args='["cronograma"]'>Cronograma</a>
-                <a class="nav-link" data-action="showTab" data-args='["exercicios"]'><i class="fa-solid fa-dumbbell"></i> Exercícios</a>
-                <a class="nav-link" data-action="showTab" data-args='["musicas"]'><i class="fa-solid fa-compact-disc"></i> Músicas</a>
-                <a class="nav-link" data-action="showTab" data-args='["jornada"]'><i class="fa-solid fa-route"></i> Jornada</a>
-                <a class="nav-link" data-action="showTab" data-args='["guitar-teacher"]'><i class="fa-solid fa-chalkboard-user"></i> Guitar Teacher</a>
-                <a class="nav-link" data-action="showTab" data-args='["treinador"]'><i class="fa-solid fa-guitar"></i> Treinador</a>
-                <a class="nav-link nav-profile" id="nav-profile" data-action="showTab" data-args='["perfil"]' title="Seu perfil e histórico"><i class="fa-solid fa-user"></i> Perfil</a>
+                <a class="nav-link active" data-action="showTab" data-args='["cronograma"]'><i class="fa-solid fa-calendar-days"></i><span>Cronograma</span></a>
+                <a class="nav-link" data-action="showTab" data-args='["exercicios"]'><i class="fa-solid fa-dumbbell"></i><span>Exercícios</span></a>
+                <a class="nav-link" data-action="showTab" data-args='["musicas"]'><i class="fa-solid fa-compact-disc"></i><span>Músicas</span></a>
+                <a class="nav-link" data-action="showTab" data-args='["jornada"]'><i class="fa-solid fa-route"></i><span>Jornada</span></a>
+                <a class="nav-link" data-action="showTab" data-args='["guitar-teacher"]'><i class="fa-solid fa-chalkboard-user"></i><span>Professor</span></a>
+                <a class="nav-link" data-action="showTab" data-args='["treinador"]'><i class="fa-solid fa-guitar"></i><span>Treinador</span></a>
+                <a class="nav-link nav-profile" id="nav-profile" data-action="showTab" data-args='["perfil"]' title="Seu perfil e histórico"><i class="fa-solid fa-user"></i><span>Perfil</span></a>
             </div>
         </div>
     </header>
@@ -53,68 +54,23 @@
         <!-- Módulo: Cronograma de Estudos -->
                 <!-- Módulo: Cronograma de Estudos Interativo -->
         <section id="cronograma" class="card active">
-            <header class="card-header">
-                <h1><i class="fa-solid fa-graduation-cap gp-ic-primary"></i> Cronograma de Estudos Interativo</h1>
+            <header class="card-header" data-label="01 — Cronograma">
+                <h1><i class="fa-solid fa-graduation-cap gp-ic-primary"></i> Cronograma de Estudos</h1>
                 <p>Trilha de prática deliberada baseada nas maiores referências mundiais (JustinGuitar & Berklee). O segredo da evolução é a constância com metas claras.</p>
-                
-                <!-- HUD Superior de Progresso do Curso -->
-                <div class="crono-hud">
-                    <div class="crono-hud-header">
-                        <div class="crono-hud-title">
-                            <i class="fa-solid fa-chart-line" style="font-size: 1.4rem; color: #38bdf8;"></i>
-                            <div>
-                                <h2>Painel Geral de Evolução</h2>
-                                <span>Acompanhe seu avanço em tempo real salvo no navegador</span>
-                            </div>
-                        </div>
-                        <div class="crono-mode-selector">
-                            <button class="crono-mode-btn" data-mode="express" data-action="setCronoMode" data-args='["express"]' title="Rotina rápida para dias corridos (15 a 20 minutos)">
-                                <i class="fa-solid fa-bolt gp-ic-amber"></i> Modo Express (15-20 min)
-                            </button>
-                            <button class="crono-mode-btn active" data-mode="full" data-action="setCronoMode" data-args='["full"]' title="Rotina completa de desenvolvimento muscular e harmonia (40 a 50 minutos)">
-                                <i class="fa-solid fa-bullseye gp-ic-sky"></i> Modo Completo (40-50 min)
-                            </button>
-                        </div>
-                    </div>
-                    <div class="crono-progress-wrap">
-                        <div class="crono-progress-fill" id="crono-global-bar" style="width: 0%;"></div>
-                    </div>
-                    <div class="crono-progress-stats">
-                        <span id="crono-global-text"><strong>0%</strong> concluído (0 de 25 etapas)</span>
-                        <span id="crono-global-days"><strong>0</strong> de 5 dias concluídos</span>
-                    </div>
-                </div>
-
-                <!-- Botões de Navegação dos 5 Dias de Estudo -->
-                <div class="crono-days-nav">
-                    <button class="crono-btn active" data-action="showCrono" data-args='["1"]' id="btn-crono-1">
-                        <i class="fa-solid fa-fire"></i> Dia 1: Fundamentos & Mi <span class="crono-btn-badge" id="badge-crono-1">0/5</span>
-                    </button>
-                    <button class="crono-btn" data-action="showCrono" data-args='["2"]' id="btn-crono-2">
-                        <i class="fa-solid fa-arrow-up-right-dots"></i> Dia 2: Pulo & Acordes Lá <span class="crono-btn-badge" id="badge-crono-2">0/5</span>
-                    </button>
-                    <button class="crono-btn" data-action="showCrono" data-args='["3"]' id="btn-crono-3">
-                        <i class="fa-solid fa-hand"></i> Dia 3: 4 Dedos & Ré <span class="crono-btn-badge" id="badge-crono-3">0/5</span>
-                    </button>
-                    <button class="crono-btn" data-action="showCrono" data-args='["4"]' id="btn-crono-4">
-                        <i class="fa-solid fa-star"></i> Dia 4: Dó, Sol & Salto <span class="crono-btn-badge" id="badge-crono-4">0/5</span>
-                    </button>
-                    <button class="crono-btn" data-action="showCrono" data-args='["5"]' id="btn-crono-5">
-                        <i class="fa-solid fa-guitar"></i> Dia 5: Blues & Groove <span class="crono-btn-badge" id="badge-crono-5">0/5</span>
-                    </button>
-                </div>
-                <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
-                    <button data-action="resetAllCronoProgress" style="background: transparent; border: none; color: var(--text-muted); font-size: 11.5px; cursor: pointer; text-decoration: underline;">
-                        <i class="fa-solid fa-rotate-right"></i> Resetar Progresso
-                    </button>
-                </div>
             </header>
 
-            <div class="info-box">
-                <h3><i class="fa-solid fa-lightbulb"></i> Dica de Ouro das Maiores Referências</h3>
-                <p>Estudar 20 a 30 minutos <strong>todos os dias com constância e metas claras</strong> gera um desenvolvimento neural e muscular até 10x superior a estudar 3 horas em um único dia. <strong>Use sempre o metrônomo e teste os acordes no Treinador!</strong></p>
-            </div>
+            <div id="crono-root">
+                <div id="crono-list-view">
+                    <div id="crono-list-body"></div>
+                    <div class="info-box">
+                        <h3><i class="fa-solid fa-lightbulb"></i> Dica de Ouro das Maiores Referências</h3>
+                        <p>Estudar 20 a 30 minutos <strong>todos os dias com constância e metas claras</strong> gera um desenvolvimento neural e muscular até 10x superior a estudar 3 horas em um único dia. <strong>Use sempre o metrônomo e teste os acordes no Treinador!</strong></p>
+                    </div>
+                    <p class="crono-reset-row"><button type="button" class="sg-link" data-action="resetAllCronoProgress"><i class="fa-solid fa-rotate-right"></i> Recomeçar o cronograma</button></p>
+                </div>
 
+                <div id="crono-detail-view" hidden>
+                    <div id="crono-detail-head"></div>
 
             <!-- DIA 1: Fundamentos & Acordes de Mi -->
             <div id="crono-1" class="crono-view" style="display: block;">
@@ -1695,11 +1651,13 @@ B  -> C  (Sem # natural!)</pre>
                 </article>
             </div>
 
+                </div>
+            </div>
         </section>
 
         <!-- Módulo: Exercícios técnicos — js/exercises.js + data/exercises.js -->
         <section id="exercicios" class="card">
-            <header class="card-header">
+            <header class="card-header" data-label="02 — Exercícios">
                 <h1><i class="fa-solid fa-dumbbell gp-ic-primary"></i> Exercícios Técnicos</h1>
                 <p>Treino diário para sincronia, velocidade limpa, força nos dedos e trocas de acordes. Faça o treino de hoje no seu ritmo: cada exercício tem roteiro, metrônomo e a pista da Jornada.</p>
             </header>
@@ -1716,7 +1674,7 @@ B  -> C  (Sem # natural!)</pre>
 
         <!-- Módulo: Músicas (antigos Repertório + Iconic Riffs) — js/songs.js + data/songs.js -->
         <section id="musicas" class="card">
-            <header class="card-header">
+            <header class="card-header" data-label="03 — Músicas">
                 <h1><i class="fa-solid fa-compact-disc gp-ic-primary"></i> Músicas</h1>
                 <p>Clássicos do riff mais simples ao mais desafiador. Escolha uma música, estude no seu ritmo — tablatura, metrônomo e a pista da Jornada no mesmo lugar — e marque seu progresso.</p>
             </header>
@@ -1733,7 +1691,7 @@ B  -> C  (Sem # natural!)</pre>
 
         <!-- Módulo: Perfil e histórico do aluno — js/profile.js -->
         <section id="perfil" class="card">
-            <header class="card-header">
+            <header class="card-header" data-label="Perfil">
                 <h1><i class="fa-solid fa-user gp-ic-primary"></i> Seu Perfil</h1>
                 <p>Seu histórico de estudo: dias seguidos, lições, músicas, exercícios e tudo o que você praticou.</p>
             </header>
@@ -1766,7 +1724,7 @@ B  -> C  (Sem # natural!)</pre>
 
         <!-- Módulo: Professor Virtual — treino nota a nota (js/guitar-teacher-engine.js + js/teacher-ui.js) -->
         <section id="guitar-teacher" class="card">
-            <header class="card-header">
+            <header class="card-header" data-label="05 — Professor">
                 <h1><i class="fa-solid fa-chalkboard-user gp-ic-primary"></i> Professor Virtual</h1>
                 <p>Riffs nota a nota: o professor mostra a próxima nota no braço e confere cada uma pelo microfone ou pela guitarra MIDI, com dica de dedo e afinação.</p>
             </header>
@@ -1857,7 +1815,7 @@ B  -> C  (Sem # natural!)</pre>
         <!-- Módulo: Treinador & Afinador de Acordes -->
         <!-- Módulo: Jornada (aulas guiadas, pista de notas, treino de agilidade com todas as tablaturas) -->
         <section id="jornada" class="card">
-            <header class="card-header">
+            <header class="card-header" data-label="04 — Jornada">
                 <h1><i class="fa-solid fa-route gp-ic-primary"></i> Jornada GuitarPulse</h1>
                 <p>Aulas guiadas com a pista de notas que escuta o seu violão, estrelas, sequência diária e o <strong>Treino de Agilidade</strong> com todas as tablaturas do site.</p>
             </header>
@@ -1866,7 +1824,7 @@ B  -> C  (Sem # natural!)</pre>
 
         <section id="treinador" class="card">
   <div class="trainer-view active" id="trainer-lab">
-  <header class="app-header">
+  <header class="app-header" data-label="06 — Treinador">
     <div class="title-area">
       <h1><i class="fa-solid fa-guitar gp-ic-primary"></i> Treinador & Afinador de Acordes</h1>
       <p>Prática interativa de digitação, escuta sintetizada e detecção em tempo real via microfone</p>
@@ -2046,6 +2004,7 @@ B  -> C  (Sem # natural!)</pre>
     <script src="js/tab-library.js"></script>
     <script src="js/journey-engine.js"></script>
     <script src="js/crono-engine.js"></script>
+    <script src="js/crono-ui.js"></script>
     <script src="js/songs.js"></script>
     <script src="js/exercises.js"></script>
     <script src="js/teacher-ui.js"></script>

@@ -541,7 +541,14 @@ const GROUPS = {
       const introTitle = await page.evaluate(() => (document.querySelector('#journey-root .jr-intro-main h2') || {}).textContent || '');
       // ações do Cronograma, Exercícios e Riffs (registradas em GPActions pelo crono-engine), com cliques reais
       await page.evaluate(() => { localStorage.removeItem('guitarpulse_crono_progress_v1'); localStorage.removeItem('gp_exercises_v1'); localStorage.removeItem('gp_songs_v1'); localStorage.removeItem('gp_history_v1'); showTab('cronograma'); });
+      // Cronograma: lista → Dia 1 (clique no cartão) → concluir a 1ª etapa; o roteiro do dia marca a etapa
+      await page.click('#crono-card-1');
       await page.click('#crono-1 [data-action="toggleCronoStep"]');
+      const route = await page.evaluate(() => document.querySelectorAll('#crono-detail-head .crono-route li.is-done').length);
+      await page.click('#crono-detail-head .sg-back');
+      const cronoList = await page.evaluate(() => document.getElementById('crono-done-count').textContent);
+      check('interface', 'Cronograma: dia aberto pela lista, etapa concluída aparece no roteiro e no progresso da lista',
+        route === 1 && /^1 de 25/.test(cronoList), `roteiro ${route} concluída(s), lista "${cronoList}"`);
       await page.click('.nav-link[data-action="showTab"][data-args=\'["exercicios"]\']');
       await page.click('#ex-card-ex-1');
       await page.click('#ex-detail-body .sg-today');
@@ -555,7 +562,7 @@ const GROUPS = {
       await page.click('#songs-detail-body .sg-back');
       const mastery = await page.evaluate(() => document.querySelector('#songs-mastered-count').textContent);
       const saved = await page.evaluate(() => ({ crono: localStorage.getItem('guitarpulse_crono_progress_v1'), ex: localStorage.getItem('gp_exercises_v1'), hist: GPHistory.all().map(e => e.type) }));
-      await page.evaluate(() => showTab('cronograma'));
+      await page.evaluate(() => { showTab('cronograma'); GPCronoUI.open(1); });
       await page.click('#crono-1 [data-action="openChordInTrainer"]');
       const afterChord = await page.evaluate(() => document.querySelector('section.card.active').id);
       check('interface', 'cliques reais: etapa do Cronograma, exercício do dia, música dominada e acorde no Laboratório',

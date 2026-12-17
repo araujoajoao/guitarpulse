@@ -87,15 +87,9 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+// abre um dia do Cronograma (js/crono-ui.js)
 function showCrono(dia) {
-    document.querySelectorAll('.crono-view').forEach(view => view.style.display = 'none');
-    document.querySelectorAll('.crono-btn').forEach(btn => {
-        btn.classList.remove('active');
-        btn.style.background = '';
-        btn.style.color = '';
-    });
-    document.getElementById('crono-' + dia).style.display = 'block';
-    document.getElementById('btn-crono-' + dia).classList.add('active');
+    if (window.GPCronoUI) window.GPCronoUI.open(dia);
 }
 
 // Metrônomo com Web Audio API

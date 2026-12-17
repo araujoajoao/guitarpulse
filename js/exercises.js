@@ -15,7 +15,7 @@ const CATS = D.exerciseCategories || {};
 const TABS = D.tabs || {};
 const STORE = 'gp_exercises_v1';
 const MODE_KEY = 'guitarpulse_crono_mode_v1';
-const LEVEL = { easy: '🟢 Iniciante', normal: '🟡 Intermediário', hard: '🔴 Avançado' };
+const LEVEL = { easy: '<i class="lvl-dot easy"></i>Iniciante', normal: '<i class="lvl-dot normal"></i>Intermediário', hard: '<i class="lvl-dot hard"></i>Avançado' };
 
 const act = (name, ...args) => window.GPActions.attrs(name, ...args);
 const actOn = (ev, name, ...args) => window.GPActions.attrsOn(ev, name, ...args);
