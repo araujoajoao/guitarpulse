@@ -1,0 +1,78 @@
+# Regra de contribuição (CONTRIBUTING.md): toda mudança na develop e na main passa por aqui.
+name: validacao
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  validacao:
+    name: validacao
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Sintaxe dos scripts e dos dados
+        run: for f in js/*.js data/*.js; do node --check "$f" || exit 1; done
+
+      - name: Acordes conferidos casa a casa
+        run: node tests/check-chords.cjs
+
+      - name: Sem handlers inline (controles usam data-action)
+        run: |
+          if grep -nE ' on(click|input|change)=' index.html; then
+            echo "::error::Use data-action/data-args (js/actions.js) em vez de handlers inline."; exit 1
+          fi
+
+      - name: Mensagens de commit (Conventional Commits)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then RANGE="$PR_BASE..$PR_HEAD";
+          elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then RANGE="$AFTER -1";
+          else RANGE="$BEFORE..$AFTER"; fi
+          RE='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: .+'
+          bad=0
+          while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            subject="${line#* }"
+            case "$subject" in "Merge "*|"Revert "*) continue;; esac
+            if ! printf '%s' "$subject" | grep -qE "$RE"; then
+              echo "::error::Commit fora do padrão: $line"; bad=1
+            fi
+          done < <(git log --no-merges --format='%h %s' $RANGE)
+          [ "$bad" = 0 ] && echo "Commits no padrão Conventional Commits."
+          exit $bad
+
+  politica-de-branch:
+    name: politica-de-branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: A main só recebe a develop
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          HEAD: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$EVENT" = "pull_request" ] && [ "$BASE" = "main" ]; then
+            if [ "$HEAD" != "develop" ] || [ "$HEAD_REPO" != "$REPO" ]; then
+              echo "::error::Pull Requests entram na develop. A main só recebe a develop deste repositório (veja CONTRIBUTING.md)."; exit 1
+            fi
+          fi
+          echo "Política de branches respeitada."

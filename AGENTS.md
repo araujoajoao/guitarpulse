@@ -34,3 +34,9 @@ Sempre que for adicionada, editada ou postada qualquer nova música, riff ou tab
 - Tema "escuro sóbrio" em `css/theme.css` (carregado por último): fundo grafite liso, linhas finas, cantos de 4px, um azul de destaque (`#009AFF`), títulos em Newsreader (serifa) e texto em Inter. Nada de vidro fosco, brilho ou gradiente decorativo; brilho só como sinal (batida do metrônomo, afinador, nota atual).
 - Cada aba tem `data-label` no cabeçalho ("01 — Cronograma") e segue o modelo lista → item aberto (classes `sg-*` de `css/study.css`).
 
+
+## 4. Branches e contribuição
+- Todo commit segue o [CONTRIBUTING.md](CONTRIBUTING.md): mensagens em Conventional Commits (`feat:`, `fix:`, `docs:`…), checadas pelo workflow `validacao`.
+- Trabalhe na `develop`; Pull Requests de terceiros entram só na `develop`. A `main` (produção, Vercel) é protegida e recebe apenas a `develop`; o mantenedor (araujoajoao) tem bypass para publicar direto.
+- Mantenha `develop` e `main` iguais sempre que possível: publique com fast-forward da `develop` na `main` e envie as duas; o workflow `sincronizar-develop` avança a `develop` depois de cada push na `main`.
+- Antes de publicar: `cd tests && node run-all.mjs` (e `--url https://guitarpulse-smoky.vercel.app` depois do deploy).

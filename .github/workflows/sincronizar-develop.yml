@@ -1,0 +1,33 @@
+# Mantém develop e main iguais: depois de cada publicação na main, a develop avança para o mesmo commit
+# (só quando é um avanço direto; se a develop tiver commits novos, nada é sobrescrito).
+name: sincronizar-develop
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sincronizar-develop
+  cancel-in-progress: false
+
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Avançar a develop até a main
+        run: |
+          git fetch origin main develop
+          MAIN=$(git rev-parse origin/main); DEV=$(git rev-parse origin/develop)
+          if [ "$MAIN" = "$DEV" ]; then echo "develop e main já estão iguais ($MAIN)."; exit 0; fi
+          if git merge-base --is-ancestor origin/develop origin/main; then
+            git push origin "origin/main:refs/heads/develop"
+            echo "develop avançou para $MAIN."
+          else
+            echo "::warning::A develop tem commits que ainda não estão na main; publique-os pela develop → main."
+          fi

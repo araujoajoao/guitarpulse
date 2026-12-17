@@ -2,7 +2,8 @@
 ### *Plataforma Interativa de Aprendizado e Prática de Guitarra em Tempo Real*
 
 [![Acessar GuitarPulse](https://img.shields.io/badge/Acessar%20GuitarPulse-Live%20Website-00f2fe?style=for-the-badge&logo=vercel&logoColor=black)](https://guitarpulse-smoky.vercel.app)
-[![Tech Dark Theme](https://img.shields.io/badge/Theme-Tech%20Dark%20%2B%20Glassmorphism-0f172a?style=for-the-badge&logo=css3&logoColor=38bdf8)](https://guitarpulse-smoky.vercel.app)
+[![Open Source](https://img.shields.io/badge/Open%20Source-MIT-009AFF?style=for-the-badge&logo=github&logoColor=white)](LICENSE)
+[![Contribua](https://img.shields.io/badge/PRs-na%20develop-111112?style=for-the-badge&logo=git&logoColor=white)](CONTRIBUTING.md)
 [![Web Audio API](https://img.shields.io/badge/Web%20Audio-Interactive%20Synth%20%26%20Pitch-10b981?style=for-the-badge)](https://guitarpulse-smoky.vercel.app)
 [![Web MIDI API](https://img.shields.io/badge/Web%20MIDI-Real--Time%20Input-3b82f6?style=for-the-badge)](https://guitarpulse-smoky.vercel.app)
 
@@ -20,7 +21,7 @@ Acesse a plataforma diretamente pelo navegador (desktop, tablet ou celular):
 
 ## ⚡ Sobre o GuitarPulse
 
-O **GuitarPulse** é um hub completo de aprendizado acelerado e prática diária para guitarristas e violonistas. Desenvolvido sob as diretrizes do **Professor de Guitarra** e fundamentado nas metodologias mais influentes do mundo (**JustinGuitar**, **Berklee College of Music** e **Guitar Tricks**), o ambiente reúne em uma interface única (*Tech Dark com Glassmorphism*) todo o ecossistema didático necessário para evoluir da iniciação à técnica avançada:
+O **GuitarPulse** é um hub completo de aprendizado acelerado e prática diária para guitarristas e violonistas. Desenvolvido sob as diretrizes do **Professor de Guitarra** e fundamentado nas metodologias mais influentes do mundo (**JustinGuitar**, **Berklee College of Music** e **Guitar Tricks**), o ambiente reúne em uma interface única (tema *escuro sóbrio*) todo o ecossistema didático necessário para evoluir da iniciação à técnica avançada:
 
 - 📅 **Cronograma de Estudos Interativo:** Trilha de 5 dias com checklist, salvamento de progresso no navegador, Seletor de Modo (Express e Completo) e Desafio de 1 Minuto.
 - 👤 **Perfil e histórico:** entrada "Quem está tocando?" com perfis locais; cada aluno tem o próprio progresso, dias seguidos, mapa de atividade e linha do tempo do que praticou.
@@ -29,6 +30,16 @@ O **GuitarPulse** é um hub completo de aprendizado acelerado e prática diária
 - 🧭 **Jornada:** Aulas guiadas com pista de notas que escuta o seu violão, estrelas, XP, sequência diária e o **Treino de Agilidade** com todas as tablaturas do site.
 - 🤖 **Professor Virtual:** riffs nota a nota com roteiro, precisão salva por riff e feedback em tempo real via **Web MIDI** e **Microfone**.
 - 🎯 **Treinador (Laboratório de Acordes):** Diagramas, escuta de acordes por microfone (batida ou corda a corda) e síntese de cordas.
+
+---
+
+## 🖤 Por que open source
+
+Plataformas de aprendizado de música costumam ser **caras** e oferecer **tempo de acesso limitado**: quando a assinatura vence, o aluno perde as aulas e o que construiu. O GuitarPulse é **gratuito, aberto e sem prazo**. O progresso fica no navegador do aluno (perfis locais, com exportação), e qualquer pessoa pode melhorar o projeto.
+
+> **Aviso:** o GuitarPulse **não substitui um professor particular presencial nem uma escola de música.** É um apoio para praticar entre as aulas e no seu ritmo; postura, técnica e musicalidade evoluem muito mais com alguém acompanhando você de perto.
+
+Quer ajudar? Leia o **[guia de contribuição](CONTRIBUTING.md)**: todo commit e todo Pull Request entram na branch `develop`; a `main` (produção) recebe só a `develop`.
 
 ---
 
@@ -96,11 +107,15 @@ Mesmo modelo das Músicas e Exercícios: lista dos riffs (concluídos, melhor pr
 ---
 
 ### 7. 🎯 Treinador — Laboratório de Acordes
-Módulo SPA totalmente integrado:
+No mesmo modelo das outras abas (lista → acorde aberto, `js/trainer-ui.js`):
+* **Lista:** acordes tocados (progresso em `gp_lab_v1`, por perfil), "continue de onde parou", filtros por família, busca e um cartão por acorde com diagrama e nível.
+* **Acorde aberto:** roteiro em 4 passos (ouvir → montar a fôrma → ligar a escuta → tocar e conferir), diagrama, tabela das cordas e o que a escuta ouve.
 * **Modo Batida:** reconhece o acorde inteiro e, se estiver errado, diz qual acorde soou ("parece Am").
 * **Modo Corda a Corda:** confere cada nota contra as cordas do acorde e avisa corda desafinada. Como a Jornada, a escuta sabe qual corda vem a seguir (da grave para a aguda), e por isso reconhece cada corda mesmo com as anteriores ainda soando. O teste `laboratorio` passa o mesmo áudio pelos dois caminhos e exige a mesma precisão.
 * Diagrama dinâmico em SVG com digitação anatômica (dedos 1 a 4).
-* Modo Desafio / Quiz com sorteio randômico de acordes.
+* Modo Desafio: sorteia acordes da família filtrada (sem repetir o atual), 1 ponto por acorde e recorde no Perfil.
+* O som de "Batida"/"Dedilhado" e o de acerto são marcados como do próprio site: o alto-falante nunca aprova o acorde.
+* Pelo MIDI, o acorde vale com **todas** as notas da forma e nenhuma de fora, uma vez por acorde.
 * Osciloscópio visual em tempo real (canvas) com controle de ganho de entrada.
 
 ---
@@ -128,11 +143,12 @@ Um único motor (`js/string-listener.js`) atende Jornada, Laboratório e Profess
 | `index.html` | Estrutura das abas (o conteúdo musical é montado a partir de `data/`) |
 | `data/tabs.js` | Todas as tablaturas do site, uma vez cada (fonte única) |
 | `data/songs.js` | As 42 músicas: nível, tom, BPM original e de estudo, trechos (ids de tablatura), Como tocar e os 4 eixos |
-| `data/teacher-riffs.js` · `data/chords.js` | Treino nota a nota do Professor e os 54 acordes |
+| `data/teacher-riffs.js` · `data/chords.js` | Treino nota a nota do Professor e os 54 acordes (`frets` = casas reais; conferidos por `tests/check-chords.cjs`) |
 | `data/journey-lessons.js` | Currículo da Jornada (4 unidades, 16 lições) |
 | `data/exercises.js` | Os 7 exercícios: categoria, nível, duração, BPM inicial e meta, tablatura, Regra de Ouro e os 4 eixos |
 | `js/songs.js` · `js/exercises.js` · `css/study.css` | Abas Músicas, Exercícios e Professor: lista, filtros, progresso e a tela de estudo de cada item |
 | `js/crono-ui.js` · `js/crono-engine.js` | Cronograma: lista dos 5 dias e dia aberto (roteiro das etapas); progresso, modo e Desafio de 1 Minuto |
+| `js/trainer-ui.js` · `js/trainer-engine.js` | Laboratório de Acordes: lista de acordes e acorde aberto (roteiro, diagrama, escuta, desafio) |
 | `js/teacher-ui.js` · `js/guitar-teacher-engine.js` | Professor Virtual: lista de riffs e riff aberto (roteiro, treino nota a nota, monitor e 4 eixos) |
 | `js/profile.js` · `css/profile.css` | Perfis locais ("login"), troca do progresso por perfil, histórico (`GPHistory`) e a aba Perfil |
 | `js/content-render.js` | Preenche os `<pre data-tab>` do Cronograma a partir de `data/tabs.js` |
@@ -187,3 +203,7 @@ Acesse agora mesmo e bons treinos:
 🔗 **[https://guitarpulse-smoky.vercel.app](https://guitarpulse-smoky.vercel.app)**
 
 *GuitarPulse — O pulso, a técnica e a precisão do seu treino diário.*
+
+---
+
+Criado com dedicação e amor 🖤 por [João Araújo](https://github.com/araujoajoao) · [GuitarPulse](https://github.com/araujoajoao/guitarpulse) · Licença [MIT](LICENSE) · [Como contribuir](CONTRIBUTING.md)

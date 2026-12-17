@@ -260,3 +260,14 @@ body { font-family: var(--at-sans); color: var(--at-text); letter-spacing: -0.00
 .global-nav .nav-profile .pf-nav-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 1180px) { .global-nav .nav-link { padding: 7px 9px; } .global-nav .nav-content { gap: 20px; } }
 .global-nav .nav-profile { padding-top: 4.5px; padding-bottom: 4.5px; }
+
+/* ---------- rodapé: crédito e link do projeto ---------- */
+.gp-footer { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 20px 40px; box-sizing: border-box; color: var(--at-muted); font-size: 13.5px; line-height: 1.6; }
+.gp-footer-inner { border-top: 1px solid var(--at-line); padding-top: 28px; }
+.gp-footer p { margin: 0; }
+.gp-footer a { color: var(--at-text); text-decoration: none; border-bottom: 1px solid var(--at-line-strong); transition: border-color 0.2s ease, color 0.2s ease; }
+.gp-footer a:hover { color: #fff; border-color: var(--at-accent); }
+.gp-footer a i { margin-right: 3px; }
+.gp-footer-sep { margin: 0 8px; }
+.gp-footer .gp-footer-note { margin-top: 6px; font-size: 12.5px; }
+@media (max-width: 600px) { .gp-footer { padding-bottom: 32px; } .gp-footer-inner { padding-top: 22px; } }
