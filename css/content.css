@@ -1,0 +1,26 @@
+/* ==========================================================================
+   Estilos que estavam repetidos inline no index.html (mesmo efeito: !important,
+   como um style="" — nenhuma regra existente passa por cima)
+   ========================================================================== */
+.gp-ic-sky { color: #38bdf8 !important; }
+.gp-tab-scroll { overflow-x: auto !important; }
+.gp-lead { color: var(--text-muted) !important; font-size: 0.9rem !important; margin-bottom: 12px !important; }
+.gp-lead-tight { color: var(--text-muted) !important; font-size: 0.9rem !important; margin-bottom: 10px !important; }
+.gp-diagram-title { text-align: center !important; margin-bottom: 10px !important; color: var(--text-color) !important; }
+.gp-diagram-svg { background: transparent !important; font-family: sans-serif !important; }
+.gp-caption { font-size: 12px !important; color: var(--text-muted) !important; }
+.gp-badge-gap { margin-left: 8px !important; }
+.gp-ic-primary { color: var(--primary-color) !important; }
+.gp-diagram-card { flex: 1 !important; min-width: 280px !important; max-width: 400px !important; background: rgba(0,0,0,0.2) !important; padding: 10px !important; border-radius: 8px !important; }
+.gp-note { color: var(--text-muted) !important; font-size: 0.9rem !important; }
+.gp-ic-amber { color: #eab308 !important; }
+.gp-diagram-row { display: flex !important; gap: 20px !important; flex-wrap: wrap !important; }
+.gp-panel { background: rgba(0,0,0,0.3) !important; padding: 12px 16px !important; border-radius: 8px !important; border: 1px solid rgba(255,255,255,0.08) !important; }
+.gp-caption-p { margin: 0 !important; font-size: 12px !important; color: var(--text-muted) !important; }
+.gp-diagram-card-sm { flex: 1 !important; min-width: 260px !important; max-width: 320px !important; background: rgba(0,0,0,0.2) !important; padding: 10px !important; border-radius: 8px !important; }
+.gp-mb-24 { margin-bottom: 24px !important; }
+.gp-ic-violet { color: #a855f7 !important; }
+.gp-mb-20 { margin-bottom: 20px !important; }
+.gp-panel-bordered { background: rgba(0, 0, 0, 0.2) !important; padding: 15px !important; border-radius: 8px !important; border: 1px solid var(--border-color) !important; }
+.gp-list { color: var(--text-color) !important; font-size: 0.95rem !important; line-height: 1.6 !important; margin: 0 !important; padding-left: 20px !important; }
+.gp-ic-cyan { color: #00c6ff !important; }

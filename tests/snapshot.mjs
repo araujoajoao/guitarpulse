@@ -76,7 +76,9 @@ export async function captureSnapshot(BASE) {
     };
     // estilos calculados pelo navegador (para reorganizações de CSS): a aba é exibida antes de medir
     const PROPS = ['color', 'backgroundColor', 'backgroundImage', 'borderTopColor', 'borderTopWidth', 'borderRadius', 'boxShadow',
-      'fontFamily', 'fontSize', 'fontWeight', 'paddingTop', 'paddingLeft', 'marginTop', 'gap', 'display', 'opacity'];
+      'fontFamily', 'fontSize', 'fontWeight', 'paddingTop', 'paddingLeft', 'paddingRight', 'paddingBottom', 'marginTop', 'marginBottom',
+      'marginLeft', 'marginRight', 'gap', 'display', 'opacity', 'textAlign', 'lineHeight', 'overflowX', 'flexGrow', 'flexShrink',
+      'flexBasis', 'flexWrap', 'minWidth', 'maxWidth', 'borderTopStyle'];
     const cssSig = root => {
       const out = [];
       root.querySelectorAll('*').forEach((el, i) => {

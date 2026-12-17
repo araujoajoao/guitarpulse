@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="css/trainer.css">
     <link rel="stylesheet" href="css/journey.css">
     <link rel="stylesheet" href="css/cronograma.css">
+    <link rel="stylesheet" href="css/content.css">
 </head>
 
 <body>
@@ -51,7 +52,7 @@
                 <!-- Módulo: Cronograma de Estudos Interativo -->
         <section id="cronograma" class="card active">
             <header class="card-header">
-                <h1><i class="fa-solid fa-graduation-cap" style="color: var(--primary-color);"></i> Cronograma de Estudos Interativo</h1>
+                <h1><i class="fa-solid fa-graduation-cap gp-ic-primary"></i> Cronograma de Estudos Interativo</h1>
                 <p>Trilha de prática deliberada baseada nas maiores referências mundiais (JustinGuitar & Berklee). O segredo da evolução é a constância com metas claras.</p>
                 
                 <!-- HUD Superior de Progresso do Curso -->
@@ -66,10 +67,10 @@
                         </div>
                         <div class="crono-mode-selector">
                             <button class="crono-mode-btn" data-mode="express" data-action="setCronoMode" data-args='["express"]' title="Rotina rápida para dias corridos (15 a 20 minutos)">
-                                <i class="fa-solid fa-bolt" style="color: #eab308;"></i> Modo Express (15-20 min)
+                                <i class="fa-solid fa-bolt gp-ic-amber"></i> Modo Express (15-20 min)
                             </button>
                             <button class="crono-mode-btn active" data-mode="full" data-action="setCronoMode" data-args='["full"]' title="Rotina completa de desenvolvimento muscular e harmonia (40 a 50 minutos)">
-                                <i class="fa-solid fa-bullseye" style="color: #38bdf8;"></i> Modo Completo (40-50 min)
+                                <i class="fa-solid fa-bullseye gp-ic-sky"></i> Modo Completo (40-50 min)
                             </button>
                         </div>
                     </div>
@@ -134,7 +135,7 @@
     <article class="tab-box" id="card-d1_along">
         <div class="tab-title-bar">
             <div class="tab-title-group">
-                <i class="fa-solid fa-stopwatch" style="color: #38bdf8;"></i>
+                <i class="fa-solid fa-stopwatch gp-ic-sky"></i>
                 <h3 class="tab-title">1. Aquecimento: Alongamentos & Postura Ergonômica</h3>
                 <span class="crono-duration-badge" data-express="2 min" data-full="5 min"><i class="fa-solid fa-clock"></i> <strong>5 min</strong> (Completo)</span>
             </div>
@@ -143,7 +144,7 @@
             </button>
         </div>
         <div class="tab-content">
-            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">
+            <p class="gp-lead">
                 A saúde muscular e a ergonomia garantem velocidade, precisão e evitam lesões por esforço repetitivo (LER/tendinite). Nunca comece a tocar com as mãos frias.
             </p>
             <div class="stretch-grid">
@@ -174,7 +175,7 @@
             </div>
             
                     <div class="crono-action-bar">
-                        <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-solid fa-sliders"></i> Dica de Afinação: <code>6ª E | 5ª A | 4ª D | 3ª G | 2ª B | 1ª e</code></span>
+                        <span class="gp-caption"><i class="fa-solid fa-sliders"></i> Dica de Afinação: <code>6ª E | 5ª A | 4ª D | 3ª G | 2ª B | 1ª e</code></span>
                         <button class="crono-action-btn btn-trainer" data-action="openChordInTrainer" data-args='["Em"]'>
                             <i class="fa-solid fa-guitar"></i> Abrir Afinador & Detecção por Microfone
                         </button>
@@ -188,7 +189,7 @@
                 <article class="tab-box" id="card-d1_teoria">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-music" style="color: #38bdf8;"></i>
+                            <i class="fa-solid fa-music gp-ic-sky"></i>
                             <h3 class="tab-title">2. Teoria do Dia: A Regra do Sustenido (#)</h3>
                             <span class="crono-duration-badge" data-express="3 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
@@ -197,10 +198,10 @@
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                        <p class="gp-lead-tight">
                             Na música ocidental existem 12 notas. Todas as notas naturais têm Sustenido (#), <strong>EXCETO as terminadas em "I": Mi (E) e Si (B)</strong>. Guarde esse mnemônico para a vida inteira!
                         </p>
-                        <pre style="overflow-x: auto;">C  -> C#
+                        <pre class="gp-tab-scroll">C  -> C#
 D  -> D#
 E  -> F  (Sem # natural!)
 F  -> F#
@@ -208,7 +209,7 @@ G  -> G#
 A  -> A#
 B  -> C  (Sem # natural!)</pre>
                         <div class="crono-action-bar">
-                            <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-solid fa-circle-info"></i> Isso significa que de <strong>Mi para Fá</strong> e de <strong>Si para Dó</strong> a distância no braço da guitarra é de apenas <strong>1 casa (meio tom)</strong>!</span>
+                            <span class="gp-caption"><i class="fa-solid fa-circle-info"></i> Isso significa que de <strong>Mi para Fá</strong> e de <strong>Si para Dó</strong> a distância no braço da guitarra é de apenas <strong>1 casa (meio tom)</strong>!</span>
                         </div>
                     </div>
                 </article>
@@ -217,7 +218,7 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box" id="card-d1_acorde">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-layer-group" style="color: #38bdf8;"></i>
+                            <i class="fa-solid fa-layer-group gp-ic-sky"></i>
                             <h3 class="tab-title">3. Harmonia: Acordes de Mi Menor (Em) e Mi Maior (E)</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
@@ -226,13 +227,13 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">
+                        <p class="gp-lead">
                             Toque todas as 6 cordas com a palheta de cima para baixo. Note que o <strong>Dedo 1</strong> funciona como um gatilho: pousado na 3ª corda (casa 1) torna o acorde <strong>Maior (E)</strong>; levantado, torna-o <strong>Menor (Em)</strong>.
                         </p>
-                        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
-                            <div style="flex: 1; min-width: 280px; max-width: 400px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
-                                <h4 style="text-align: center; margin-bottom: 10px; color: var(--text-color);">Em</h4>
-                                <svg width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg" style="background: transparent; font-family: sans-serif;">
+                        <div class="gp-diagram-row">
+                            <div class="gp-diagram-card">
+                                <h4 class="gp-diagram-title">Em</h4>
+                                <svg class="gp-diagram-svg" width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg">
             <rect x="30" y="44" width="330" height="120" fill="#fff9c4" stroke="#000" stroke-width="1" />
             <line x1="60" y1="44" x2="60" y2="164" stroke="#000" stroke-width="1" />
             <line x1="120" y1="44" x2="120" y2="164" stroke="#000" stroke-width="1" />
@@ -264,9 +265,9 @@ B  -> C  (Sem # natural!)</pre>
             <circle cx="30" cy="164" r="8" fill="#fff" stroke="#000" stroke-width="1" />
         </svg>
                             </div>
-                            <div style="flex: 1; min-width: 280px; max-width: 400px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
-                                <h4 style="text-align: center; margin-bottom: 10px; color: var(--text-color);">E</h4>
-                                <svg width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg" style="background: transparent; font-family: sans-serif;">
+                            <div class="gp-diagram-card">
+                                <h4 class="gp-diagram-title">E</h4>
+                                <svg class="gp-diagram-svg" width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg">
             <rect x="30" y="44" width="330" height="120" fill="#fff9c4" stroke="#000" stroke-width="1" />
             <line x1="60" y1="44" x2="60" y2="164" stroke="#000" stroke-width="1" />
             <line x1="120" y1="44" x2="120" y2="164" stroke="#000" stroke-width="1" />
@@ -356,7 +357,7 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box" id="card-d1_ex1">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-guitar" style="color: #38bdf8;"></i>
+                            <i class="fa-solid fa-guitar gp-ic-sky"></i>
                             <h3 class="tab-title">4. Mecânica: Exercício 1 - Palhetada Alternada Estrita</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="20 min"><i class="fa-solid fa-clock"></i> <strong>20 min</strong> (Completo)</span>
                         </div>
@@ -365,13 +366,13 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem;">Palhetada alternada estrita (↓ ↑ ↓ ↑) em cordas soltas, descendo e subindo o braço.</p>
-                            <pre style="overflow-x: auto;" data-tab="4-mecanica-exercicio-1-palhetada-alternada-estri"></pre>
+                        <p class="gp-note">Palhetada alternada estrita (↓ ↑ ↓ ↑) em cordas soltas, descendo e subindo o braço.</p>
+                            <pre class="gp-tab-scroll" data-tab="4-mecanica-exercicio-1-palhetada-alternada-estri"></pre>
                         <div class="crono-action-bar">
                             <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[60]'>
                                 <i class="fa-solid fa-stopwatch"></i> Ligar Metrônomo em 60 BPM
                             </button>
-                            <span style="font-size: 12px; color: var(--text-muted);">Comece devagar. Só aumente a velocidade após 3 repetições limpas sem travar.</span>
+                            <span class="gp-caption">Comece devagar. Só aumente a velocidade após 3 repetições limpas sem travar.</span>
                         </div>
                     </div>
                 </article>
@@ -380,9 +381,9 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box" id="card-d1_rep">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-bolt" style="color: #eab308;"></i>
+                            <i class="fa-solid fa-bolt gp-ic-amber"></i>
                             <h3 class="tab-title">5. Repertório Real: Seven Nation Army (The White Stripes)</h3>
-                            <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
+                            <span class="badge easy gp-badge-gap">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="15 min"><i class="fa-solid fa-clock"></i> <strong>15 min</strong> (Completo)</span>
                         </div>
                         <button class="crono-check-btn" id="btn-check-d1_rep" data-action="toggleCronoStep" data-args='["d1_rep", "1"]'>
@@ -390,10 +391,10 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                        <p class="gp-lead-tight">
                             O riff mais famoso do rock moderno é tocado em <strong>uma única corda</strong> (5ª corda Lá). Perfeito para o primeiro dia de treino:
                         </p>
-                        <pre style="overflow-x: auto;" data-tab="5-repertorio-real-seven-nation-army-the-white-st"></pre>
+                        <pre class="gp-tab-scroll" data-tab="5-repertorio-real-seven-nation-army-the-white-st"></pre>
                         <div class="crono-action-bar">
                             <button class="crono-action-btn btn-teacher" data-action="openRiffInTeacher" data-args='[3]'>
                                 <i class="fa-solid fa-chalkboard-user"></i> Tocar no Professor Virtual (Feedback em Tempo Real)
@@ -428,7 +429,7 @@ B  -> C  (Sem # natural!)</pre>
     <article class="tab-box" id="card-d2_along">
         <div class="tab-title-bar">
             <div class="tab-title-group">
-                <i class="fa-solid fa-stopwatch" style="color: #38bdf8;"></i>
+                <i class="fa-solid fa-stopwatch gp-ic-sky"></i>
                 <h3 class="tab-title">1. Aquecimento: Abertura em Leque & Relaxamento</h3>
                 <span class="crono-duration-badge" data-express="2 min" data-full="5 min"><i class="fa-solid fa-clock"></i> <strong>5 min</strong> (Completo)</span>
             </div>
@@ -437,7 +438,7 @@ B  -> C  (Sem # natural!)</pre>
             </button>
         </div>
         <div class="tab-content">
-            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">
+            <p class="gp-lead">
                 A saúde muscular e a ergonomia garantem velocidade, precisão e evitam lesões por esforço repetitivo (LER/tendinite). Nunca comece a tocar com as mãos frias.
             </p>
             <div class="stretch-grid">
@@ -468,7 +469,7 @@ B  -> C  (Sem # natural!)</pre>
             </div>
             
                     <div class="crono-action-bar">
-                        <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-solid fa-hand"></i> Abra e feche os dedos suavemente no ar 10 vezes para lubrificar as articulações antes de empunhar a guitarra.</span>
+                        <span class="gp-caption"><i class="fa-solid fa-hand"></i> Abra e feche os dedos suavemente no ar 10 vezes para lubrificar as articulações antes de empunhar a guitarra.</span>
                     </div>
                 
         </div>
@@ -479,7 +480,7 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box" id="card-d2_teoria">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-music" style="color: #38bdf8;"></i>
+                            <i class="fa-solid fa-music gp-ic-sky"></i>
                             <h3 class="tab-title">2. Teoria do Dia: Tom e Semitom no Braço da Guitarra</h3>
                             <span class="crono-duration-badge" data-express="3 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
@@ -488,21 +489,21 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">
+                        <p class="gp-lead">
                             Na guitarra, cada casa da escala representa exatamente <strong>1 Semitom (meio tom)</strong>. Essa é a menor distância entre notas na música ocidental!
                         </p>
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 12px;">
-                            <div style="background: rgba(0,0,0,0.3); padding: 12px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
+                            <div class="gp-panel">
                                 <h4 style="color: #38bdf8; margin: 0 0 4px; font-size: 13.5px;"><i class="fa-solid fa-arrow-right"></i> 1 Semitom (1/2 Tom)</h4>
-                                <p style="margin: 0; font-size: 12px; color: var(--text-muted);">
+                                <p class="gp-caption-p">
                                     Andar <strong>1 casa</strong> para frente ou para trás.<br>
                                     Ex: Casa 0 (Mi solto) para Casa 1 (Fá) = <strong>1 Semitom</strong>.<br>
                                     Ex: Casa 2 para Casa 3 = <strong>1 Semitom</strong>.
                                 </p>
                             </div>
-                            <div style="background: rgba(0,0,0,0.3); padding: 12px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
+                            <div class="gp-panel">
                                 <h4 style="color: #10b981; margin: 0 0 4px; font-size: 13.5px;"><i class="fa-solid fa-arrows-left-right"></i> 1 Tom Inteiro (2 Semitons)</h4>
-                                <p style="margin: 0; font-size: 12px; color: var(--text-muted);">
+                                <p class="gp-caption-p">
                                     Andar <strong>2 casas</strong> de distância.<br>
                                     Ex: Casa 1 (Fá) para Casa 3 (Sol) = <strong>1 Tom</strong>.<br>
                                     Ex: Casa 3 (Sol) para Casa 5 (Lá) = <strong>1 Tom</strong>.
@@ -516,7 +517,7 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box" id="card-d2_acorde">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-layer-group" style="color: #38bdf8;"></i>
+                            <i class="fa-solid fa-layer-group gp-ic-sky"></i>
                             <h3 class="tab-title">3. Harmonia: Acordes de Lá Menor (Am) e Lá Maior (A)</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
@@ -525,13 +526,13 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">
+                        <p class="gp-lead">
                             <strong>Segredo Pedagógico de Ouro:</strong> O desenho do <strong>Am</strong> é <em>exatamente idêntico</em> ao desenho do <strong>E</strong> aprendido no Dia 1, apenas deslocado uma corda inteira para baixo!
                         </p>
-                        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
-                            <div style="flex: 1; min-width: 280px; max-width: 400px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
-                                <h4 style="text-align: center; margin-bottom: 10px; color: var(--text-color);">Am</h4>
-                                <svg width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg" style="background: transparent; font-family: sans-serif;">
+                        <div class="gp-diagram-row">
+                            <div class="gp-diagram-card">
+                                <h4 class="gp-diagram-title">Am</h4>
+                                <svg class="gp-diagram-svg" width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg">
             <rect x="30" y="44" width="330" height="120" fill="#fff9c4" stroke="#000" stroke-width="1" />
             <line x1="60" y1="44" x2="60" y2="164" stroke="#000" stroke-width="1" />
             <line x1="120" y1="44" x2="120" y2="164" stroke="#000" stroke-width="1" />
@@ -564,9 +565,9 @@ B  -> C  (Sem # natural!)</pre>
             <text x="10" y="168" font-size="14" font-weight="bold" fill="#e53935" text-anchor="middle">X</text>
         </svg>
                             </div>
-                            <div style="flex: 1; min-width: 280px; max-width: 400px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
-                                <h4 style="text-align: center; margin-bottom: 10px; color: var(--text-color);">A</h4>
-                                <svg width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg" style="background: transparent; font-family: sans-serif;">
+                            <div class="gp-diagram-card">
+                                <h4 class="gp-diagram-title">A</h4>
+                                <svg class="gp-diagram-svg" width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg">
             <rect x="30" y="44" width="330" height="120" fill="#fff9c4" stroke="#000" stroke-width="1" />
             <line x1="60" y1="44" x2="60" y2="164" stroke="#000" stroke-width="1" />
             <line x1="120" y1="44" x2="120" y2="164" stroke="#000" stroke-width="1" />
@@ -656,7 +657,7 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box" id="card-d2_ex2">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-guitar" style="color: #38bdf8;"></i>
+                            <i class="fa-solid fa-guitar gp-ic-sky"></i>
                             <h3 class="tab-title">4. Mecânica: Exercício 2 - Pulo de Cordas (String Skipping)</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="20 min"><i class="fa-solid fa-clock"></i> <strong>20 min</strong> (Completo)</span>
                         </div>
@@ -665,13 +666,13 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem;">Palhetada alternada (↓ ↑) alternando entre duas cordas adjacentes (String Skipping).</p>
-                            <pre style="overflow-x: auto;" data-tab="4-mecanica-exercicio-2-pulo-de-cordas-string-ski"></pre>
+                        <p class="gp-note">Palhetada alternada (↓ ↑) alternando entre duas cordas adjacentes (String Skipping).</p>
+                            <pre class="gp-tab-scroll" data-tab="4-mecanica-exercicio-2-pulo-de-cordas-string-ski"></pre>
                         <div class="crono-action-bar">
                             <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[70]'>
                                 <i class="fa-solid fa-stopwatch"></i> Ligar Metrônomo em 70 BPM
                             </button>
-                            <span style="font-size: 12px; color: var(--text-muted);">Mantenha o movimento do pulso curto e econômico. Não balance o braço inteiro.</span>
+                            <span class="gp-caption">Mantenha o movimento do pulso curto e econômico. Não balance o braço inteiro.</span>
                         </div>
                     </div>
                 </article>
@@ -680,9 +681,9 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box" id="card-d2_rep">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-water" style="color: #38bdf8;"></i>
+                            <i class="fa-solid fa-water gp-ic-sky"></i>
                             <h3 class="tab-title">5. Repertório Real: Come As You Are (Nirvana)</h3>
-                            <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
+                            <span class="badge easy gp-badge-gap">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="15 min"><i class="fa-solid fa-clock"></i> <strong>15 min</strong> (Completo)</span>
                         </div>
                         <button class="crono-check-btn" id="btn-check-d2_rep" data-action="toggleCronoStep" data-args='["d2_rep", "2"]'>
@@ -690,10 +691,10 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                        <p class="gp-lead-tight">
                             A introdução de Kurt Cobain alterna exatamente entre a 6ª corda solta e a 5ª corda, usando os dedos 1 e 2. Excelente aplicação do pulo de cordas:
                         </p>
-                        <pre style="overflow-x: auto;" data-tab="5-repertorio-real-come-as-you-are-nirvana"></pre>
+                        <pre class="gp-tab-scroll" data-tab="5-repertorio-real-come-as-you-are-nirvana"></pre>
                         <div class="crono-action-bar">
                             <button class="crono-action-btn btn-teacher" data-action="openRiffInTeacher" data-args='[2]'>
                                 <i class="fa-solid fa-chalkboard-user"></i> Tocar no Professor Virtual (Feedback em Tempo Real)
@@ -728,7 +729,7 @@ B  -> C  (Sem # natural!)</pre>
     <article class="tab-box" id="card-d3_along">
         <div class="tab-title-bar">
             <div class="tab-title-group">
-                <i class="fa-solid fa-stopwatch" style="color: #38bdf8;"></i>
+                <i class="fa-solid fa-stopwatch gp-ic-sky"></i>
                 <h3 class="tab-title">1. Aquecimento: Flexibilidade da Palma & Relaxamento</h3>
                 <span class="crono-duration-badge" data-express="2 min" data-full="5 min"><i class="fa-solid fa-clock"></i> <strong>5 min</strong> (Completo)</span>
             </div>
@@ -737,7 +738,7 @@ B  -> C  (Sem # natural!)</pre>
             </button>
         </div>
         <div class="tab-content">
-            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">
+            <p class="gp-lead">
                 A saúde muscular e a ergonomia garantem velocidade, precisão e evitam lesões por esforço repetitivo (LER/tendinite). Nunca comece a tocar com as mãos frias.
             </p>
             <div class="stretch-grid">
@@ -768,7 +769,7 @@ B  -> C  (Sem # natural!)</pre>
             </div>
             
                     <div class="crono-action-bar">
-                        <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-solid fa-hand-holding-hand"></i> Massageie a região entre o polegar e o indicador da mão esquerda por 30s para soltar a fáscia muscular.</span>
+                        <span class="gp-caption"><i class="fa-solid fa-hand-holding-hand"></i> Massageie a região entre o polegar e o indicador da mão esquerda por 30s para soltar a fáscia muscular.</span>
                     </div>
                 
         </div>
@@ -779,7 +780,7 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box" id="card-d3_teoria">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-music" style="color: #38bdf8;"></i>
+                            <i class="fa-solid fa-music gp-ic-sky"></i>
                             <h3 class="tab-title">2. Teoria do Dia: Intervalos de 3ª Maior vs 3ª Menor</h3>
                             <span class="crono-duration-badge" data-express="3 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
@@ -788,19 +789,19 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">
+                        <p class="gp-lead">
                             Você já deve ter percebido que acordes Maiores soam "alegres" e os Menores soam "melancólicos". O segredo está no <strong>intervalo de 3ª</strong>:
                         </p>
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
-                            <div style="background: rgba(0,0,0,0.3); padding: 12px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
+                            <div class="gp-panel">
                                 <h4 style="color: #38bdf8; margin: 0 0 4px; font-size: 13.5px;">Acorde Maior: Tônica + 3ª Maior (2 Tons) + 5ª Justa</h4>
-                                <p style="margin: 0; font-size: 12px; color: var(--text-muted);">
+                                <p class="gp-caption-p">
                                     A distância entre a 1ª nota e a 3ª é de <strong>2 tons inteiros (4 casas)</strong>. Soberba, brilho e sensação de resolução.
                                 </p>
                             </div>
-                            <div style="background: rgba(0,0,0,0.3); padding: 12px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
+                            <div class="gp-panel">
                                 <h4 style="color: #f59e0b; margin: 0 0 4px; font-size: 13.5px;">Acorde Menor: Tônica + 3ª Menor (1,5 Tom) + 5ª Justa</h4>
-                                <p style="margin: 0; font-size: 12px; color: var(--text-muted);">
+                                <p class="gp-caption-p">
                                     Basta descer a 3ª nota em <strong>1 semitom (1 casa)</strong>! É por isso que no acorde Ré (D), ao descer o Dedo 2 da casa 2 para casa 1 na 1ª corda, ele se torna Dm!
                                 </p>
                             </div>
@@ -812,7 +813,7 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box" id="card-d3_acorde">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-layer-group" style="color: #38bdf8;"></i>
+                            <i class="fa-solid fa-layer-group gp-ic-sky"></i>
                             <h3 class="tab-title">3. Harmonia: Acordes de Ré Menor (Dm) e Ré Maior (D)</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
@@ -821,13 +822,13 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">
+                        <p class="gp-lead">
                             A fôrma do D forma um <strong>triângulo</strong> nas cordas mais agudas (cordas 1, 2 e 3). Toque a partir da 4ª corda solta (Ré). Nunca toque a 6ª corda grave!
                         </p>
-                        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
-                            <div style="flex: 1; min-width: 280px; max-width: 400px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
-                                <h4 style="text-align: center; margin-bottom: 10px; color: var(--text-color);">Dm</h4>
-                                <svg width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg" style="background: transparent; font-family: sans-serif;">
+                        <div class="gp-diagram-row">
+                            <div class="gp-diagram-card">
+                                <h4 class="gp-diagram-title">Dm</h4>
+                                <svg class="gp-diagram-svg" width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg">
             <rect x="30" y="44" width="330" height="120" fill="#fff9c4" stroke="#000" stroke-width="1" />
             <line x1="60" y1="44" x2="60" y2="164" stroke="#000" stroke-width="1" />
             <line x1="120" y1="44" x2="120" y2="164" stroke="#000" stroke-width="1" />
@@ -860,9 +861,9 @@ B  -> C  (Sem # natural!)</pre>
             <text x="10" y="168" font-size="14" font-weight="bold" fill="#e53935" text-anchor="middle">X</text>
         </svg>
                             </div>
-                            <div style="flex: 1; min-width: 280px; max-width: 400px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
-                                <h4 style="text-align: center; margin-bottom: 10px; color: var(--text-color);">D</h4>
-                                <svg width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg" style="background: transparent; font-family: sans-serif;">
+                            <div class="gp-diagram-card">
+                                <h4 class="gp-diagram-title">D</h4>
+                                <svg class="gp-diagram-svg" width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg">
             <rect x="30" y="44" width="330" height="120" fill="#fff9c4" stroke="#000" stroke-width="1" />
             <line x1="60" y1="44" x2="60" y2="164" stroke="#000" stroke-width="1" />
             <line x1="120" y1="44" x2="120" y2="164" stroke="#000" stroke-width="1" />
@@ -952,7 +953,7 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box" id="card-d3_ex3">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-guitar" style="color: #38bdf8;"></i>
+                            <i class="fa-solid fa-guitar gp-ic-sky"></i>
                             <h3 class="tab-title">4. Mecânica: Exercício 3 - Digitação 1-3-2-4 (Coordenação Motora)</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="20 min"><i class="fa-solid fa-clock"></i> <strong>20 min</strong> (Completo)</span>
                         </div>
@@ -961,13 +962,13 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem;">Treino de independência dos dedos com o padrão 1-3-2-4 descendo e 4-2-3-1 subindo.</p>
-                            <pre style="overflow-x: auto;" data-tab="4-mecanica-exercicio-3-digitacao-1-3-2-4-coorden"></pre>
+                        <p class="gp-note">Treino de independência dos dedos com o padrão 1-3-2-4 descendo e 4-2-3-1 subindo.</p>
+                            <pre class="gp-tab-scroll" data-tab="4-mecanica-exercicio-3-digitacao-1-3-2-4-coorden"></pre>
                         <div class="crono-action-bar">
                             <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[65]'>
                                 <i class="fa-solid fa-stopwatch"></i> Ligar Metrônomo em 65 BPM
                             </button>
-                            <span style="font-size: 12px; color: var(--text-muted);">Não levante os dedos exageradamente. Mantenha as pontas a menos de 1 cm da escala.</span>
+                            <span class="gp-caption">Não levante os dedos exageradamente. Mantenha as pontas a menos de 1 cm da escala.</span>
                         </div>
                     </div>
                 </article>
@@ -976,9 +977,9 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box" id="card-d3_rep">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-music" style="color: #a855f7;"></i>
+                            <i class="fa-solid fa-music gp-ic-violet"></i>
                             <h3 class="tab-title">5. Repertório Real: Behind Blue Eyes (Arpejo)</h3>
-                            <span class="badge normal" style="margin-left: 8px;">NORMAL 🟡</span>
+                            <span class="badge normal gp-badge-gap">NORMAL 🟡</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="15 min"><i class="fa-solid fa-clock"></i> <strong>15 min</strong> (Completo)</span>
                         </div>
                         <button class="crono-check-btn" id="btn-check-d3_rep" data-action="toggleCronoStep" data-args='["d3_rep", "3"]'>
@@ -986,10 +987,10 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                        <p class="gp-lead-tight">
                             O arpejo clássico usa exatamente os acordes aprendidos: <strong>Em, G, D e C</strong>. Deixe cada nota soar limpa (*let ring*):
                         </p>
-                        <pre style="overflow-x: auto;" data-tab="5-repertorio-real-behind-blue-eyes-arpejo"></pre>
+                        <pre class="gp-tab-scroll" data-tab="5-repertorio-real-behind-blue-eyes-arpejo"></pre>
                         <div class="crono-action-bar">
                             <button class="crono-action-btn btn-teacher" data-action="openRiffInTeacher" data-args='[0]'>
                                 <i class="fa-solid fa-chalkboard-user"></i> Tocar no Professor Virtual (Feedback em Tempo Real)
@@ -1024,7 +1025,7 @@ B  -> C  (Sem # natural!)</pre>
     <article class="tab-box" id="card-d4_along">
         <div class="tab-title-bar">
             <div class="tab-title-group">
-                <i class="fa-solid fa-stopwatch" style="color: #38bdf8;"></i>
+                <i class="fa-solid fa-stopwatch gp-ic-sky"></i>
                 <h3 class="tab-title">1. Aquecimento: Alongamento de Abertura (Stretch)</h3>
                 <span class="crono-duration-badge" data-express="2 min" data-full="5 min"><i class="fa-solid fa-clock"></i> <strong>5 min</strong> (Completo)</span>
             </div>
@@ -1033,7 +1034,7 @@ B  -> C  (Sem # natural!)</pre>
             </button>
         </div>
         <div class="tab-content">
-            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">
+            <p class="gp-lead">
                 A saúde muscular e a ergonomia garantem velocidade, precisão e evitam lesões por esforço repetitivo (LER/tendinite). Nunca comece a tocar com as mãos frias.
             </p>
             <div class="stretch-grid">
@@ -1064,7 +1065,7 @@ B  -> C  (Sem # natural!)</pre>
             </div>
             
                     <div class="crono-action-bar">
-                        <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-solid fa-arrows-split-up-and-left"></i> O acorde de Dó exige abertura entre os dedos 1, 2 e 3. Mantenha os dedos arqueados na ponta da polpa.</span>
+                        <span class="gp-caption"><i class="fa-solid fa-arrows-split-up-and-left"></i> O acorde de Dó exige abertura entre os dedos 1, 2 e 3. Mantenha os dedos arqueados na ponta da polpa.</span>
                     </div>
                 
         </div>
@@ -1075,7 +1076,7 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box" id="card-d4_teoria">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-music" style="color: #38bdf8;"></i>
+                            <i class="fa-solid fa-music gp-ic-sky"></i>
                             <h3 class="tab-title">2. Teoria do Dia: A Tríade Sagrada da Música (I - IV - V)</h3>
                             <span class="crono-duration-badge" data-express="3 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
@@ -1084,7 +1085,7 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">
+                        <p class="gp-lead">
                             Mais de 80% dos sucessos mundiais do Pop, Rock, Sertanejo e Folk utilizam os graus <strong>I (Tônica), IV (Subdominante) e V (Dominante)</strong>:
                         </p>
                         <div style="background: rgba(0,0,0,0.3); padding: 12px 18px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 10px;">
@@ -1100,7 +1101,7 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box" id="card-d4_acorde">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-layer-group" style="color: #38bdf8;"></i>
+                            <i class="fa-solid fa-layer-group gp-ic-sky"></i>
                             <h3 class="tab-title">3. Harmonia: Acordes de Dó Maior (C) e Sol Maior (G)</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
@@ -1109,13 +1110,13 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">
+                        <p class="gp-lead">
                             No acorde de C, certifique-se de que o Dedo 1 não encoste na 1ª corda (Mizinha solta). No Sol (G), experimente a pegada com os dedos 2, 3 e 4 para facilitar a transição para Dó!
                         </p>
-                        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
-                            <div style="flex: 1; min-width: 280px; max-width: 400px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
-                                <h4 style="text-align: center; margin-bottom: 10px; color: var(--text-color);">C</h4>
-                                <svg width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg" style="background: transparent; font-family: sans-serif;">
+                        <div class="gp-diagram-row">
+                            <div class="gp-diagram-card">
+                                <h4 class="gp-diagram-title">C</h4>
+                                <svg class="gp-diagram-svg" width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg">
             <rect x="30" y="44" width="330" height="120" fill="#fff9c4" stroke="#000" stroke-width="1" />
             <line x1="60" y1="44" x2="60" y2="164" stroke="#000" stroke-width="1" />
             <line x1="120" y1="44" x2="120" y2="164" stroke="#000" stroke-width="1" />
@@ -1148,9 +1149,9 @@ B  -> C  (Sem # natural!)</pre>
             <text x="10" y="168" font-size="14" font-weight="bold" fill="#e53935" text-anchor="middle">X</text>
         </svg>
                             </div>
-                            <div style="flex: 1; min-width: 280px; max-width: 400px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
-                                <h4 style="text-align: center; margin-bottom: 10px; color: var(--text-color);">G</h4>
-                                <svg width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg" style="background: transparent; font-family: sans-serif;">
+                            <div class="gp-diagram-card">
+                                <h4 class="gp-diagram-title">G</h4>
+                                <svg class="gp-diagram-svg" width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg">
             <rect x="30" y="44" width="330" height="120" fill="#fff9c4" stroke="#000" stroke-width="1" />
             <line x1="60" y1="44" x2="60" y2="164" stroke="#000" stroke-width="1" />
             <line x1="120" y1="44" x2="120" y2="164" stroke="#000" stroke-width="1" />
@@ -1240,7 +1241,7 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box" id="card-d4_ex4">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-guitar" style="color: #38bdf8;"></i>
+                            <i class="fa-solid fa-guitar gp-ic-sky"></i>
                             <h3 class="tab-title">4. Mecânica: Exercício 4 - Digitação Diagonal</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="20 min"><i class="fa-solid fa-clock"></i> <strong>20 min</strong> (Completo)</span>
                         </div>
@@ -1249,8 +1250,8 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem;">Padrão em pares (1-3 na corda de cima, 2-4 na de baixo) movendo-se na diagonal.</p>
-                            <pre style="overflow-x: auto;" data-tab="4-mecanica-exercicio-4-digitacao-diagonal"></pre>
+                        <p class="gp-note">Padrão em pares (1-3 na corda de cima, 2-4 na de baixo) movendo-se na diagonal.</p>
+                            <pre class="gp-tab-scroll" data-tab="4-mecanica-exercicio-4-digitacao-diagonal"></pre>
                         <div class="crono-action-bar">
                             <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[75]'>
                                 <i class="fa-solid fa-stopwatch"></i> Ligar Metrônomo em 75 BPM
@@ -1272,21 +1273,21 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">
+                        <p class="gp-lead">
                             Escolha um dos clássicos abaixo para aplicar seu ritmo e trocas de acordes:
                         </p>
                         
-                        <div style="margin-bottom: 20px;">
+                        <div class="gp-mb-20">
                             <h4 style="color: #f1f5f9; margin-bottom: 6px;"><i class="fa-solid fa-fire" style="color: #ef4444;"></i> Smoke On The Water (Deep Purple) <span class="badge easy">EASY 🟢</span></h4>
-                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                            <p class="gp-lead-tight">
                                 <strong>Como estudar:</strong> Backing Tracks são faixas de áudio que contêm a base da
                                 música (bateria, baixo, teclados) sem a guitarra principal. É a ferramenta perfeita para
                                 treinar o ritmo como se estivesse em uma banda real!
                             </p>
-                            <div
-                                style="background: rgba(0, 0, 0, 0.2); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);">
-                                <ul
-                                    style="color: var(--text-color); font-size: 0.95rem; line-height: 1.6; margin: 0; padding-left: 20px;">
+                            <div class="gp-panel-bordered"
+                               >
+                                <ul class="gp-list"
+                                   >
                                     <li>Pesquise no YouTube por <strong>"Rock Backing Track"</strong> ou <strong>"Nu
                                             Metal Backing Track"</strong>.</li>
                                     <li>Coloque o áudio para tocar nas caixas de som e tente tocar sua guitarra por
@@ -1297,17 +1298,17 @@ B  -> C  (Sem # natural!)</pre>
                             </div>
                         </div>
 
-                        <div style="margin-bottom: 20px;">
-                            <h4 style="color: #f1f5f9; margin-bottom: 6px;"><i class="fa-solid fa-bell" style="color: #eab308;"></i> For Whom The Bell Tolls (Metallica) <span class="badge normal">NORMAL 🟡</span></h4>
-                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                        <div class="gp-mb-20">
+                            <h4 style="color: #f1f5f9; margin-bottom: 6px;"><i class="fa-solid fa-bell gp-ic-amber"></i> For Whom The Bell Tolls (Metallica) <span class="badge normal">NORMAL 🟡</span></h4>
+                            <p class="gp-lead-tight">
                                 <strong>Como estudar:</strong> Backing Tracks são faixas de áudio que contêm a base da
                                 música (bateria, baixo, teclados) sem a guitarra principal. É a ferramenta perfeita para
                                 treinar o ritmo como se estivesse em uma banda real!
                             </p>
-                            <div
-                                style="background: rgba(0, 0, 0, 0.2); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);">
-                                <ul
-                                    style="color: var(--text-color); font-size: 0.95rem; line-height: 1.6; margin: 0; padding-left: 20px;">
+                            <div class="gp-panel-bordered"
+                               >
+                                <ul class="gp-list"
+                                   >
                                     <li>Pesquise no YouTube por <strong>"Rock Backing Track"</strong> ou <strong>"Nu
                                             Metal Backing Track"</strong>.</li>
                                     <li>Coloque o áudio para tocar nas caixas de som e tente tocar sua guitarra por
@@ -1352,7 +1353,7 @@ B  -> C  (Sem # natural!)</pre>
     <article class="tab-box" id="card-d5_along">
         <div class="tab-title-bar">
             <div class="tab-title-group">
-                <i class="fa-solid fa-stopwatch" style="color: #38bdf8;"></i>
+                <i class="fa-solid fa-stopwatch gp-ic-sky"></i>
                 <h3 class="tab-title">1. Aquecimento: Relaxamento de Punho para Batida</h3>
                 <span class="crono-duration-badge" data-express="2 min" data-full="5 min"><i class="fa-solid fa-clock"></i> <strong>5 min</strong> (Completo)</span>
             </div>
@@ -1361,7 +1362,7 @@ B  -> C  (Sem # natural!)</pre>
             </button>
         </div>
         <div class="tab-content">
-            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">
+            <p class="gp-lead">
                 A saúde muscular e a ergonomia garantem velocidade, precisão e evitam lesões por esforço repetitivo (LER/tendinite). Nunca comece a tocar com as mãos frias.
             </p>
             <div class="stretch-grid">
@@ -1392,7 +1393,7 @@ B  -> C  (Sem # natural!)</pre>
             </div>
             
                     <div class="crono-action-bar">
-                        <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-solid fa-wave-square"></i> O punho direito deve agir como um pincel flexível. Nunca trave o cotovelo ou tensione o ombro ao rasguear.</span>
+                        <span class="gp-caption"><i class="fa-solid fa-wave-square"></i> O punho direito deve agir como um pincel flexível. Nunca trave o cotovelo ou tensione o ombro ao rasguear.</span>
                     </div>
                 
         </div>
@@ -1403,7 +1404,7 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box" id="card-d5_teoria">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-music" style="color: #38bdf8;"></i>
+                            <i class="fa-solid fa-music gp-ic-sky"></i>
                             <h3 class="tab-title">2. Teoria do Dia: Backing Tracks & A Sétima Dominante</h3>
                             <span class="crono-duration-badge" data-express="3 min" data-full="10 min"><i class="fa-solid fa-clock"></i> <strong>10 min</strong> (Completo)</span>
                         </div>
@@ -1412,15 +1413,15 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                        <p class="gp-lead-tight">
                                 <strong>Como estudar:</strong> Backing Tracks são faixas de áudio que contêm a base da
                                 música (bateria, baixo, teclados) sem a guitarra principal. É a ferramenta perfeita para
                                 treinar o ritmo como se estivesse em uma banda real!
                             </p>
-                            <div
-                                style="background: rgba(0, 0, 0, 0.2); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);">
-                                <ul
-                                    style="color: var(--text-color); font-size: 0.95rem; line-height: 1.6; margin: 0; padding-left: 20px;">
+                            <div class="gp-panel-bordered"
+                               >
+                                <ul class="gp-list"
+                                   >
                                     <li>Pesquise no YouTube por <strong>"Rock Backing Track"</strong> ou <strong>"Nu
                                             Metal Backing Track"</strong>.</li>
                                     <li>Coloque o áudio para tocar nas caixas de som e tente tocar sua guitarra por
@@ -1436,7 +1437,7 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box" id="card-d5_acorde">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-layer-group" style="color: #38bdf8;"></i>
+                            <i class="fa-solid fa-layer-group gp-ic-sky"></i>
                             <h3 class="tab-title">3. Harmonia: Acordes com Sétima (E7, A7, D7, C7)</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="15 min"><i class="fa-solid fa-clock"></i> <strong>15 min</strong> (Completo)</span>
                         </div>
@@ -1445,13 +1446,13 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">
+                        <p class="gp-lead">
                             Os acordes com 7ª menor (chamados de Dominantes) são a espinha dorsal do Blues, Rockabilly e Funk. Observe como a adição da 7ª cria uma tensão sonora que implora por resolução:
                         </p>
-                        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
-                            <div style="flex: 1; min-width: 260px; max-width: 320px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
-                                <h4 style="text-align: center; margin-bottom: 10px; color: var(--text-color);">E7</h4>
-                                <svg width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg" style="background: transparent; font-family: sans-serif;">
+                        <div class="gp-diagram-row">
+                            <div class="gp-diagram-card-sm">
+                                <h4 class="gp-diagram-title">E7</h4>
+                                <svg class="gp-diagram-svg" width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg">
             <rect x="30" y="44" width="330" height="120" fill="#fff9c4" stroke="#000" stroke-width="1" />
             <line x1="60" y1="44" x2="60" y2="164" stroke="#000" stroke-width="1" />
             <line x1="120" y1="44" x2="120" y2="164" stroke="#000" stroke-width="1" />
@@ -1483,9 +1484,9 @@ B  -> C  (Sem # natural!)</pre>
             <circle cx="30" cy="164" r="8" fill="#fff" stroke="#000" stroke-width="1" />
         </svg>
                             </div>
-                            <div style="flex: 1; min-width: 260px; max-width: 320px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
-                                <h4 style="text-align: center; margin-bottom: 10px; color: var(--text-color);">A7</h4>
-                                <svg width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg" style="background: transparent; font-family: sans-serif;">
+                            <div class="gp-diagram-card-sm">
+                                <h4 class="gp-diagram-title">A7</h4>
+                                <svg class="gp-diagram-svg" width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg">
             <rect x="30" y="44" width="330" height="120" fill="#fff9c4" stroke="#000" stroke-width="1" />
             <line x1="60" y1="44" x2="60" y2="164" stroke="#000" stroke-width="1" />
             <line x1="120" y1="44" x2="120" y2="164" stroke="#000" stroke-width="1" />
@@ -1517,9 +1518,9 @@ B  -> C  (Sem # natural!)</pre>
             <text x="10" y="168" font-size="14" font-weight="bold" fill="#e53935" text-anchor="middle">X</text>
         </svg>
                             </div>
-                            <div style="flex: 1; min-width: 260px; max-width: 320px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
-                                <h4 style="text-align: center; margin-bottom: 10px; color: var(--text-color);">D7</h4>
-                                <svg width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg" style="background: transparent; font-family: sans-serif;">
+                            <div class="gp-diagram-card-sm">
+                                <h4 class="gp-diagram-title">D7</h4>
+                                <svg class="gp-diagram-svg" width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg">
             <rect x="30" y="44" width="330" height="120" fill="#fff9c4" stroke="#000" stroke-width="1" />
             <line x1="60" y1="44" x2="60" y2="164" stroke="#000" stroke-width="1" />
             <line x1="120" y1="44" x2="120" y2="164" stroke="#000" stroke-width="1" />
@@ -1552,9 +1553,9 @@ B  -> C  (Sem # natural!)</pre>
             <text x="10" y="168" font-size="14" font-weight="bold" fill="#e53935" text-anchor="middle">X</text>
         </svg>
                             </div>
-                            <div style="flex: 1; min-width: 260px; max-width: 320px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
-                                <h4 style="text-align: center; margin-bottom: 10px; color: var(--text-color);">C7</h4>
-                                <svg width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg" style="background: transparent; font-family: sans-serif;">
+                            <div class="gp-diagram-card-sm">
+                                <h4 class="gp-diagram-title">C7</h4>
+                                <svg class="gp-diagram-svg" width="100%" viewBox="0 0 390 180" xmlns="http://www.w3.org/2000/svg">
             <rect x="30" y="44" width="330" height="120" fill="#fff9c4" stroke="#000" stroke-width="1" />
             <line x1="60" y1="44" x2="60" y2="164" stroke="#000" stroke-width="1" />
             <line x1="120" y1="44" x2="120" y2="164" stroke="#000" stroke-width="1" />
@@ -1645,7 +1646,7 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box" id="card-d5_ex5">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-guitar" style="color: #38bdf8;"></i>
+                            <i class="fa-solid fa-guitar gp-ic-sky"></i>
                             <h3 class="tab-title">4. Mecânica: Exercício 5 - Rítmica Universal de Batida</h3>
                             <span class="crono-duration-badge" data-express="5 min" data-full="20 min"><i class="fa-solid fa-clock"></i> <strong>20 min</strong> (Completo)</span>
                         </div>
@@ -1654,8 +1655,8 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem;">Prática de ritmo cravado. Atenção ao sentido correto da palhetada (↓ para baixo, ↑ para cima).</p>
-                            <pre style="overflow-x: auto;" data-tab="4-mecanica-exercicio-5-ritmica-universal-de-bati"></pre>
+                        <p class="gp-note">Prática de ritmo cravado. Atenção ao sentido correto da palhetada (↓ para baixo, ↑ para cima).</p>
+                            <pre class="gp-tab-scroll" data-tab="4-mecanica-exercicio-5-ritmica-universal-de-bati"></pre>
                         <div class="crono-action-bar">
                             <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[80]'>
                                 <i class="fa-solid fa-stopwatch"></i> Ligar Metrônomo em 80 BPM
@@ -1677,7 +1678,7 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem;">Hoje não há música nova! O objetivo
+                        <p class="gp-note">Hoje não há música nova! O objetivo
                                 é pegar os riffs aprendidos na semana (Under Pressure, Boys Don't Cry, Numb, Molly's
                                 Lips) e focar puramente na sua pegada (feeling) e diversão.</p>
                         <div class="crono-action-bar">
@@ -1698,12 +1699,12 @@ B  -> C  (Sem # natural!)</pre>
                 <!-- Módulo: Academia de Exercícios Técnicos -->
         <section id="exercicios" class="card">
             <header class="card-header">
-                <h1><i class="fa-solid fa-dumbbell" style="color: var(--primary-color);"></i> Academia de Exercícios Técnicos</h1>
+                <h1><i class="fa-solid fa-dumbbell gp-ic-primary"></i> Academia de Exercícios Técnicos</h1>
                 <p>Práticas deliberadas para desenvolver sincronia motora, velocidade limpa com metrônomo, força nos dedos e palhetada alternada precisa.</p>
             </header>
 
             <!-- Ações Rápidas de Navegação -->
-            <div class="crono-action-bar" style="margin-bottom: 24px;">
+            <div class="crono-action-bar gp-mb-24">
                 <div class="crono-quick-links">
                     <button class="crono-action-btn secondary" data-action="showTab" data-args='["cronograma"]'><i class="fa-solid fa-calendar-days"></i> Cronograma de Estudos</button>
                     <button class="crono-action-btn secondary" data-action="showTab" data-args='["iconic-riffs"]'><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
@@ -1765,9 +1766,9 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box ex-card" id="card-ex-1" data-category="digitacao">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-spider" style="color: #38bdf8;"></i>
+                            <i class="fa-solid fa-spider gp-ic-sky"></i>
                             <h3 class="tab-title">1. A Aranha Cromática (Spider 1-2-3-4)</h3>
-                            <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
+                            <span class="badge easy gp-badge-gap">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
                         <button class="crono-check-btn" id="btn-check-ex-1" data-action="toggleExCheck" data-args='["ex-1"]'>
@@ -1775,13 +1776,13 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                        <p class="gp-lead-tight">
                             <strong>Objetivo:</strong> O exercício mais consagrado do mundo para sincronia e independência (Petrucci / Kiko Loureiro). Cada dedo é responsável por uma casa (Dedo 1 na casa 1, 2 na 2, 3 na 3, 4 na 4).
                         </p>
                         <p style="color: #38bdf8; font-size: 0.85rem; margin-bottom: 8px;">
                             <strong>Regra de Ouro:</strong> Nunca retire os dedos anteriores ao colocar o próximo! Pouse o dedo 1; mantenha-o no braço ao colocar o 2; mantenha 1 e 2 ao colocar o 3; e assim por diante.
                         </p>
-                        <pre style="overflow-x: auto;" data-tab="1-a-aranha-cromatica-spider-1-2-3-4"></pre>
+                        <pre class="gp-tab-scroll" data-tab="1-a-aranha-cromatica-spider-1-2-3-4"></pre>
                         <div class="crono-action-bar">
                             <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[60]'>
                                 <i class="fa-solid fa-stopwatch"></i> Metrônomo Inicial (60 BPM)
@@ -1797,9 +1798,9 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box ex-card" id="card-ex-2" data-category="palhetada">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-bolt" style="color: #eab308;"></i>
+                            <i class="fa-solid fa-bolt gp-ic-amber"></i>
                             <h3 class="tab-title">2. Palhetada Alternada Estrita em 6 Cordas (Down-Up)</h3>
-                            <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
+                            <span class="badge easy gp-badge-gap">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
                         <button class="crono-check-btn" id="btn-check-ex-2" data-action="toggleExCheck" data-args='["ex-2"]'>
@@ -1807,10 +1808,10 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                        <p class="gp-lead-tight">
                             <strong>Como executar:</strong> Alterne rigorosamente o sentido da palheta (↓ baixo, ↑ cima) para cada nota tocada. Nunca dê dois toques seguidos para baixo. Mantenha o pulso relaxado.
                         </p>
-                        <pre style="overflow-x: auto;" data-tab="2-palhetada-alternada-estrita-em-6-cordas-down-u"></pre>
+                        <pre class="gp-tab-scroll" data-tab="2-palhetada-alternada-estrita-em-6-cordas-down-u"></pre>
                         <div class="crono-action-bar">
                             <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[70]'>
                                 <i class="fa-solid fa-stopwatch"></i> Metrônomo (70 BPM)
@@ -1828,7 +1829,7 @@ B  -> C  (Sem # natural!)</pre>
                         <div class="tab-title-group">
                             <i class="fa-solid fa-water" style="color: #06b6d4;"></i>
                             <h3 class="tab-title">3. Pulo de Cordas & Precisão Espacial (Come As You Are Intro)</h3>
-                            <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
+                            <span class="badge easy gp-badge-gap">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
                         <button class="crono-check-btn" id="btn-check-ex-3" data-action="toggleExCheck" data-args='["ex-3"]'>
@@ -1836,10 +1837,10 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                        <p class="gp-lead-tight">
                             <strong>Foco Motor:</strong> Alternar com precisão cirúrgica entre a 6ª e a 5ª cordas sem olhar para a mão da palheta. Domine a localização espacial das cordas.
                         </p>
-                        <pre style="overflow-x: auto;" data-tab="come-as-you-are-nirvana"></pre>
+                        <pre class="gp-tab-scroll" data-tab="come-as-you-are-nirvana"></pre>
                         <div class="crono-action-bar">
                             <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[80]'>
                                 <i class="fa-solid fa-stopwatch"></i> Metrônomo (80 BPM)
@@ -1855,9 +1856,9 @@ B  -> C  (Sem # natural!)</pre>
                 <article class="tab-box ex-card" id="card-ex-4" data-category="digitacao">
                     <div class="tab-title-bar">
                         <div class="tab-title-group">
-                            <i class="fa-solid fa-hand" style="color: #a855f7;"></i>
+                            <i class="fa-solid fa-hand gp-ic-violet"></i>
                             <h3 class="tab-title">4. Independência dos 4 Dedos (Padrão 1-3-2-4)</h3>
-                            <span class="badge normal" style="margin-left: 8px;">NORMAL 🟡</span>
+                            <span class="badge normal gp-badge-gap">NORMAL 🟡</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
                         <button class="crono-check-btn" id="btn-check-ex-4" data-action="toggleExCheck" data-args='["ex-4"]'>
@@ -1865,10 +1866,10 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                        <p class="gp-lead-tight">
                             <strong>Mão Esquerda:</strong> Treino clássico de Troy Stetina. Quebra o vício de movimentar os dedos 3 e 4 juntos em bloco, fortalecendo a independência individual de cada tendão.
                         </p>
-                        <pre style="overflow-x: auto;" data-tab="4-independencia-dos-4-dedos-padrao-1-3-2-4"></pre>
+                        <pre class="gp-tab-scroll" data-tab="4-independencia-dos-4-dedos-padrao-1-3-2-4"></pre>
                         <div class="crono-action-bar">
                             <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[65]'>
                                 <i class="fa-solid fa-stopwatch"></i> Metrônomo (65 BPM)
@@ -1883,7 +1884,7 @@ B  -> C  (Sem # natural!)</pre>
                         <div class="tab-title-group">
                             <i class="fa-solid fa-link" style="color: #ec4899;"></i>
                             <h3 class="tab-title">5. Ligados Fluidos (Hammer-on 'h' & Pull-off 'p')</h3>
-                            <span class="badge normal" style="margin-left: 8px;">NORMAL 🟡</span>
+                            <span class="badge normal gp-badge-gap">NORMAL 🟡</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
                         <button class="crono-check-btn" id="btn-check-ex-5" data-action="toggleExCheck" data-args='["ex-5"]'>
@@ -1891,10 +1892,10 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                        <p class="gp-lead-tight">
                             <strong>Técnica:</strong> No <strong>Hammer-on</strong>, bata a ponta do dedo com firmeza como um martelo. No <strong>Pull-off</strong>, dê um leve "beliscão" para baixo ao soltar para fazer a nota soada vibrar sem nova palhetada.
                         </p>
-                        <pre style="overflow-x: auto;" data-tab="5-ligados-fluidos-hammer-on-h-pull-off-p"></pre>
+                        <pre class="gp-tab-scroll" data-tab="5-ligados-fluidos-hammer-on-h-pull-off-p"></pre>
                         <div class="crono-action-bar">
                             <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[75]'>
                                 <i class="fa-solid fa-stopwatch"></i> Metrônomo (75 BPM)
@@ -1909,7 +1910,7 @@ B  -> C  (Sem # natural!)</pre>
                         <div class="tab-title-group">
                             <i class="fa-solid fa-skull" style="color: #ef4444;"></i>
                             <h3 class="tab-title">6. Power Chords & Palm Muting Cerrado (Blitzkrieg Bop)</h3>
-                            <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
+                            <span class="badge easy gp-badge-gap">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
                         <button class="crono-check-btn" id="btn-check-ex-6" data-action="toggleExCheck" data-args='["ex-6"]'>
@@ -1917,10 +1918,10 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                        <p class="gp-lead-tight">
                             <strong>Palm Mute (P.M.):</strong> Apoie a borda carnuda da palma da mão direita bem em cima dos carrinhos da ponte. A palhetada deve soar percussiva, pesada e abafada:
                         </p>
-                        <pre style="overflow-x: auto;" data-tab="6-power-chords-palm-muting-cerrado-blitzkrieg-bo"></pre>
+                        <pre class="gp-tab-scroll" data-tab="6-power-chords-palm-muting-cerrado-blitzkrieg-bo"></pre>
                         <div class="crono-action-bar">
                             <button class="crono-action-btn btn-metro" data-action="startMetronomeAt" data-args='[95]'>
                                 <i class="fa-solid fa-stopwatch"></i> Metrônomo (95 BPM)
@@ -1938,7 +1939,7 @@ B  -> C  (Sem # natural!)</pre>
                         <div class="tab-title-group">
                             <i class="fa-solid fa-repeat" style="color: #10b981;"></i>
                             <h3 class="tab-title">7. Troca Ágil de Acordes: O Método "Monta e Desmonta"</h3>
-                            <span class="badge easy" style="margin-left: 8px;">EASY 🟢</span>
+                            <span class="badge easy gp-badge-gap">EASY 🟢</span>
                             <span class="crono-duration-badge" data-express="5 min" data-full="10 min"><i class="fa-solid fa-clock"></i> 10 min</span>
                         </div>
                         <button class="crono-check-btn" id="btn-check-ex-7" data-action="toggleExCheck" data-args='["ex-7"]'>
@@ -1946,7 +1947,7 @@ B  -> C  (Sem # natural!)</pre>
                         </button>
                     </div>
                     <div class="tab-content">
-                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                        <p class="gp-lead-tight">
                             <strong>Mecânica:</strong> Monte o acorde, toque corda a corda para checar clareza, levante a mão do braço abrindo os dedos no ar e monte o próximo acorde pousando todos os dedos <em>simultaneamente</em>.
                         </p>
                         <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 12px;">
@@ -1978,12 +1979,12 @@ B  -> C  (Sem # natural!)</pre>
         <!-- Módulo: Biblioteca de Tablaturas -->
         <section id="repertorio" class="card">
             <header class="card-header">
-                <h1><i class="fa-solid fa-compact-disc" style="color: var(--primary-color);"></i> Central de Repertório</h1>
+                <h1><i class="fa-solid fa-compact-disc gp-ic-primary"></i> Central de Repertório</h1>
                 <p>Acervo didático de músicas e clássicos divididos rigorosamente por nível técnico (🟢 Iniciante, 🟡 Intermediário, 🔴 Avançado). Pratique com metrônomo, respeitando a digitação e a palhetada sugerida.</p>
             </header>
 
             <!-- Ações Rápidas de Navegação -->
-            <div class="crono-action-bar" style="margin-bottom: 24px;">
+            <div class="crono-action-bar gp-mb-24">
                 <div class="crono-quick-links">
                     <button class="crono-action-btn secondary" data-action="showTab" data-args='["cronograma"]'><i class="fa-solid fa-calendar-days"></i> Cronograma</button>
                     <button class="crono-action-btn secondary" data-action="showTab" data-args='["exercicios"]'><i class="fa-solid fa-dumbbell"></i> Exercícios</button>
@@ -2038,12 +2039,12 @@ B  -> C  (Sem # natural!)</pre>
         <!-- Módulo: Riffs Icônicos -->
         <section id="iconic-riffs" class="card">
             <header class="card-header">
-                <h1><i class="fa-solid fa-bolt" style="color: var(--primary-color);"></i> Riffs Icônicos & Metrônomo</h1>
+                <h1><i class="fa-solid fa-bolt gp-ic-primary"></i> Riffs Icônicos & Metrônomo</h1>
                 <p>Os riffs mais lendários do Rock, Metal e Pop com tablaturas precisas, metrônomo integrado e dicas dos 4 eixos didáticos do Professor (palhetada, digitação, dinâmica e andamento).</p>
             </header>
 
             <!-- Ações Rápidas de Navegação -->
-            <div class="crono-action-bar" style="margin-bottom: 24px;">
+            <div class="crono-action-bar gp-mb-24">
                 <div class="crono-quick-links">
                     <button class="crono-action-btn secondary" data-action="showTab" data-args='["cronograma"]'><i class="fa-solid fa-calendar-days"></i> Cronograma</button>
                     <button class="crono-action-btn secondary" data-action="showTab" data-args='["exercicios"]'><i class="fa-solid fa-dumbbell"></i> Exercícios</button>
@@ -2129,12 +2130,12 @@ B  -> C  (Sem # natural!)</pre>
         <!-- Módulo: Professor de Guitarra Virtual (Web MIDI & Microfone) -->
         <section id="guitar-teacher" class="card">
             <header class="card-header">
-                <h1><i class="fa-solid fa-chalkboard-user" style="color: var(--primary-color);"></i> Professor de Guitarra Virtual</h1>
+                <h1><i class="fa-solid fa-chalkboard-user gp-ic-primary"></i> Professor de Guitarra Virtual</h1>
                 <p>Treine em tempo real com feedback instantâneo de notas, digitação e ritmo via <strong>Web MIDI API</strong> e <strong>Microfone</strong> com visualização interativa nota a nota.</p>
             </header>
 
             <!-- Ações Rápidas de Navegação -->
-            <div class="crono-action-bar" style="margin-bottom: 24px;">
+            <div class="crono-action-bar gp-mb-24">
                 <div class="crono-quick-links">
                     <button class="crono-action-btn secondary" data-action="showTab" data-args='["cronograma"]'><i class="fa-solid fa-calendar-days"></i> Cronograma</button>
                     <button class="crono-action-btn secondary" data-action="showTab" data-args='["exercicios"]'><i class="fa-solid fa-dumbbell"></i> Exercícios</button>
@@ -2261,13 +2262,13 @@ B  -> C  (Sem # natural!)</pre>
                                 <i class="fa-solid fa-water" style="color: #06b6d4;"></i> Come As You Are
                             </button>
                             <button class="riff-pill" data-action="selectRiffTab" data-args='[3, "$el"]'>
-                                <i class="fa-solid fa-bolt" style="color: #eab308;"></i> Seven Nation Army
+                                <i class="fa-solid fa-bolt gp-ic-amber"></i> Seven Nation Army
                             </button>
                             <button class="riff-pill" data-action="selectRiffTab" data-args='[4, "$el"]'>
                                 <i class="fa-solid fa-burst" style="color: #ec4899;"></i> Smells Like Teen Spirit
                             </button>
                             <button class="riff-pill" data-action="selectRiffTab" data-args='[5, "$el"]'>
-                                <i class="fa-solid fa-clock-rotate-left" style="color: #a855f7;"></i> In The End
+                                <i class="fa-solid fa-clock-rotate-left gp-ic-violet"></i> In The End
                             </button>
                         </div>
                     </div>
@@ -2278,7 +2279,7 @@ B  -> C  (Sem # natural!)</pre>
                     </div>
 
                     <div style="font-size: 12.5px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                        <span><i class="fa-solid fa-circle-info" style="color: var(--primary-color);"></i> <strong>Como funciona:</strong> Toque a nota azul indicada na escala. Ao acertar, o professor avança automaticamente para a próxima nota!</span>
+                        <span><i class="fa-solid fa-circle-info gp-ic-primary"></i> <strong>Como funciona:</strong> Toque a nota azul indicada na escala. Ao acertar, o professor avança automaticamente para a próxima nota!</span>
                         <span>Legenda: <code>C6 = Corda Mi grave</code> | <code>c0 = Casa solta</code> | <code>c3 = Casa 3</code></span>
                     </div>
                 </div>
@@ -2292,7 +2293,7 @@ B  -> C  (Sem # natural!)</pre>
         <!-- Módulo: Jornada (aulas guiadas, pista de notas, treino de agilidade com todas as tablaturas) -->
         <section id="jornada" class="card">
             <header class="card-header">
-                <h1><i class="fa-solid fa-route" style="color: var(--primary-color);"></i> Jornada GuitarPulse</h1>
+                <h1><i class="fa-solid fa-route gp-ic-primary"></i> Jornada GuitarPulse</h1>
                 <p>Aulas guiadas com a pista de notas que escuta o seu violão, estrelas, sequência diária e o <strong>Treino de Agilidade</strong> com todas as tablaturas do site.</p>
             </header>
             <div id="journey-root"></div>
@@ -2302,7 +2303,7 @@ B  -> C  (Sem # natural!)</pre>
   <div class="trainer-view active" id="trainer-lab">
   <header class="app-header">
     <div class="title-area">
-      <h1><i class="fa-solid fa-guitar" style="color: var(--primary-color);"></i> Treinador & Afinador de Acordes</h1>
+      <h1><i class="fa-solid fa-guitar gp-ic-primary"></i> Treinador & Afinador de Acordes</h1>
       <p>Prática interativa de digitação, escuta sintetizada e detecção em tempo real via microfone</p>
     </div>
     <div class="header-actions">
@@ -2323,7 +2324,7 @@ B  -> C  (Sem # natural!)</pre>
   </div>
 
   <!-- Ações Rápidas de Navegação -->
-  <div class="crono-action-bar" style="margin-bottom: 20px;">
+  <div class="crono-action-bar gp-mb-20">
     <div class="crono-quick-links">
       <button class="crono-action-btn secondary" data-action="showTab" data-args='["cronograma"]'><i class="fa-solid fa-calendar-days"></i> Cronograma de Estudos</button>
       <button class="crono-action-btn secondary" data-action="showTab" data-args='["exercicios"]'><i class="fa-solid fa-dumbbell"></i> Academia de Exercícios</button>
@@ -2404,8 +2405,8 @@ B  -> C  (Sem # natural!)</pre>
 
         <div class="detector-box">
           <div class="detector-header">
-            <h3><i class="fa-solid fa-wave-square" style="color: #00c6ff;"></i> Avaliação Sonora em Tempo Real</h3>
-            <span style="font-size: 12px; color: var(--text-muted);">Toque com clareza no violão ou guitarra</span>
+            <h3><i class="fa-solid fa-wave-square gp-ic-cyan"></i> Avaliação Sonora em Tempo Real</h3>
+            <span class="gp-caption">Toque com clareza no violão ou guitarra</span>
           </div>
 
           <!-- AVISO MAC: ISOLAMENTO DE VOZ VS GUITARRA -->
@@ -2429,7 +2430,7 @@ B  -> C  (Sem # natural!)</pre>
           <!-- CONTROLES DE SENSIBILIDADE E DISPOSITIVO -->
           <div class="detector-toolbar">
             <div class="toolbar-group">
-              <span class="toolbar-label"><i class="fa-solid fa-sliders" style="color: #00c6ff;"></i> Sensibilidade (Ganho): <span id="gain-val" style="color: #00c6ff;">2.5x</span></span>
+              <span class="toolbar-label"><i class="fa-solid fa-sliders gp-ic-cyan"></i> Sensibilidade (Ganho): <span id="gain-val" style="color: #00c6ff;">2.5x</span></span>
               <input type="range" class="mic-gain-slider" id="mic-gain-slider" min="1" max="6" step="0.5" value="2.5" data-action="setMicGain" data-args='["$value"]' data-on="input">
               <div style="display: flex; gap: 4px;">
                 <button type="button" class="preset-btn" data-action="applyGainPreset" data-args='[1.5, "$el"]' title="Ideal para violão perto do microfone">Violão (1.5x)</button>
