@@ -75,10 +75,10 @@ function noteVerdict(m) {
   // ataque fraco, sem rajada de palheta e sem salto de volume: é a corda anterior soando + ruído (ex.: sílaba de TV)
   if (!m.slow && !m.legatoExpected && m.hf < 1.5 && m.rr < 1.8) return 'sem ataque de corda (corda anterior soando?)';
   if (m.yinDev != null && !m.forced && m.yinDev > 6 && !m.tplOk) return 'altura oscilante (voz?)';
-  // um toque, uma nota: a mesma nota logo depois de aceita só é um toque NOVO com ataque de verdade.
-  // Reverberação, batimento da corda e quique do dedo reexcitam de leve (dado real: ×1,56); um toque
-  // repetido de verdade salta ×3–9 ou traz rajada de palheta.
-  if (m.sinceSame != null && m.sinceSame < 0.5 && !m.legatoExpected && m.rr < 2.5 && m.hf < 2) return 'mesmo toque (reverberação)';
+  // um toque, uma nota: a mesma nota até 1 s depois de aceita só é um toque NOVO com ataque de verdade.
+  // Reverberação, batimento da corda e quique do dedo reexcitam de leve (dado real: ×1,56; teste com sala:
+  // repetição falsa 0,89 s depois); um toque repetido de verdade salta ×3–9 ou traz rajada de palheta.
+  if (m.sinceSame != null && m.sinceSame < 1.0 && !m.legatoExpected && m.rr < 2.5 && m.hf < 2) return 'mesmo toque (reverberação)';
   // a nota de uma corda que ainda soa, sem energia nova dela: com ataque fraco, é outro som por cima da
   // corda antiga (nota suave em outra corda, batida), não um novo toque dela
   if (m.ringingNotNew && !m.directed && !m.legatoExpected && m.rr < 2.5 && m.hf < 2) return 'corda anterior ainda soando';

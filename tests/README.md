@@ -22,7 +22,7 @@ python3 -m pip install -r requirements.txt   # numpy e scipy (use um venv se pre
 ```bash
 node run-all.mjs                         # servidor local na raiz do projeto
 node run-all.mjs --url https://guitarpulse-smoky.vercel.app   # valida o site publicado
-node run-all.mjs --only notas,acordes    # grupos: conteudo, midi, notas, reais, suaves, reverb, acordes, cordas, ataques, dificeis, interface, fluxos
+node run-all.mjs --only notas,acordes    # grupos: conteudo, midi, notas, reais, suaves, reverb, carga, acordes, cordas, ataques, dificeis, interface, fluxos
 node run-all.mjs --regen                 # regenera os áudios
 node rules.mjs                           # reproduz decisões reais (diagnósticos) nas regras da escuta
 PYTHON=/caminho/venv/bin/python3 node run-all.mjs   # Python com numpy/scipy, se não for o python3 do sistema
@@ -40,6 +40,7 @@ Sai com código 1 se qualquer critério falhar. Os áudios gerados ficam em `tes
 | ataques | clique de contato, corpo "abrindo" e polegar (≥ 17/18), zero falsos positivos |
 | difíceis | mínimos de palhetada rápida, nota repetida, ligados e dedilhado suave; zero falsos positivos, inclusive com TV |
 | reais | decisões reais de um violão (diagnóstico copiado do site, `fixtures/diag-real-*.json`): toques de corda aceitos, inclusive corda grave tocada com o dedo; cliques, batidas, resíduos e notas falsas recusados; mesma nota logo depois só com ataque de verdade |
+| carga | com a página travando 120 ms a cada 0,4 s (máquina ocupada): ataques reais, casos difíceis com TV e reverberação sem nenhuma nota a mais |
 | reverb | cada corda tocada uma vez, com reverberação de sala e batimento, vira exatamente 1 nota mesmo com a próxima nota igual esperando |
 | suaves | cordas graves fortes soando sem parar: o ruído do ambiente não sobe com elas e nenhuma nota suave por cima sai com a altura da corda forte |
 | midi | dispositivo MIDI simulado: Laboratório, Professor e Jornada recebem as notas; um único acesso MIDI; metrônomo no AudioContext único |

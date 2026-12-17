@@ -219,8 +219,11 @@ const GROUPS = {
     const base = { peak: 0.12, sus: 0.5, grow: 0.6, late: 0.4, sharp: 1, dk: 0.9, noise: 0.008, slow: false, forced: false, midi: 64, tplOk: true, pitchAgree: true, yinStable: true, sinceSame: 0.3 };
     const echo = R.noteVerdict({ ...base, rr: 2.0, hf: 1.6 });
     const again = R.noteVerdict({ ...base, rr: 9.46, hf: 5.2 });
-    check('reais', 'mesma nota 0,3 s depois: reexcitação leve recusada, toque repetido de verdade aceito', echo === 'mesmo toque (reverberação)' && again === null,
-      `leve → ${echo || 'aceita'}; repetido → ${again || 'aceita'}`);
+    const echoLate = R.noteVerdict({ ...base, sinceSame: 0.9, rr: 1.8, hf: 1.3 });
+    const againLate = R.noteVerdict({ ...base, sinceSame: 1.09, rr: 5.13, hf: 2.9 });
+    check('reais', 'mesma nota logo depois: reexcitação leve recusada (0,3 s e 0,9 s), toque repetido de verdade aceito (0,3 s e 1,1 s)',
+      echo === 'mesmo toque (reverberação)' && echoLate === 'mesmo toque (reverberação)' && again === null && againLate === null,
+      `leve 0,3 s → ${echo || 'aceita'}; leve 0,9 s → ${echoLate || 'aceita'}; repetido 0,3 s → ${again || 'aceita'}; repetido 1,1 s → ${againLate || 'aceita'}`);
     check('reais', 'cliques, batidas, resíduos e notas falsas reais recusados', nao.every(x => x.ok),
       `${nao.filter(x => x.ok).length}/${nao.length}${nao.some(x => !x.ok) ? ' — ' + nao.filter(x => !x.ok).map(bad).join(' | ') : ''}`);
   },
@@ -297,6 +300,18 @@ const GROUPS = {
     const tot = Object.values(s.groups).reduce((a, g) => a + g.ok, 0), n = Object.values(s.groups).reduce((a, g) => a + g.n, 0);
     check('ataques', 'clique de contato, corpo "abrindo" e polegar', tot >= n - 1, `${tot}/${n} (${Object.entries(s.groups).map(([k, g]) => `${k} ${g.ok}/${g.n}`).join(', ')})`);
     check('ataques', 'sem falsos positivos', s.fp === 0, `${s.fp}`);
+  },
+  // sob carga (página travando 120 ms a cada 0,4 s, como numa máquina ocupada): nenhum falso positivo nem duplicação
+  async carga(BASE) {
+    const runs = [['real.wav', 'real_truth.json', 25, 0.08], ['hard_noisy.wav', 'hard_truth.json', 21, 0.06], ['reverb_single_laptop.wav', 'reverb_single_truth.json', 26, 0.12]];
+    for (const [wav, tf, secs, tol] of runs) {
+      let gab = truth(tf);
+      if (wav.startsWith('reverb')) gab = gab.map(g => ({ t: g.t, midi: g.midi, kind: 'note', label: 'nota' }));
+      const opts = wav.startsWith('reverb') ? { hold: gab, jank: 120 } : { sequence: gab, jank: 120 };
+      const { ev } = await listen(BASE, wav, secs, opts);
+      const s = scoreNotes(ev, gab, tol);
+      check('carga', `${wav} com a página travando: zero falsos positivos e duplicações`, s.fp === 0, `${s.fp} nota(s) a mais`);
+    }
   },
   async dificeis(BASE) {
     const gab = truth('hard_truth.json');

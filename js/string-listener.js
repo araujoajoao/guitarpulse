@@ -700,17 +700,19 @@ function emitNote(d) {
 // Hammer-on / pull-off: troca de altura numa corda que já está soando, sem novo ataque.
 function legatoFrame(now, sr, lastR) {
   const ex = L.expect;
-  if (!ex || ex.type !== 'note' || !ex.legato || !L.lastNote) { L.leg.count = 0; return; }
-  if (now - L.lastNote.at > 2 || lastR < Math.max(L.noise * 4, 0.0012)) { L.leg.count = 0; return; }
+  if (!ex || ex.type !== 'note' || !ex.legato || !L.lastNote) { L.leg.count = 0; L.leg.t = null; return; }
+  if (now - L.lastNote.at > 2 || lastR < Math.max(L.noise * 4, 0.0012)) { L.leg.count = 0; L.leg.t = null; return; }
   const p = yin(L.tBuf, sr);
-  if (!p || p.clarity < 0.75) { L.leg.count = 0; return; }
+  if (!p || p.clarity < 0.75) { L.leg.count = 0; L.leg.t = null; return; }
   const q = quantize(p.freq);
-  if (q.midi === L.leg.midi) L.leg.count++; else L.leg = { midi: q.midi, count: 1, f: p.freq };
+  // t: quando a nova altura apareceu (com a página travada, "agora" chega atrasado)
+  if (q.midi === L.leg.midi) { L.leg.count++; if (L.leg.t == null) L.leg.t = Math.min(now, (L.lastBlockT > 0 ? L.lastBlockT : now)); } else L.leg = { midi: q.midi, count: 1, f: p.freq, t: Math.min(now, (L.lastBlockT > 0 ? L.lastBlockT : now)) };
   const target = ex.midi;
   const isTarget = q.midi === target || Math.abs(q.midi - target) === 12;
   if (isTarget && q.midi !== L.lastNote.midi && L.leg.count >= 3 && Math.abs(q.cents) <= 35) {
-    L.leg.count = 0;
-    emitNote({ midi: q.midi, cents: q.cents, freq: p.freq, t0: now - 0.05, legato: true });
+    const t0 = (L.leg.t != null ? L.leg.t : now) - 0.05;
+    L.leg.count = 0; L.leg.t = null;
+    emitNote({ midi: q.midi, cents: q.cents, freq: p.freq, t0, legato: true });
   }
 }
 
