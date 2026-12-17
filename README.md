@@ -134,13 +134,14 @@ Um único motor (`js/string-listener.js`) atende Jornada, Laboratório e Profess
 | `data/tabs.js` | Todas as tablaturas do site, uma vez cada (fonte única) |
 | `data/riffs.js` · `data/repertoire.js` | Cards dos Iconic Riffs e do Repertório (apontam para as tablaturas) |
 | `data/teacher-riffs.js` · `data/chords.js` | Treino nota a nota do Professor e os 54 acordes |
+| `data/journey-lessons.js` | Currículo da Jornada (4 unidades, 16 lições) |
 | `js/content-render.js` | Monta os cards e as tablaturas a partir dos dados |
 | `js/actions.js` | Delegação de eventos: controles usam `data-action` (sem `onclick` inline) |
 | `js/audio-core.js` | AudioContext e acesso MIDI únicos do site |
 | `js/string-listener.js` · `js/listener-worklet.js` · `js/listener-rules.js` | Escuta por microfone (só cordas), medição no processo de áudio e regras de decisão |
 | `js/journey-engine.js` · `js/tab-library.js` | Jornada e Treino de Agilidade |
 | `js/trainer-engine.js` · `js/guitar-teacher-engine.js` · `js/crono-engine.js` · `js/main.js` | Laboratório, Professor, Cronograma/Exercícios e navegação/metrônomo |
-| `css/tokens.css` | Cores e medidas (fonte única) |
+| `css/tokens.css` · `css/content.css` | Cores e medidas (fonte única) e as classes dos estilos que se repetiam inline |
 | `tests/` | Bateria de ponta a ponta e retrato do conteúdo |
 
 ---

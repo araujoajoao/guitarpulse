@@ -16,6 +16,7 @@ Sempre que for adicionada, editada ou postada qualquer nova música, riff ou tab
    - O card do Repertório entra em `data/repertoire.js` no nível certo (`easy`, `normal` ou `hard`), apontando para o id da tablatura.
    - O card dos Iconic Riffs entra em `data/riffs.js` (tom, BPM do metrônomo, dicas dos 4 eixos), apontando para o mesmo id; atualize os contadores dos filtros em `#iconic-riffs`.
    - Treino nota a nota do Professor Virtual: `data/teacher-riffs.js` (notas + dicas por nota), apontando para o card em `data/riffs.js`.
+   - Lições guiadas da Jornada: `data/journey-lessons.js` (eventos nota/acorde + os 4 eixos em `tips`).
    - Tablaturas do Cronograma/Exercícios usam `<pre data-tab="id"></pre>`. Tudo é montado por `js/content-render.js`, e a Jornada importa automaticamente para o Treino de Agilidade.
 4. **Treinador Interativo Nativo (Web MIDI API & Web Audio API / Microfone):**
    - O projeto possui o módulo de feedback em tempo real com **Web MIDI API** e detecção por **Microfone** em `#guitar-teacher` e no módulo `#treinador` (SPA nativa).
