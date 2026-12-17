@@ -1823,167 +1823,124 @@ B  -> C  (Sem # natural!)</pre>
         </section>
 
         <section id="treinador" class="card">
-  <div class="trainer-view active" id="trainer-lab">
-  <header class="app-header" data-label="06 — Treinador">
-    <div class="title-area">
-      <h1><i class="fa-solid fa-guitar gp-ic-primary"></i> Treinador & Afinador de Acordes</h1>
-      <p>Prática interativa de digitação, escuta sintetizada e detecção em tempo real via microfone</p>
-    </div>
-    <div class="header-actions">
-      <button class="btn-outline" id="btn-quiz" data-action="toggleQuizMode"><i class="fa-solid fa-bullseye"></i> Modo Desafio</button>
-      <button class="btn-outline" id="btn-midi-toggle" data-action="toggleMidiInTrainer"><i class="fa-solid fa-plug"></i> <span id="midi-trainer-label">Conectar MIDI</span></button>
-      <button class="btn-mic" id="btn-listen-toggle" data-action="toggleListening">
-        <span id="mic-icon"><i class="fa-solid fa-microphone"></i></span> <span id="mic-label">Ativar Microfone</span>
-      </button>
-    </div>
-  </header>
+            <header class="card-header" data-label="06 — Treinador">
+                <h1><i class="fa-solid fa-guitar gp-ic-primary"></i> Laboratório de Acordes</h1>
+                <p>Escolha um acorde, ouça como ele soa, monte a fôrma pelo diagrama e toque: a escuta da Jornada confere a batida inteira ou corda por corda, pelo microfone ou pela guitarra MIDI.</p>
+            </header>
 
-  <div class="quiz-panel" id="quiz-panel">
-    <div class="quiz-stats">
-      <span>&#127942; Modo Desafio Ativo: Toque o acorde sorteado no seu instrumento!</span>
-      <span id="quiz-score">Pontos: 0 / 0</span>
-    </div>
-    <button class="btn-primary" style="padding: 6px 12px; font-size: 12px;" data-action="nextQuizChord">&#8635; Sortear Próximo Acorde</button>
-  </div>
+            <div class="trainer-view active" id="trainer-lab">
+                <div id="lab-list-view">
+                    <div id="lab-list-body"></div>
+                </div>
 
+                <div id="lab-detail-view" hidden>
+                    <div id="lab-detail-head"></div>
 
-  <div class="app-layout">
-    <div class="sidebar">
-      <div class="filter-tabs">
-        <button class="tab-btn active" data-action="filterCategory" data-args='["all", "$el"]'>Todos</button>
-        <button class="tab-btn" data-action="filterCategory" data-args='["Maiores", "$el"]'>Maiores</button>
-        <button class="tab-btn" data-action="filterCategory" data-args='["Menores", "$el"]'>Menores</button>
-        <button class="tab-btn" data-action="filterCategory" data-args='["Com 7ª", "$el"]'>Com 7ª</button>
-        <button class="tab-btn" data-action="filterCategory" data-args='["Aumentados", "$el"]'>Aumentados (#5)</button>
-        <button class="tab-btn" data-action="filterCategory" data-args='["Power Chords", "$el"]'>Power Chords</button>
-      </div>
+                    <div class="quiz-panel" id="quiz-panel">
+                        <div class="quiz-stats">
+                            <span><i class="fa-solid fa-bullseye"></i> <strong>Modo Desafio:</strong> toque o acorde sorteado. Ao acertar, vem o próximo.</span>
+                            <span id="quiz-score">Pontos: 0 / 0</span>
+                        </div>
+                        <span class="lab-quiz-actions">
+                            <button type="button" class="sg-mini" data-action="nextQuizChord"><i class="fa-solid fa-shuffle"></i> Pular</button>
+                            <button type="button" class="sg-mini" data-action="toggleQuizMode"><i class="fa-solid fa-xmark"></i> Sair do desafio</button>
+                        </span>
+                    </div>
 
-      <div class="search-box">
-        <input type="text" id="search-input" placeholder="Buscar acorde (ex: C, F#m, G5, E(#5))..." data-action="filterChords" data-on="input">
-      </div>
+                    <ol class="sg-steps">
+                        <li><span class="sg-step-n">1</span><div><strong>Ouça o acorde</strong><small>A batida inteira ou uma corda por vez, da grave para a aguda.</small></div>
+                            <span class="lab-step-btns">
+                                <button type="button" class="sg-mini" data-action="playChordStrum"><i class="fa-solid fa-volume-high"></i> Batida</button>
+                                <button type="button" class="sg-mini" data-action="playChordArpeggio"><i class="fa-solid fa-music"></i> Dedilhado</button>
+                            </span></li>
+                        <li><span class="sg-step-n">2</span><div><strong>Monte a fôrma</strong><small>Número = dedo, ○ = corda solta, × = não toca. A tabela mostra casa e nota de cada corda.</small></div></li>
+                        <li><span class="sg-step-n">3</span><div><strong>Ligue a escuta</strong><small>Só as cordas são ouvidas: voz, palmas e o som do próprio site são ignorados.</small></div>
+                            <span class="lab-step-btns">
+                                <button type="button" class="sg-mini primary" id="btn-listen-toggle" data-action="toggleListening"><span id="mic-icon"><i class="fa-solid fa-microphone"></i></span> <span id="mic-label">Ativar Microfone</span></button>
+                                <button type="button" class="sg-mini" id="btn-midi-toggle" data-action="toggleMidiInTrainer"><i class="fa-solid fa-plug"></i> <span id="midi-trainer-label">Conectar MIDI</span></button>
+                            </span></li>
+                        <li><span class="sg-step-n">4</span><div><strong>Toque e confira</strong><small>Batida: todas as cordas de uma vez. Corda a corda: confere cada dedo.</small></div>
+                            <span class="lab-step-btns">
+                                <button type="button" id="btn-mode-strum" class="sg-chip active" data-action="setDetectionMode" data-args='["strum"]' title="Reconhecer ao tocar todas as cordas de uma vez"><i class="fa-solid fa-guitar"></i> Batida</button>
+                                <button type="button" id="btn-mode-single" class="sg-chip" data-action="setDetectionMode" data-args='["single"]' title="Reconhecer corda por corda"><i class="fa-solid fa-list-check"></i> Corda a corda</button>
+                            </span></li>
+                    </ol>
 
-      <div class="chord-list" id="chord-list"></div>
-    </div>
+                    <div class="sg-detail-grid">
+                        <div class="lab-stage">
+                            <div class="status-banner status-standby" id="status-banner">
+                                <span>&#9898;</span> Microfone inativo. Clique em "Ativar Microfone" para avaliar seu acorde.
+                            </div>
+                            <div class="chord-visual-area">
+                                <div class="diagram-container" id="svg-container"></div>
+                                <div class="lab-table-wrap">
+                                    <div class="lab-table-head">
+                                        <div id="detection-tip"><i class="fa-solid fa-circle-info"></i> <strong>Modo Batida:</strong> Toque todas as cordas necessárias de uma vez só com palheta ou polegar.</div>
+                                        <button type="button" class="sg-mini" data-action="resetChordVerification" title="Zerar status das cordas"><i class="fa-solid fa-rotate-right"></i> Zerar</button>
+                                    </div>
+                                    <table class="strings-status-table">
+                                        <thead><tr><th>Corda</th><th>Casa / Dedo</th><th>Nota</th><th>Escuta</th></tr></thead>
+                                        <tbody id="strings-tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
 
-    <div class="main-stage">
-      <div class="stage-card">
-        <div class="chord-header">
-          <div class="chord-title-group">
-            <h2 id="view-name">C</h2>
-            <span class="chord-badge" id="view-category">Maiores</span>
-            <div class="chord-formula-text" id="view-formula">Fórmula: 1 - 3M - 5J</div>
-          </div>
-          <div class="chord-controls">
-            <button class="btn-primary" data-action="playChordStrum"><i class="fa-solid fa-volume-high"></i> Ouvir Batida</button>
-            <button class="btn-accent" data-action="playChordArpeggio"><i class="fa-solid fa-music"></i> Ouvir Dedilhado</button>
-          </div>
-        </div>
+                        <aside class="sg-side">
+                            <div class="detector-box">
+                                <div class="detector-header">
+                                    <h3><i class="fa-solid fa-wave-square"></i> O que a escuta ouve</h3>
+                                </div>
+                                <div class="vu-meter-wrap">
+                                    <div class="vu-info">
+                                        <span><i class="fa-solid fa-volume-high"></i> Nível do sinal</span>
+                                        <span id="vu-meter-pct">0%</span>
+                                    </div>
+                                    <div class="vu-bar-bg"><div class="vu-bar-fill" id="vu-bar-fill"></div></div>
+                                </div>
+                                <canvas id="visualizer"></canvas>
+                                <div class="pitch-metrics">
+                                    <div>Frequência <span class="pitch-val" id="det-freq">-- Hz</span></div>
+                                    <div>Nota <span class="pitch-val" id="det-note">--</span></div>
+                                    <div>Afinação <span class="pitch-val" id="det-cents">--</span></div>
+                                    <div>Resultado <span class="pitch-val" id="det-chord-match">--</span></div>
+                                </div>
 
-        <div class="chord-visual-area">
-          <div class="diagram-container" id="svg-container"></div>
-
-          <div>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-              <div style="display: flex; gap: 6px;">
-                <button id="btn-mode-strum" class="tab-btn active" data-action="setDetectionMode" data-args='["strum"]' title="Reconhecer ao tocar todas as cordas de uma vez (Batida)">
-                  <i class="fa-solid fa-guitar"></i> Modo Batida (Acorde)
-                </button>
-                <button id="btn-mode-single" class="tab-btn" data-action="setDetectionMode" data-args='["single"]' title="Reconhecer corda por corda individualmente (Dedilhado)">
-                  <i class="fa-solid fa-list-check"></i> Corda a Corda
-                </button>
-              </div>
-              <button class="btn-outline" style="padding: 5px 12px; font-size: 11.5px; border-radius: 6px;" data-action="resetChordVerification" title="Zerar status das cordas">
-                <i class="fa-solid fa-rotate-right"></i> Zerar
-              </button>
+                                <details class="lab-settings">
+                                    <summary><i class="fa-solid fa-sliders"></i> Ajustes do microfone</summary>
+                                    <div class="detector-toolbar">
+                                        <div class="toolbar-group">
+                                            <span class="toolbar-label">Sensibilidade (ganho): <span id="gain-val">2.5x</span></span>
+                                            <input type="range" class="mic-gain-slider" id="mic-gain-slider" min="1" max="6" step="0.5" value="2.5" data-action="setMicGain" data-args='["$value"]' data-on="input" aria-label="Sensibilidade do microfone">
+                                            <div class="lab-presets">
+                                                <button type="button" class="preset-btn" data-action="applyGainPreset" data-args='[1.5, "$el"]' title="Ideal para violão perto do microfone">Violão (1.5x)</button>
+                                                <button type="button" class="preset-btn active" data-action="applyGainPreset" data-args='[2.5, "$el"]' title="Padrão recomendado para violão ou guitarra">Guitarra (2.5x)</button>
+                                                <button type="button" class="preset-btn" data-action="applyGainPreset" data-args='[4.5, "$el"]' title="Ideal para guitarra desplugada / sinal baixo">Desplugada (4.5x)</button>
+                                            </div>
+                                        </div>
+                                        <div class="toolbar-group" id="device-select-container" style="display: none;">
+                                            <span class="toolbar-label"><i class="fa-solid fa-microphone-lines"></i> Dispositivo:</span>
+                                            <select id="audio-device-select" class="device-select" data-action="onAudioDeviceChange" data-args='["$value"]' data-on="change" aria-label="Microfone"></select>
+                                        </div>
+                                    </div>
+                                    <div class="mac-tip-banner" id="mac-mic-alert">
+                                        <div class="mac-tip-content">
+                                            <strong><i class="fa-brands fa-apple"></i> No Mac, a voz aparece mas as cordas não?</strong>
+                                            <span>O macOS costuma ligar o <b>Isolamento de Voz</b>, que apaga o som das cordas como se fosse ruído.</span>
+                                            <ol class="mac-tip-steps">
+                                                <li>Clique no <b>ícone laranja de microfone</b> na barra de status, perto do relógio.</li>
+                                                <li>Em <b>Modo do Microfone</b>, troque <span class="badge-hl">Isolamento de Voz</span> por <span class="badge-hl ok">Padrão</span> (ou <em>Espectro Amplo</em>).</li>
+                                                <li>Cordas baixas (guitarra desplugada)? Use o ajuste <b>Desplugada (4.5x)</b>.</li>
+                                            </ol>
+                                        </div>
+                                    </div>
+                                </details>
+                                <div id="lab-diag"></div>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
             </div>
-
-            <div id="detection-tip" style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
-              <i class="fa-solid fa-circle-info" style="color: var(--primary);"></i> <strong>Modo Batida:</strong> Toque todas as cordas necessárias de uma vez só com palheta ou polegar.
-            </div>
-
-            <table class="strings-status-table">
-              <thead>
-                <tr>
-                  <th>Corda</th>
-                  <th>Casa / Dedo</th>
-                  <th>Nota</th>
-                  <th>Status de Escuta</th>
-                </tr>
-              </thead>
-              <tbody id="strings-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="detector-box">
-          <div class="detector-header">
-            <h3><i class="fa-solid fa-wave-square gp-ic-cyan"></i> Avaliação Sonora em Tempo Real</h3>
-            <span class="gp-caption">Toque com clareza no violão ou guitarra</span>
-          </div>
-
-          <!-- AVISO MAC: ISOLAMENTO DE VOZ VS GUITARRA -->
-          <div class="mac-tip-banner" id="mac-mic-alert">
-            <div class="mac-tip-icon"><i class="fa-brands fa-apple"></i></div>
-            <div class="mac-tip-content">
-              <strong>Atenção (Mac): Captando a voz mas não o som das cordas da guitarra?</strong>
-              <span>O macOS costuma ativar o <b>"Isolamento de Voz"</b> por padrão, que apaga sons de guitarras e instrumentos musicais como se fossem ruído de fundo!</span>
-              <ol class="mac-tip-steps">
-                <li>Olhe no topo da tela do seu Mac (na barra de status perto do relógio) e clique no <b>ícone laranja de microfone 🟠</b> que aparece quando o microfone está ligado.</li>
-                <li>Em <b>"Modo do Microfone"</b>, mude de <span class="badge-hl">Isolamento de Voz</span> para <span class="badge-hl ok">Padrão</span> (ou <em>Espectro Amplo</em>).</li>
-                <li>Se suas cordas soarem baixas (guitarra desplugada), use o preset <b>Desplugada (4.5x)</b>.</li>
-              </ol>
-            </div>
-          </div>
-
-          <div class="status-banner status-standby" id="status-banner">
-            <span>&#9898;</span> Microfone inativo. Clique em "Ativar Microfone" para avaliar seu acorde.
-          </div>
-
-          <!-- CONTROLES DE SENSIBILIDADE E DISPOSITIVO -->
-          <div class="detector-toolbar">
-            <div class="toolbar-group">
-              <span class="toolbar-label"><i class="fa-solid fa-sliders gp-ic-cyan"></i> Sensibilidade (Ganho): <span id="gain-val" style="color: #00c6ff;">2.5x</span></span>
-              <input type="range" class="mic-gain-slider" id="mic-gain-slider" min="1" max="6" step="0.5" value="2.5" data-action="setMicGain" data-args='["$value"]' data-on="input">
-              <div style="display: flex; gap: 4px;">
-                <button type="button" class="preset-btn" data-action="applyGainPreset" data-args='[1.5, "$el"]' title="Ideal para violão perto do microfone">Violão (1.5x)</button>
-                <button type="button" class="preset-btn active" data-action="applyGainPreset" data-args='[2.5, "$el"]' title="Padrão recomendado para violão ou guitarra">Guitarra (2.5x)</button>
-                <button type="button" class="preset-btn" data-action="applyGainPreset" data-args='[4.5, "$el"]' title="Ideal para guitarra desplugada / sinal baixo">Desplugada (4.5x)</button>
-              </div>
-            </div>
-
-            <div class="toolbar-group" id="device-select-container" style="display: none;">
-              <span class="toolbar-label"><i class="fa-solid fa-microphone-lines"></i> Dispositivo:</span>
-              <select id="audio-device-select" class="device-select" data-action="onAudioDeviceChange" data-args='["$value"]' data-on="change"></select>
-            </div>
-          </div>
-
-          <!-- VU METER (NÍVEL DO SINAL EM TEMPO REAL) -->
-          <div class="vu-meter-wrap">
-            <div class="vu-info">
-              <span><i class="fa-solid fa-volume-high"></i> Nível do Sinal de Entrada (VU):</span>
-              <span id="vu-meter-pct">0%</span>
-            </div>
-            <div class="vu-bar-bg">
-              <div class="vu-bar-fill" id="vu-bar-fill"></div>
-            </div>
-          </div>
-
-          <canvas id="visualizer"></canvas>
-
-          <div class="pitch-metrics">
-            <div>Frequência Detectada: <span class="pitch-val" id="det-freq">-- Hz</span></div>
-            <div>Nota Mais Próxima: <span class="pitch-val" id="det-note">--</span></div>
-            <div>Precisão / Afinação: <span class="pitch-val" id="det-cents">--</span></div>
-            <div>Notas Identificadas: <span class="pitch-val" id="det-chord-match">--</span></div>
-          </div>
-          <div id="lab-diag" style="margin-top: 12px;"></div>
-        </div>
-
-      </div>
-    </div>
-  </div>
-  </div><!-- /#trainer-lab -->
-
         </section>
     </main>
     <script src="js/actions.js"></script>
@@ -2008,6 +1965,7 @@ B  -> C  (Sem # natural!)</pre>
     <script src="js/songs.js"></script>
     <script src="js/exercises.js"></script>
     <script src="js/teacher-ui.js"></script>
+    <script src="js/trainer-ui.js"></script>
 </body>
 
 </html>

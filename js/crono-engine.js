@@ -382,28 +382,16 @@
     // ==========================================================================
 
     ACTIONS.openChordInTrainer = function (chordName) {
-        if (typeof showTab === 'function') {
+        const target = String(chordName || '').toLowerCase().trim();
+        const list = (window.GP_DATA && window.GP_DATA.chords) || [];
+        const found = list.find(c => c.name.toLowerCase() === target || c.id.toLowerCase() === target) ||
+            list.find(c => c.name.toLowerCase().startsWith(target));
+        if (found && window.GPTrainerUI) {
+            window.GPTrainerUI.open(found.id);
+            showCronoToast(`Acorde ${found.name} aberto no Laboratório!`, 'success');
+        } else if (typeof showTab === 'function') {
             showTab('treinador');
         }
-
-        setTimeout(() => {
-            if (typeof CHORDS !== 'undefined' && typeof selectChord === 'function') {
-                const target = chordName.toLowerCase().trim();
-                const found = CHORDS.find(c =>
-                    c.name.toLowerCase() === target ||
-                    c.id.toLowerCase() === target ||
-                    c.name.toLowerCase().startsWith(target)
-                );
-                if (found) {
-                    if (typeof filterCategory === 'function') {
-                        filterCategory('all');
-                    }
-                    selectChord(found.id);
-                    if (typeof renderChordList === 'function') renderChordList();
-                    showCronoToast(`Acorde ${found.name} carregado no Treinador!`, 'success');
-                }
-            }
-        }, 120);
     };
 
     ACTIONS.openRiffInTeacher = function (riffIndex) {

@@ -4,8 +4,8 @@
 // Acordes: fonte única em data/chords.js (carregado antes deste arquivo)
 const CHORDS = (window.GP_DATA && window.GP_DATA.chords) || [];
 let currentChord = CHORDS[0];
-let currentFilter = 'all';
 let isListening = false;
+let startingListen = null; // pedido de microfone em andamento (evita abrir dois)
 let audioCtx = null;
 let analyser = null;
 let synthAnalyser = null;
@@ -25,6 +25,11 @@ let quizScore = 0;
 let quizTotal = 0;
 
 let stringVerifications = [false, false, false, false, false, false];
+let labRearmTimer = null;   // reabre a conferência do mesmo acorde 3 s depois do acerto
+let quizNextTimer = null;   // próximo acorde do desafio
+let trainerHeldMidiNotes = new Set();
+let midiMatchedId = null;   // acorde já reconhecido pelo MIDI (até soltar as notas ou trocar de acorde)
+const LAB_BASE = [40, 45, 50, 55, 59, 64]; // MIDI das cordas soltas (6ª → 1ª)
 
 const NOTE_STRINGS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const NOTE_NAME_TO_CLASS = {
@@ -45,7 +50,6 @@ const STRING_BASE_FREQS = [82.41, 110.00, 146.83, 196.00, 246.94, 329.63];
 const STRING_NAMES = ['6ª (Mi grave)', '5ª (Lá)', '4ª (Ré)', '3ª (Sol)', '2ª (Si)', '1ª (Mi aguda)'];
 
 function initTrainer() {
-  renderChordList();
   const diagEl = document.getElementById('lab-diag');
   if (diagEl && !diagEl.dataset.mounted && window.GPListener) { diagEl.dataset.mounted = '1'; window.GPListener.mountDiagPanel(diagEl, 'lab', 5); }
   if (CHORDS && CHORDS.length > 0) {
@@ -59,43 +63,6 @@ if (document.readyState === 'loading') {
   window.addEventListener('DOMContentLoaded', initTrainer);
 } else {
   initTrainer();
-}
-
-function renderChordList() {
-  const container = document.getElementById('chord-list');
-  if (!container) return;
-  container.innerHTML = '';
-  const searchEl = document.getElementById('search-input');
-  const search = searchEl ? searchEl.value.toLowerCase().trim() : '';
-
-  CHORDS.forEach(chord => {
-    if (currentFilter !== 'all' && chord.category !== currentFilter) return;
-    if (search && !chord.name.toLowerCase().includes(search)) return;
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `chord-chip ${currentChord && chord.id === currentChord.id ? 'active' : ''}`;
-    btn.textContent = chord.name;
-    btn.setAttribute('data-id', chord.id);
-    btn.onclick = () => selectChord(chord.id);
-    container.appendChild(btn);
-  });
-}
-
-function filterCategory(cat, btn) {
-  currentFilter = cat;
-  document.querySelectorAll('#treinador .filter-tabs .tab-btn').forEach(b => b.classList.remove('active'));
-  if (btn) {
-    btn.classList.add('active');
-  } else {
-    const matchingBtn = Array.from(document.querySelectorAll('#treinador .filter-tabs .tab-btn')).find(b => window.GPActions && GPActions.firstArg(b) === cat);
-    if (matchingBtn) matchingBtn.classList.add('active');
-  }
-  renderChordList();
-}
-
-function filterChords() {
-  renderChordList();
 }
 
 function selectChord(id) {
@@ -113,11 +80,9 @@ function selectChord(id) {
 
   renderChordSVG(found);
   renderStringsTable(found);
-
-  document.querySelectorAll('#treinador .chord-chip').forEach(c => {
-    const cid = c.getAttribute('data-id');
-    c.classList.toggle('active', cid ? cid === found.id : c.textContent.trim() === found.name.trim());
-  });
+  trainerHeldMidiNotes.clear();
+  midiMatchedId = null;
+  if (window.GPTrainerUI) window.GPTrainerUI.chordChanged(found);
 
   if (isListening) {
     updateStatus('listening', `Escutando... toque o acorde ${found.name} no violão/guitarra!`);
@@ -142,7 +107,6 @@ function setDetectionMode(mode) {
   labSyncExpectation();
 }
 
-let labRearmTimer = null;
 function resetChordVerification() {
   clearTimeout(labRearmTimer);
   labRearmTimer = null;
@@ -187,14 +151,21 @@ function chordSVGMarkup(chord) {
   const dx = gridW / (numStrings - 1);
   const dy = gridH / numFrets;
 
+  // frets são casas reais; acima da 5ª casa o desenho começa na casa inicial (rótulo "Nª")
+  const pos = chord.frets.filter(f => f > 0);
+  const top = pos.length ? Math.max(...pos) : 0;
+  const shift = top > numFrets ? Math.max(0, (chord.startFret || Math.min(...pos)) - 1) : 0;
+  const label = shift ? `${shift + 1}ª` : chord.fretLabel;
+  const rel = f => f - shift;
+
   let svg = [];
   svg.push(`<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">`);
 
-  if (chord.fretLabel) {
-    svg.push(`<text x="${padLeft - 6}" y="${padTop + dy * 0.75}" font-family="sans-serif" font-size="12" font-weight="bold" fill="#00c6ff" text-anchor="end">${chord.fretLabel}</text>`);
+  if (label) {
+    svg.push(`<text x="${padLeft - 6}" y="${padTop + dy * 0.75}" font-family="sans-serif" font-size="12" font-weight="bold" fill="#00c6ff" text-anchor="end">${label}</text>`);
   }
 
-  const nutStroke = (chord.startFret === 1 && !chord.fretLabel) ? '4' : '1.5';
+  const nutStroke = (!shift && !label) ? '4' : '1.5';
   svg.push(`<line x1="${padLeft}" y1="${padTop}" x2="${padLeft + gridW}" y2="${padTop}" stroke="#ffffff" stroke-width="${nutStroke}" stroke-linecap="round"/>`);
 
   for (let f = 1; f <= numFrets; f++) {
@@ -208,7 +179,7 @@ function chordSVGMarkup(chord) {
   }
 
   if (chord.barre) {
-    const f = chord.barre.fret;
+    const f = rel(chord.barre.fret);
     const x1 = padLeft + chord.barre.start * dx - 4;
     const x2 = padLeft + chord.barre.end * dx + 4;
     const y = padTop + (f - 0.5) * dy;
@@ -222,7 +193,7 @@ function chordSVGMarkup(chord) {
     } else if (fret === 0) {
       svg.push(`<circle cx="${x}" cy="${padTop - 10}" r="3.8" fill="none" stroke="#8e8e99" stroke-width="1.3"/>`);
     } else {
-      const y = padTop + (fret - 0.5) * dy;
+      const y = padTop + (rel(fret) - 0.5) * dy;
       const finger = chord.fingers ? chord.fingers[sIdx] : 0;
       svg.push(`<circle cx="${x}" cy="${y}" r="7.5" fill="#007aff" stroke="#00c6ff" stroke-width="1.5"/>`);
       if (finger > 0) {
@@ -334,6 +305,7 @@ function playChordStrum() {
           playGuitarString(freq, now + i * strumSpeed, 2.0);
         }
       });
+      markSelf(6 * strumSpeed + 2.15);
     }
     startSynthVisualizerLoop(2.2);
   };
@@ -372,6 +344,7 @@ function playChordArpeggio() {
           activeIdx++;
         }
       });
+      markSelf(activeIdx * arpeggioInterval + 2.35);
     }
     startSynthVisualizerLoop(activeIdx * arpeggioInterval + 1.8);
   };
@@ -506,6 +479,7 @@ async function onAudioDeviceChange(deviceId) {
 }
 
 async function toggleListening() {
+  if (startingListen) return startingListen;
   if (isListening) {
     stopListening();
   } else {
@@ -513,7 +487,13 @@ async function toggleListening() {
   }
 }
 
-async function startListening() {
+function startListening() {
+  if (isListening) return Promise.resolve();
+  if (!startingListen) startingListen = openMic().finally(() => { startingListen = null; });
+  return startingListen;
+}
+
+async function openMic() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     alert('Seu navegador não suporta captura de microfone ou a conexão não está em HTTPS seguro.');
     return;
@@ -665,7 +645,6 @@ function labIsActive() {
 // Como na Jornada, a escuta sabe o que esperar (verificação dirigida):
 // batida → o acorde; corda a corda → a próxima corda ainda não conferida, da grave para a aguda
 // (a ordem que a dica do modo pede). Notas fora de ordem continuam sendo ouvidas e conferidas.
-const LAB_BASE = [40, 45, 50, 55, 59, 64];
 function labNextString() {
   if (!currentChord || !currentChord.frets) return -1;
   return currentChord.frets.findIndex((f, i) => f >= 0 && !stringVerifications[i]);
@@ -762,51 +741,62 @@ function checkAllStringsCompletion() {
   if (!currentChord || !currentChord.frets) return;
   const totalActive = currentChord.frets.filter(f => f >= 0).length;
   const verifiedCount = stringVerifications.filter((v, i) => currentChord.frets[i] >= 0 && v).length;
-
-  if (verifiedCount === totalActive && !strumSuccessDebounce) {
-    strumSuccessDebounce = true;
-    updateStatus('correct', `&#127881; Acorde ${currentChord.name} tocado com perfeição! Todas as notas corretas!`);
-    playSuccessSound();
-    if (quizActive) {
-      handleQuizSuccess();
-    }
-    // depois de 3 s o mesmo acorde pode ser conferido de novo; se o aluno já trocou de acorde,
-    // o temporizador é cancelado (senão apagaria as cordas já conferidas do acorde novo)
-    const doneId = currentChord.id;
-    clearTimeout(labRearmTimer);
-    labRearmTimer = setTimeout(() => {
-      labRearmTimer = null;
-      if (!currentChord || currentChord.id !== doneId) return;
-      strumSuccessDebounce = false;
-      if (!quizActive && isListening) {
-        resetChordVerification();
-      }
-    }, 3000);
-  } else if (verifiedCount > 0 && verifiedCount < totalActive) {
+  if (verifiedCount === totalActive) labSucceed(detectionMode === 'single' ? 'single' : 'strum');
+  else if (verifiedCount > 0 && !strumSuccessDebounce) {
     updateStatus('listening', `Boa! ${verifiedCount} de ${totalActive} notas do acorde ${currentChord.name} identificadas...`);
   }
 }
 
-function toggleQuizMode() {
-  quizActive = !quizActive;
+// acorde completo (microfone ou MIDI): uma conclusão por vez
+function labSucceed(mode) {
+  if (strumSuccessDebounce || !currentChord) return;
+  strumSuccessDebounce = true;
+  updateStatus('correct', mode === 'midi'
+    ? `Perfeito! Acorde ${currentChord.name} reconhecido via MIDI!`
+    : `&#127881; Acorde ${currentChord.name} tocado com perfeição! Todas as notas corretas!`);
+  playSuccessSound();
+  if (window.GPTrainerUI) window.GPTrainerUI.completed(currentChord, mode);
+  if (quizActive) { handleQuizSuccess(); return; }
+  // depois de 3 s o mesmo acorde pode ser conferido de novo; se o aluno já trocou de acorde,
+  // o temporizador é cancelado (senão apagaria as cordas já conferidas do acorde novo)
+  const doneId = currentChord.id;
+  clearTimeout(labRearmTimer);
+  labRearmTimer = setTimeout(() => {
+    labRearmTimer = null;
+    if (!currentChord || currentChord.id !== doneId || quizActive) return;
+    if (isListening) resetChordVerification();
+    else strumSuccessDebounce = false;
+  }, 3000);
+}
+
+function toggleQuizMode(force) {
+  const want = typeof force === 'boolean' ? force : !quizActive;
+  if (want === quizActive) return;
+  quizActive = want;
+  clearTimeout(quizNextTimer);
   const panel = document.getElementById('quiz-panel');
   if (panel) panel.classList.toggle('active', quizActive);
   const btn = document.getElementById('btn-quiz');
-  if (btn) {
-    btn.style.background = quizActive ? 'var(--primary)' : '';
-    btn.style.color = quizActive ? '#fff' : '';
-  }
+  if (btn) btn.classList.toggle('active', quizActive);
 
   if (quizActive) {
     quizScore = 0;
     quizTotal = 0;
     updateQuizScore();
     nextQuizChord();
+  } else {
+    resetChordVerification();
   }
+  if (window.GPTrainerUI) window.GPTrainerUI.quizChanged(quizActive);
 }
 
 function nextQuizChord() {
-  const rand = CHORDS[Math.floor(Math.random() * CHORDS.length)];
+  clearTimeout(quizNextTimer);
+  if (!quizActive || !CHORDS.length) return;
+  // sorteia entre os acordes do filtro da lista, sem repetir o atual
+  const pool = (window.GPTrainerUI && window.GPTrainerUI.pool()) || CHORDS;
+  const options = pool.length > 1 ? pool.filter(c => !currentChord || c.id !== currentChord.id) : pool;
+  const rand = options[Math.floor(Math.random() * options.length)];
   selectChord(rand.id);
   quizTotal++;
   updateQuizScore();
@@ -816,10 +806,9 @@ function nextQuizChord() {
 function handleQuizSuccess() {
   quizScore++;
   updateQuizScore();
-  playSuccessSound();
-  setTimeout(() => {
-    if (quizActive) nextQuizChord();
-  }, 1600);
+  if (window.GPTrainerUI) window.GPTrainerUI.quizScore(quizScore, quizTotal);
+  clearTimeout(quizNextTimer);
+  quizNextTimer = setTimeout(() => { if (quizActive) nextQuizChord(); }, 1600);
 }
 
 function updateQuizScore() {
@@ -828,7 +817,6 @@ function updateQuizScore() {
 }
 
 // MIDI: acesso único do site (js/audio-core.js); as notas chegam como evento `gp:midi`
-let trainerHeldMidiNotes = new Set();
 const midiCore = () => window.GPCore && window.GPCore.midi;
 
 function updateMidiButton(connected) {
@@ -868,39 +856,38 @@ window.addEventListener('gp:midi', e => {
     if (labIsActive()) checkMidiChordMatch();
   } else {
     trainerHeldMidiNotes.delete(note);
+    if (!trainerHeldMidiNotes.size) midiMatchedId = null;
   }
 });
 
 function checkMidiChordMatch() {
-  if (!currentChord) return;
+  if (!currentChord || !currentChord.frets || midiMatchedId === currentChord.id) return;
   const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-  const playedPitches = new Set(Array.from(trainerHeldMidiNotes).map(n => noteNames[n % 12]));
-  const baseMidi = [40, 45, 50, 55, 59, 64];
-
-  const targetPitches = new Set();
-  const frets = currentChord.frets || [];
-  frets.forEach((f, idx) => {
-    if (f >= 0) {
-      targetPitches.add(noteNames[(baseMidi[idx] + f) % 12]);
-    }
-  });
-
-  let matchCount = 0;
-  targetPitches.forEach(p => {
-    if (playedPitches.has(p)) matchCount++;
-  });
-
-  if (matchCount >= Math.min(2, targetPitches.size)) {
-    updateStatus('correct', 'Perfeito! Acorde ' + currentChord.name + ' reconhecido via MIDI!');
-    if (quizActive) {
-      handleQuizSuccess();
-    }
+  const played = new Set(Array.from(trainerHeldMidiNotes).map(n => n % 12));
+  const target = new Set(currentChord.frets.map((f, i) => f >= 0 ? (LAB_BASE[i] + f) % 12 : null).filter(p => p != null));
+  // todas as notas da forma, e nenhuma nota fora do acorde
+  const missing = [...target].filter(p => !played.has(p));
+  const extra = [...played].filter(p => !target.has(p));
+  if (extra.length) {
+    updateStatus('error', `MIDI: ${extra.map(p => noteNames[p]).join(', ')} não pertence ao acorde ${currentChord.name}.`);
+    return;
   }
+  if (missing.length) {
+    updateStatus('listening', `MIDI: ${target.size - missing.length} de ${target.size} notas do acorde ${currentChord.name}...`);
+    return;
+  }
+  midiMatchedId = currentChord.id;
+  currentChord.frets.forEach((f, i) => { if (f >= 0) markStringVerified(i); });
+  labSucceed('midi');
 }
+
+// registra no núcleo de áudio que o próprio site está tocando (a escuta ignora esse trecho)
+function markSelf(sec) { if (window.GPCore) window.GPCore.markSelf(sec); }
 
 function playSuccessSound() {
   const ctx = getAudioContext();
   if (!ctx) return;
+  markSelf(0.7);
   const now = ctx.currentTime;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
@@ -922,16 +909,16 @@ function playSuccessSound() {
 window.CHORDS = CHORDS;
 window.initTrainer = initTrainer;
 window.selectChord = selectChord;
-window.renderChordList = renderChordList;
 window.renderChordSVG = renderChordSVG;
 window.renderStringsTable = renderStringsTable;
 window.drawRestingVisualizer = drawRestingVisualizer;
-window.filterCategory = filterCategory;
 // ações dos botões do Laboratório (data-action, js/actions.js)
-window.GPActions.register({ filterChords, playChordStrum, playChordArpeggio, resetChordVerification, toggleListening, toggleMidiInTrainer, toggleQuizMode, nextQuizChord, setDetectionMode, setMicGain, applyGainPreset, onAudioDeviceChange });
+window.GPActions.register({ playChordStrum, playChordArpeggio, resetChordVerification, toggleListening, toggleMidiInTrainer, toggleQuizMode, nextQuizChord, setDetectionMode, setMicGain, applyGainPreset, onAudioDeviceChange });
 window.labActivateListener = () => { bindLabListener(); return labActivateListener(); };
 
 // API de áudio compartilhada com o modo Jornada (js/journey-engine.js)
+window.GPLab = { current: () => currentChord, isListening: () => isListening, quizActive: () => quizActive, toggleQuizMode, resetChordVerification, detectionMode: () => detectionMode };
+
 window.GPAudio = {
   start: startListening,
   stop: stopListening,
@@ -985,7 +972,7 @@ window.GPAudio = {
     if (window.GPCore) window.GPCore.noteClick(t);
   },
   get lastClickAt() { return window.GPCore ? window.GPCore.lastClickAt : -1; },
-  success() { playSuccessSound(); this.markSelf(0.7); }
+  success() { playSuccessSound(); }
 };
 
 })();

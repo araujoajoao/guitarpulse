@@ -54,7 +54,7 @@
   --shadow: none;
   --glow: transparent;
 }
-#musicas, #exercicios, #guitar-teacher, #cronograma {
+#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador {
   --sg-border: var(--at-line);
   --sg-surface: var(--at-surface);
   --sg-cyan: #4db8ff;
@@ -73,36 +73,35 @@ body { font-family: var(--at-sans); color: var(--at-text); letter-spacing: -0.00
 .nav-link i { opacity: 0.7; }
 
 /* ---------- cabeçalho de cada aba: título editorial ---------- */
-.card-header, #treinador .app-header { text-align: left; margin-bottom: 56px; padding-top: 24px; }
-.card-header[data-label]::before, #treinador .app-header[data-label]::before {
+.card-header { text-align: left; margin-bottom: 56px; padding-top: 24px; }
+.card-header[data-label]::before {
   content: attr(data-label); display: block; margin-bottom: 18px;
   font-family: var(--at-sans); font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--at-muted);
 }
-.card-header h1, #treinador .title-area h1 {
+.card-header h1 {
   font-family: var(--at-serif); font-weight: 400; font-size: clamp(44px, 6.4vw, 84px); line-height: 1; letter-spacing: -0.035em;
   color: #fff; background: none; -webkit-background-clip: border-box; -webkit-text-fill-color: #fff;
   margin: 0; display: block;
 }
-.card-header h1 > i, #treinador .title-area h1 > i { display: none; }
-.card-header h1::after, #treinador .title-area h1::after { content: '.'; }
-.card-header > p, #treinador .title-area p {
+.card-header h1 > i { display: none; }
+.card-header h1::after { content: '.'; }
+.card-header > p {
   max-width: 560px; margin: 22px 0 0; font-size: 15px; line-height: 1.55; letter-spacing: 0; color: var(--at-muted); font-weight: 400;
 }
 .card-header > p strong { color: var(--at-text); font-weight: 500; }
-#treinador .app-header { display: block; border: none; background: none; padding-left: 0; padding-right: 0; }
 
 /* títulos internos */
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-detail-head h2,
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-detail-head h2,
 #perfil .pf-head h2 {
   font-family: var(--at-serif); font-weight: 400; font-size: clamp(32px, 4vw, 48px); line-height: 1.05; letter-spacing: -0.03em; color: #fff;
 }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-level-title,
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-h,
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-level-title,
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-h,
 #perfil .pf-block h3, #journey-root .jr-unit-head h3 {
   font-family: var(--at-serif); font-weight: 400; font-size: 26px; letter-spacing: -0.02em; color: #fff;
 }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-level-title small { font-family: var(--at-sans); }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-eyebrow, #journey-root .jr-eyebrow, #cronograma .crono-day-n {
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-level-title small { font-family: var(--at-sans); }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-eyebrow, #journey-root .jr-eyebrow, #cronograma .crono-day-n {
   font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--at-muted);
 }
 
@@ -130,59 +129,59 @@ body { font-family: var(--at-sans); color: var(--at-text); letter-spacing: -0.00
 .main-content .riff-pre, .main-content pre { background: #0c0c0d; border: 1px solid var(--at-line); border-radius: var(--at-radius); }
 
 /* ---------- cartões das listas (Músicas, Exercícios, Professor, Cronograma) ---------- */
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-card {
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-card {
   border-left: 1px solid var(--at-line); padding: 18px 18px 16px; min-height: 150px; gap: 6px;
 }
 
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-card strong { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-card:hover { border-color: var(--at-line-strong); background: var(--at-surface-2); }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-card.st-mastered { background: var(--at-surface); }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-card-ico { color: var(--at-muted); }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-status { border-radius: 2px; background: none; padding: 0; }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-grid { gap: 8px; }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-level { margin-bottom: 40px; }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-level-title { margin-bottom: 16px; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-card strong { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-card:hover { border-color: var(--at-line-strong); background: var(--at-surface-2); }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-card.st-mastered { background: var(--at-surface); }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-card-ico { color: var(--at-muted); }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-status { border-radius: 2px; background: none; padding: 0; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-grid { gap: 8px; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-level { margin-bottom: 40px; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-level-title { margin-bottom: 16px; }
 
 /* barra de progresso: linha fina */
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-bar { height: 2px; border-radius: 0; background: var(--at-line); }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-bar span,
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-bar.green span { background: #fff; border-radius: 0; }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-progress { padding: 22px 24px; }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-progress-head i { display: none; }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-progress-head strong {
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-bar { height: 2px; border-radius: 0; background: var(--at-line); }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-bar span,
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-bar.green span { background: #fff; border-radius: 0; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-progress { padding: 22px 24px; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-progress-head i { display: none; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-progress-head strong {
   font-family: var(--at-serif); font-weight: 400; font-size: 30px; letter-spacing: -0.02em; color: #fff; margin-right: 4px;
 }
 
 /* "continuar": o botão retangular azul do Atlas (texto embaixo à esquerda, seta embaixo à direita) */
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-continue {
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-continue {
   background: var(--at-accent); border: none; border-radius: var(--at-radius); color: #fff;
   justify-content: flex-end; min-height: 128px; padding: 18px 52px 18px 20px;
 }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-continue:hover { background: var(--at-accent-hover); transform: none; }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-continue .sg-eyebrow,
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-continue small { color: rgba(255, 255, 255, 0.78); }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-continue > .fa-arrow-right { top: auto; bottom: 20px; transform: none; color: #fff; }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-continue.done { background: var(--at-surface-2); border: 1px solid var(--at-line); }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-continue:hover { background: var(--at-accent-hover); transform: none; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-continue .sg-eyebrow,
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-continue small { color: rgba(255, 255, 255, 0.78); }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-continue > .fa-arrow-right { top: auto; bottom: 20px; transform: none; color: #fff; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-continue.done { background: var(--at-surface-2); border: 1px solid var(--at-line); }
 
 /* filtros: retângulos; o ativo é branco */
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-chip { border-radius: var(--at-radius); background: none; border: 1px solid var(--at-line); color: var(--at-muted); }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-chip:hover { color: var(--at-text); border-color: var(--at-line-strong); }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-chip.active { background: #fff; border-color: #fff; color: #111; }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-search { border-radius: var(--at-radius); background: var(--at-surface); border-color: var(--at-line); }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-chip { border-radius: var(--at-radius); background: none; border: 1px solid var(--at-line); color: var(--at-muted); }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-chip:hover { color: var(--at-text); border-color: var(--at-line-strong); }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-chip.active { background: #fff; border-color: #fff; color: #111; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-search { border-radius: var(--at-radius); background: var(--at-surface); border-color: var(--at-line); }
 
 /* botões */
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) :is(.sg-mini, .sg-back, .sg-today) { border-radius: var(--at-radius); background: var(--at-surface-2); border: 1px solid var(--at-line); }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) :is(.sg-mini, .sg-back):not(:disabled):hover { background: var(--at-surface-3); border-color: var(--at-line-strong); }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-mini.primary { background: var(--at-accent); border-color: var(--at-accent); color: #fff; }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-mini.primary:hover { background: var(--at-accent-hover); }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-detail-ico {
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) :is(.sg-mini, .sg-back, .sg-today) { border-radius: var(--at-radius); background: var(--at-surface-2); border: 1px solid var(--at-line); }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) :is(.sg-mini, .sg-back):not(:disabled):hover { background: var(--at-surface-3); border-color: var(--at-line-strong); }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-mini.primary { background: var(--at-accent); border-color: var(--at-accent); color: #fff; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-mini.primary:hover { background: var(--at-accent-hover); }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-detail-ico {
   background: var(--at-surface-2); border: 1px solid var(--at-line); box-shadow: none; border-radius: var(--at-radius); color: var(--at-text);
 }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-step-n { display: inline-block; border-radius: 0; background: none; color: var(--at-muted); font-weight: 500; font-size: 13px; width: auto; height: auto; }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-steps li { padding: 16px 18px; }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-steps li .sg-step-n::before { content: '0'; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-step-n { display: inline-block; border-radius: 0; background: none; color: var(--at-muted); font-weight: 500; font-size: 13px; width: auto; height: auto; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-steps li { padding: 16px 18px; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-steps li .sg-step-n::before { content: '0'; }
 #cronograma .crono-route li.is-done .sg-step-n::before { content: none; }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-tag, :is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-lvl { border-radius: 2px; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-tag, :is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-lvl { border-radius: 2px; }
 
 /* botões das abas antigas: sólidos e retos */
 .main-content :is(.crono-action-btn, .crono-check-btn, .teacher-btn, .btn-primary, .metro-btn, .pf-btn) { border-radius: var(--at-radius); box-shadow: none; }
@@ -211,7 +210,7 @@ body { font-family: var(--at-sans); color: var(--at-text); letter-spacing: -0.00
 #journey-root :is(.jr-unit-ico, .jr-unit-ico.alt) { background: var(--at-surface-2); box-shadow: none; border: 1px solid var(--at-line); color: var(--at-text); border-radius: var(--at-radius); }
 
 /* ---------- Treinador (Laboratório) ---------- */
-#treinador :is(.panel, .card-panel, .sidebar, .chord-display, .detection-panel, .status-banner, .quiz-panel) { border-radius: var(--at-radius); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+#treinador :is(.detector-box, .diagram-container, .status-banner, .quiz-panel, .vu-meter-wrap, .pitch-metrics, .mac-tip-banner, canvas#visualizer) { border-radius: var(--at-radius); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 /* ---------- Professor ---------- */
 #guitar-teacher .teacher-avatar { background: var(--at-surface-2); box-shadow: none; border: 1px solid var(--at-line); border-radius: var(--at-radius); color: var(--at-text); }
@@ -229,9 +228,9 @@ body { font-family: var(--at-sans); color: var(--at-text); letter-spacing: -0.00
 .lvl-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; background: #30d158; }
 .lvl-dot.normal { background: #ffd60a; }
 .lvl-dot.hard { background: #ff453a; }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-lvl { background: var(--at-surface-2); color: var(--at-text); font-weight: 500; }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-tag { background: var(--at-surface-2); font-weight: 500; }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-h i { color: var(--at-muted); }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-lvl { background: var(--at-surface-2); color: var(--at-text); font-weight: 500; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-tag { background: var(--at-surface-2); font-weight: 500; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-h i { color: var(--at-muted); }
 
 /* logo: marca em serifa, sem brilho (o estilo inline pede !important) */
 .global-nav .logo span { font-family: var(--at-serif) !important; font-size: 22px !important; letter-spacing: -0.02em !important; text-shadow: none !important; margin-top: 0 !important; }
@@ -245,9 +244,9 @@ body { font-family: var(--at-sans); color: var(--at-text); letter-spacing: -0.00
 .main-content .info-box, .main-content .info-box * { text-align: left; }
 
 /* detalhes */
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-card[data-level] { border-left-color: var(--at-line); }
-:is(#musicas, #exercicios, #guitar-teacher, #cronograma) .sg-level-title i, #perfil .pf-block h3 i { color: var(--at-muted); font-size: 0.7em; vertical-align: 0.15em; }
-#treinador .app-header button, .main-content .sg-chip, .main-content .sg-chip.active { box-shadow: none; }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-card[data-level] { border-left-color: var(--at-line); }
+:is(#musicas, #exercicios, #guitar-teacher, #cronograma, #treinador) .sg-level-title i, #perfil .pf-block h3 i { color: var(--at-muted); font-size: 0.7em; vertical-align: 0.15em; }
+.main-content .sg-chip, .main-content .sg-chip.active { box-shadow: none; }
 
 /* ---------- menu: largura do conteúdo, itens em uma linha, ícone + nome com o mesmo espaçamento ---------- */
 .global-nav .nav-content { max-width: 1240px; gap: 32px; }

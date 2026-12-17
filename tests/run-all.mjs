@@ -166,7 +166,8 @@ async function labRun(BASE, wav, mode, plan, seconds, lastWindow = 2.4) {
       }, 25);
     }, { mode, plan, lastWindow });
     await page.waitForTimeout(seconds * 1000);
-    return Object.assign(await page.evaluate(() => ({ ev: window.__ev, verify: window.__verify, done: window.__done })), { errors });
+    return Object.assign(await page.evaluate(() => ({ ev: window.__ev, verify: window.__verify, done: window.__done,
+      saved: JSON.parse(localStorage.getItem('gp_lab_v1') || '{}'), hist: GPHistory.all().filter(e => e.type === 'chord').map(e => e.id) })), { errors });
   });
 }
 
@@ -217,6 +218,9 @@ function check(group, name, ok, detail) {
 const GROUPS = {
   // retrato do conteúdo: reorganizações não podem mudar textos, tablaturas, estrutura, estilos ou ações
   async conteudo(BASE) {
+    // acordes: cada casa toca a nota da fórmula (a escuta e o classificador de acordes usam essas casas)
+    const ch = spawnSync(process.execPath, [path.join(HERE, 'check-chords.cjs')], { encoding: 'utf8' });
+    check('conteúdo', 'acordes de data/chords.js: notas, dedos, pestana e diagrama conferem com as casas', ch.status === 0, (ch.stdout || ch.stderr || '').trim().split('\n').slice(-3).join(' | '));
     const diffs = await compareSnapshot(BASE);
     check('conteúdo', 'menu e 7 abas idênticos à referência (textos, tablaturas, estrutura, estilos, ações)', !diffs.length,
       diffs.map(d => `${d.id}: ${d.detail}`).join(' | '));
@@ -422,6 +426,13 @@ const GROUPS = {
       const okLab = chords.filter((c, i) => a.done.includes(i)).length;
       const minDiag = wav.includes('laptop') ? 5 : 6;
       check('laboratorio', `${wav} batida: acorde selecionado reconhecido (mín. ${minDiag}/7, igual à Jornada)`, okLab >= minDiag, `${okLab}/7`);
+      // cada acorde reconhecido fica no progresso (gp_lab_v1) e no histórico; o trocado não grava nada
+      const okIds = [...new Set(chords.filter((c, i) => a.done.includes(i)).map(c => c.id))];
+      const savedIds = Object.keys(a.saved.done || {});
+      check('laboratorio', `${wav} batida: acordes reconhecidos salvos no progresso e no histórico; seleção trocada não grava`,
+        okIds.every(id => savedIds.includes(id) && a.saved.done[id].modes.strum >= 1 && a.hist.includes(id)) && !Object.keys(b.saved.done || {}).length,
+        `salvos ${savedIds.join(',')} · histórico ${a.hist.join(',')} · trocado ${Object.keys(b.saved.done || {}).join(',') || 'nada'}`);
+      if (a.errors.length || b.errors.length) check('laboratorio', `${wav} batida — sem erros no console`, false, a.errors.concat(b.errors).join(' | '));
       check('laboratorio', `${wav} batida: acorde diferente do selecionado nunca aceito; voz/palma/fala/batida também não`,
         b.done.length === 0 && !a.done.some(k => k >= chords.length), `trocado: ${b.done.length} aceito(s) · ruídos: ${a.done.filter(k => k >= chords.length).length}`);
     }
@@ -451,6 +462,31 @@ const GROUPS = {
         return document.querySelector('#status-banner').textContent;
       });
       check('midi', 'Laboratório reconhece Em por MIDI', /reconhecido via MIDI/.test(lab), lab.replace(/\s+/g, ' ').trim().slice(0, 90));
+      // acorde segurado conta uma vez; nota fora do acorde não vale; no desafio cada acorde vale 1 ponto
+      const labMore = await page.evaluate(async () => {
+        const wait = ms => new Promise(r => setTimeout(r, ms));
+        const done = () => (JSON.parse(localStorage.getItem('gp_lab_v1') || '{}').done || {});
+        [40, 55, 59].forEach(n => window.__midi(0x90, n, 100)); window.__midi(0x90, 64, 100); window.__midi(0x90, 52, 100);
+        [40, 55, 59, 64, 52].forEach(n => window.__midi(0x80, n, 0));
+        const held = done().e_min && done().e_min.modes.midi;
+        selectChord('c_maj');
+        [54, 48, 52, 55].forEach(n => window.__midi(0x90, n, 100)); // F# segurado + C E G
+        const extra = document.querySelector('#status-banner').textContent;
+        [48, 52, 55, 54].forEach(n => window.__midi(0x80, n, 0));
+        GPLab.toggleQuizMode(true);
+        const target = GPLab.current();
+        const notes = target.frets.map((f, i) => f >= 0 ? [40, 45, 50, 55, 59, 64][i] + f : null).filter(n => n != null);
+        notes.forEach(n => window.__midi(0x90, n, 100)); notes.forEach(n => window.__midi(0x90, n, 100));
+        notes.forEach(n => window.__midi(0x80, n, 0));
+        notes.forEach(n => window.__midi(0x90, n, 100)); notes.forEach(n => window.__midi(0x80, n, 0)); // de novo antes do próximo acorde
+        const score = document.getElementById('quiz-score').textContent;
+        await wait(1800);
+        const next = GPLab.current().id;
+        GPLab.toggleQuizMode(false);
+        return { held, extraOk: !done().c_maj && /não pertence/.test(extra), score, changed: next !== target.id };
+      });
+      check('midi', 'Laboratório: acorde segurado conta 1 vez, nota fora do acorde não vale, desafio dá 1 ponto por acorde e sorteia outro',
+        labMore.held === 1 && labMore.extraOk && /^Pontos: 1 \/ 1$/.test(labMore.score) && labMore.changed, JSON.stringify(labMore));
       // Professor: lista o dispositivo e avalia a 1ª nota do riff (E2)
       const teacher = await page.evaluate(async () => {
         showTab('guitar-teacher'); selectRiffTab(0, document.querySelector('.riff-pill'));
@@ -604,6 +640,60 @@ const GROUPS = {
       });
       const active = await page.evaluate(() => document.querySelector('section.card.active').id);
       check('interface', 'atalho "Treinar na Pista" do Professor abre a aba Jornada', active === 'jornada', active);
+      // Laboratório: lista → família, busca, acorde aberto por clique; o som de "Batida"/"Dedilhado" é marcado como do próprio site
+      await page.click('.nav-link[data-action="showTab"][data-args=\'["treinador"]\']');
+      await page.evaluate(() => { if (GPTrainerUI.current()) GPTrainerUI.back(); }); // o Cronograma deixou um acorde aberto
+      await page.click('#treinador .sg-chip[data-args=\'["family","Menores"]\']');
+      const nMin = await page.evaluate(() => document.querySelectorAll('#lab-grid .lab-card').length);
+      await page.click('#treinador .sg-chip[data-args=\'["family","all"]\']');
+      await page.fill('#lab-search', 'D5');
+      await page.waitForTimeout(150);
+      const nD5 = await page.evaluate(() => [...document.querySelectorAll('#lab-grid .lab-card')].map(c => c.id).join(','));
+      await page.fill('#lab-search', '');
+      await page.click('#lab-card-a_pwr');
+      const labDet = await page.evaluate(() => ({ name: document.getElementById('view-name').textContent, list: document.getElementById('lab-list-view').hidden,
+        frets: [...document.querySelectorAll('#strings-tbody tr td:nth-child(2)')].map(td => td.textContent.trim()).join(' | '), label: (document.querySelector('#svg-container svg text') || {}).textContent }));
+      await page.click('#lab-detail-view [data-action="playChordStrum"]');
+      const self1 = await page.evaluate(() => GPCore.selfUntil - GPCore.context().currentTime);
+      await page.click('#lab-detail-view [data-action="playChordArpeggio"]');
+      const self2 = await page.evaluate(() => GPCore.selfUntil - GPCore.context().currentTime);
+      await page.click('#lab-detail-head .sg-back');
+      await page.click('#lab-quiz-start');
+      const quiz = await page.evaluate(() => ({ on: GPLab.quizActive(), panel: document.getElementById('quiz-panel').classList.contains('active') }));
+      await page.click('#lab-detail-head .sg-back');
+      const quizOff = await page.evaluate(() => !GPLab.quizActive() && !document.getElementById('lab-list-view').hidden);
+      check('interface', 'Laboratório: filtro (12 menores), busca "D5", acorde aberto pela lista com casas reais, desafio entra e sai',
+        nMin === 12 && nD5 === 'lab-card-d_pwr' && labDet.name === 'A5' && labDet.list && /Casa 5 \(Dedo 1\) \| Casa 7/.test(labDet.frets) && labDet.label === '5ª' && quiz.on && quiz.panel && quizOff,
+        JSON.stringify({ nMin, nD5, labDet, quiz, quizOff }));
+      check('interface', 'Laboratório: "Batida" e "Dedilhado" avisam a escuta (o alto-falante não aprova o acorde)', self1 > 2 && self2 > 3, `batida ${self1.toFixed(2)} s · dedilhado ${self2.toFixed(2)} s`);
+      // varredura: abre todos os itens de todas as abas; todo controle aponta para uma ação e nada dá erro
+      const sweep = await page.evaluate(async () => {
+        const bad = [], empty = [];
+        const tick = () => new Promise(r => setTimeout(r, 0));
+        const acts = (sel, where) => document.querySelectorAll(sel + ' [data-action]').forEach(el => { if (!GPActions.resolve(el.dataset.action)) bad.push(`${where}: ${el.dataset.action}`); });
+        let n = 0;
+        for (const s of GPSongs.list()) { GPSongs.open(s.id); await tick(); acts('#musicas', s.id); if (!document.querySelector('#songs-detail-body pre')) empty.push(s.id); n++; }
+        GPActions.call('songsBack');
+        for (const e of GPExercises.list()) { GPExercises.open(e.id); await tick(); acts('#exercicios', e.id); n++; }
+        GPActions.call('exBack');
+        guitarTeacher.practiceRiffs.forEach((r, i) => { GPTeacherUI.open(i); acts('#guitar-teacher', r.id); if (!document.querySelector('#riff-steps-track > *')) empty.push(r.id); n++; });
+        GPTeacherUI.back();
+        for (let d = 1; d <= 5; d++) { GPCronoUI.open(d); await tick(); acts('#cronograma', 'dia ' + d); n++; }
+        GPCronoUI.back();
+        for (const c of GP_DATA.chords) {
+          GPTrainerUI.open(c.id); acts('#treinador', c.id); n++;
+          if (!document.querySelector('#svg-container svg') || document.querySelectorAll('#strings-tbody tr').length !== 6 || document.getElementById('view-name').textContent !== c.name) empty.push(c.id);
+        }
+        GPTrainerUI.back();
+        showTab('jornada');
+        for (const u of GP_DATA.journeyUnits) for (const l of u.lessons) { GPActions.call('journeyOpenLesson', l.id); acts('#jornada', l.id); n++; }
+        for (const l of GPTabLibrary.build()) { GPActions.call('journeyOpenLesson', l.id); n++; }
+        GPActions.call('journeyHome');
+        showTab('perfil'); acts('#perfil', 'perfil');
+        return { n, bad: [...new Set(bad)], empty };
+      });
+      check('interface', 'varredura: todos os itens de todas as abas abrem, com controles válidos e conteúdo', !sweep.bad.length && !sweep.empty.length,
+        `${sweep.n} itens abertos${sweep.bad.length ? ' · ações sem função: ' + sweep.bad.join(', ') : ''}${sweep.empty.length ? ' · vazios: ' + sweep.empty.join(', ') : ''}`);
       check('interface', 'sem erros no console', !errors.length, errors.join(' | '));
     });
     // perfis locais: 1ª visita pede o perfil e herda o progresso antigo; cada perfil tem o seu

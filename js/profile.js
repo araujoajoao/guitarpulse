@@ -18,7 +18,7 @@ const REG = 'gp_profiles_v1';
 const HIST = 'gp_history_v1';
 const PREFIX = 'gp_profile_';
 const PROFILE_KEYS = [
-  'gp_journey_v1', 'gp_songs_v1', 'gp_exercises_v1', 'gp_teacher_v1', HIST,
+  'gp_journey_v1', 'gp_songs_v1', 'gp_exercises_v1', 'gp_teacher_v1', 'gp_lab_v1', HIST,
   'guitarpulse_crono_progress_v1', 'guitarpulse_crono_mode_v1', 'guitarpulse_crono_records_v1',
   'guitarpulse_riffs_mastery_v1', 'guitarpulse_ex_progress_v1' // antigas (importadas pelos módulos)
 ];
@@ -160,6 +160,8 @@ const EVENT_VIEW = {
   agility: e => ['fa-solid fa-gauge-high', `Agilidade: <b>${esc(e.title)}</b>${e.bpm ? ` a ${e.bpm} BPM` : ''}${e.acc != null ? ` · ${e.acc}%` : ''}${e.record ? ' · <span class="pf-rec">recorde!</span>' : ''}`],
   'song-status': e => [e.status === 'mastered' ? 'fa-solid fa-trophy' : 'fa-solid fa-compact-disc', `Música <b>${esc(e.title)}</b> → ${({ none: 'para aprender', learning: 'praticando', mastered: '<span class="pf-rec">dominada</span>' })[e.status] || e.status}`],
   'song-practice': e => ['fa-solid fa-compact-disc', `Estudou <b>${esc(e.title)}</b>`],
+  chord: e => ['fa-solid fa-guitar', `Laboratório: acorde <b>${esc(e.title)}</b> tocado${e.mode ? ` (${({ strum: 'batida', single: 'corda a corda', midi: 'MIDI' })[e.mode] || esc(e.mode)})` : ''}`],
+  'lab-quiz': e => ['fa-solid fa-bullseye', `Modo Desafio do Laboratório: <b>${esc(e.score)} acordes</b> seguidos · <span class="pf-rec">recorde!</span>`],
   'teacher-riff': e => ['fa-solid fa-chalkboard-user', `Professor: <b>${esc(e.title)}</b> nota a nota · ${e.acc}% de precisão`],
   'exercise-done': e => ['fa-solid fa-dumbbell', `Exercício feito: <b>${esc(e.title)}</b>`],
   'exercise-bpm': e => ['fa-solid fa-stopwatch', `<b>${esc(e.title)}</b>: tocou limpo a ${e.bpm} BPM${e.record ? ' · <span class="pf-rec">recorde!</span>' : ''}`],
@@ -183,7 +185,10 @@ function stats() {
   const learning = songs.filter(s => window.GPSongs.statusOf(s.id) === 'learning').length;
   const exDone = H.filter(e => e.type === 'exercise-done').length;
   const crono = readJSON('guitarpulse_crono_progress_v1', {}) || {};
+  const lab = readJSON('gp_lab_v1', {}) || {};
+  const chords = (window.GP_DATA && window.GP_DATA.chords) || [];
   return {
+    chordsDone: chords.filter(c => lab.done && lab.done[c.id]).length, chordsTotal: chords.length, quizBest: lab.quizBest || 0,
     H, days, streak, xp: j.xp || 0, lessons: starsArr.filter(x => x > 0).length, stars: starsArr.reduce((a, b) => a + b, 0),
     mastered, learning, totalSongs: songs.length, exDone,
     cronoSteps: Object.values(crono).filter(Boolean).length,
@@ -253,6 +258,7 @@ function renderPage() {
       ${tile('fa-solid fa-route', s.lessons, 'lições da Jornada', `${s.stars} ★ · ${s.xp} XP`)}
       ${tile('fa-solid fa-compact-disc', `${s.mastered}/${s.totalSongs}`, 'músicas dominadas', `${s.learning} praticando`)}
       ${tile('fa-solid fa-dumbbell', s.exDone, 'exercícios feitos', `${s.libRecords} recordes na Agilidade`)}
+      ${tile('fa-solid fa-guitar', `${s.chordsDone}/${s.chordsTotal}`, 'acordes no Laboratório', s.quizBest ? `recorde do desafio: ${s.quizBest}` : '')}
       ${tile('fa-solid fa-calendar-check', `${s.cronoSteps}/25`, 'etapas do Cronograma', '')}
     </div>
 
