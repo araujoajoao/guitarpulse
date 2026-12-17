@@ -22,9 +22,11 @@ class GuitarTeacherEngine {
         this.score = 0;
         this.combo = 0;
         this.maxCombo = 0;
+        this.hits = 0;      // notas certas e erradas da execução atual (precisão ao concluir)
+        this.mistakes = 0;
         this.lastNoteTime = 0;
         
-        // Riffs do treino nota a nota: data/teacher-riffs.js (notas) + data/riffs.js (título, artista, tom, dificuldade)
+        // Riffs do treino nota a nota: data/teacher-riffs.js (notas) + data/songs.js (título, artista, tom, nível)
         this.practiceRiffs = GuitarTeacherEngine.loadRiffs();
 
         // Mapeamento de notas MIDI para nomes
@@ -234,6 +236,7 @@ class GuitarTeacherEngine {
         const isPitchMatch = window.GPListener ? window.GPListener.matches(playedNote.midi, target.midi) : playedNote.midi === target.midi;
 
         if (isPitchMatch) {
+            this.hits++;
             this.combo++;
             if (this.combo > this.maxCombo) this.maxCombo = this.combo;
             this.score += 100 + (this.combo * 10);
@@ -252,6 +255,7 @@ class GuitarTeacherEngine {
             }
         } else {
             // Nota incorreta
+            this.mistakes++;
             this.combo = 0;
             this.showTeacherSpeech(
                 `❌ <strong>Atenção:</strong> Você tocou <strong>${playedNote.fullName}</strong>. A nota esperada é <strong>${target.note}</strong> (${target.text}). Tente novamente!`,
@@ -267,10 +271,15 @@ class GuitarTeacherEngine {
      * Ação ao completar um riff com sucesso
      */
     onRiffCompleted(riff) {
+        const acc = Math.round(100 * this.hits / Math.max(1, this.hits + this.mistakes));
         this.showTeacherSpeech(
-            `🎉 <strong>Sensacional!</strong> Você tocou todo o trecho de <em>${riff.title}</em> com perfeição! Combo máximo: ${this.maxCombo}. Clique em Reiniciar ou escolha outro riff!`,
+            `🎉 <strong>Sensacional!</strong> Você tocou todo o trecho de <em>${riff.title}</em>! Precisão: <strong>${acc}%</strong> · combo máximo: ${this.maxCombo}. Toque de novo para melhorar ou treine na pista.`,
             'gold'
         );
+        if (window.GPTeacherUI) window.GPTeacherUI.completed(riff, { acc, maxCombo: this.maxCombo });
+        this.hits = 0;
+        this.mistakes = 0;
+        this.maxCombo = 0;
         this.currentNoteIndex = 0;
         setTimeout(() => this.renderRiffSteps(), 1200);
     }
@@ -353,6 +362,9 @@ class GuitarTeacherEngine {
         this.activeRiffIndex = index;
         this.currentNoteIndex = 0;
         this.combo = 0;
+        this.maxCombo = 0;
+        this.hits = 0;
+        this.mistakes = 0;
         const currentRiff = this.practiceRiffs[index];
 
         const titleEl = document.getElementById('active-riff-title');
@@ -376,6 +388,9 @@ class GuitarTeacherEngine {
     reiniciarTreino() {
         this.currentNoteIndex = 0;
         this.combo = 0;
+        this.maxCombo = 0;
+        this.hits = 0;
+        this.mistakes = 0;
         this.renderRiffSteps();
         this.showTeacherSpeech('Treino reiniciado! Mãos nas cordas e vamos lá.', 'info');
     }

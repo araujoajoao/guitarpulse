@@ -142,7 +142,10 @@ function setDetectionMode(mode) {
   labSyncExpectation();
 }
 
+let labRearmTimer = null;
 function resetChordVerification() {
+  clearTimeout(labRearmTimer);
+  labRearmTimer = null;
   stringVerifications = [false, false, false, false, false, false];
   strumSuccessDebounce = false;
   if (currentChord && currentChord.frets) {
@@ -162,6 +165,7 @@ function resetChordVerification() {
   if (isListening && currentChord) {
     updateStatus('listening', `Escutando... toque o acorde ${currentChord.name} no instrumento!`);
   }
+  labSyncExpectation();
 }
 
 function renderChordSVG(chord) {
@@ -658,11 +662,21 @@ function labIsActive() {
   return !!(sec && sec.classList.contains('active') && lab && lab.classList.contains('active'));
 }
 
+// Como na Jornada, a escuta sabe o que esperar (verificação dirigida):
+// batida → o acorde; corda a corda → a próxima corda ainda não conferida, da grave para a aguda
+// (a ordem que a dica do modo pede). Notas fora de ordem continuam sendo ouvidas e conferidas.
+const LAB_BASE = [40, 45, 50, 55, 59, 64];
+function labNextString() {
+  if (!currentChord || !currentChord.frets) return -1;
+  return currentChord.frets.findIndex((f, i) => f >= 0 && !stringVerifications[i]);
+}
 function labSyncExpectation() {
   const GL = window.GPListener;
   if (!GL || GL.getOwner() !== 'lab') return;
-  if (detectionMode === 'strum' && currentChord) GL.expectChord(currentChord);
-  else GL.clearExpectation(); // corda a corda: escuta livre, cada nota é conferida contra o acorde
+  if (detectionMode === 'strum' && currentChord) { GL.expectChord(currentChord); return; }
+  const i = labNextString();
+  if (i >= 0) GL.expectNote(LAB_BASE[i] + currentChord.frets[i]);
+  else GL.clearExpectation();
 }
 
 async function labActivateListener() {
@@ -728,6 +742,7 @@ function labOnNote(d) {
   if (matchEl) matchEl.textContent = `${info.fullName} (nota do acorde!)${Math.abs(dev) > 25 ? ` · corda desafinada ${dev > 0 ? '+' : ''}${dev}¢` : ''}`;
   const idx = cands.find(i => !stringVerifications[i]);
   markStringVerified(idx !== undefined ? idx : cands[0]);
+  labSyncExpectation(); // próxima corda
   checkAllStringsCompletion();
 }
 
@@ -755,7 +770,13 @@ function checkAllStringsCompletion() {
     if (quizActive) {
       handleQuizSuccess();
     }
-    setTimeout(() => {
+    // depois de 3 s o mesmo acorde pode ser conferido de novo; se o aluno já trocou de acorde,
+    // o temporizador é cancelado (senão apagaria as cordas já conferidas do acorde novo)
+    const doneId = currentChord.id;
+    clearTimeout(labRearmTimer);
+    labRearmTimer = setTimeout(() => {
+      labRearmTimer = null;
+      if (!currentChord || currentChord.id !== doneId) return;
       strumSuccessDebounce = false;
       if (!quizActive && isListening) {
         resetChordVerification();

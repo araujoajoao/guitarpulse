@@ -226,7 +226,38 @@ def soft_over_ring():
     dump('soft_over_ring_truth.json', truth)
 
 
+def lab_strings():
+    """Laboratório 'corda a corda': 5 acordes dedilhados uma corda por vez (deixando soar),
+    um Dó com a corda Si errada (solta em vez da casa 1), palma e voz no meio."""
+    S.reseed(61)
+    shapes = [('e_min', [0, 2, 2, 0, 0, 0]), ('a_min', [-1, 0, 2, 2, 1, 0]), ('c_maj', [-1, 3, 2, 0, 1, 0]),
+              ('g_maj', [3, 2, 0, 0, 3, 3]), ('d_maj', [-1, -1, 0, 2, 3, 2]), ('c_maj', [-1, 3, 2, 0, 0, 0])]
+    ev, truth, segs, t = [], [], [], 2.0
+    for k, (cid, frets) in enumerate(shapes):
+        wrong = k == len(shapes) - 1
+        start = t
+        for s, f in enumerate(frets):
+            if f < 0:
+                continue
+            m = S.BASE[s] + f
+            ev.append((t, S.ks(S.m2f(m), dur=3.2, amp=0.42, bright=0.45)))
+            truth.append({'t': round(t, 3), 'kind': 'note', 'midi': m, 'string': s, 'chord': cid, 'seg': k,
+                          'label': 'errada' if (wrong and s == 4) else 'corda'})
+            if k == 1 and s == 2:
+                ev.append((t + 0.4, S.clap(0.5)))
+                truth.append({'t': round(t + 0.4, 3), 'kind': 'junk', 'label': 'palma', 'seg': k})
+            if k == 3 and s == 3:
+                ev.append((t + 0.35, S.voice(190, 0.5, attack=0.03, vowel='a', vib_cents=12)))
+                truth.append({'t': round(t + 0.35, 3), 'kind': 'junk', 'label': 'voz', 'seg': k})
+            t += 0.8
+        segs.append({'seg': k, 'chord': cid, 'start': round(start, 3), 'end': round(t, 3), 'wrong': wrong})
+        t += 2.2
+    save('lab_strings.wav', ev, t + 1)
+    save('lab_strings_laptop.wav', ev, t + 1, laptop=True)
+    dump('lab_strings_truth.json', {'notes': truth, 'segments': segs})
+
+
 if __name__ == '__main__':
-    for fn in (notes_and_chords, hard_cases, real_attacks, six_strings, lessons, reverb_single, soft_over_ring):
+    for fn in (notes_and_chords, hard_cases, real_attacks, six_strings, lessons, reverb_single, soft_over_ring, lab_strings):
         fn()
         print('ok', fn.__name__)

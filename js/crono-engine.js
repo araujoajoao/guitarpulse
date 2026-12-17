@@ -406,19 +406,9 @@
     };
 
     ACTIONS.openRiffInTeacher = function (riffIndex) {
-        if (typeof showTab === 'function') {
-            showTab('guitar-teacher');
-        }
-
-        setTimeout(() => {
-            const pills = document.querySelectorAll('.riff-pill');
-            if (pills && pills[riffIndex]) {
-                if (typeof selectRiffTab === 'function') {
-                    selectRiffTab(riffIndex, pills[riffIndex]);
-                }
-            }
-            showCronoToast('Riff carregado no Professor Virtual!', 'success');
-        }, 120);
+        if (window.GPTeacherUI) window.GPTeacherUI.open(riffIndex);
+        else if (typeof showTab === 'function') showTab('guitar-teacher');
+        showCronoToast('Riff carregado no Professor Virtual!', 'success');
     };
 
     ACTIONS.startMetronomeAt = function (bpm) {

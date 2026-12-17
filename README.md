@@ -27,7 +27,7 @@ O **GuitarPulse** é um hub completo de aprendizado acelerado e prática diária
 - 🏋️ **Exercícios Técnicos:** 7 treinos com treino de hoje (zera a cada dia), roteiro de estudo, metrônomo, recorde de BPM e os 4 Eixos Didáticos.
 - 🎼 **Músicas:** 42 clássicos (🟢 Iniciante, 🟡 Intermediário, 🔴 Avançado) com roteiro de estudo, tablaturas por trecho, metrônomo, os 4 Eixos Didáticos e progresso salvo — para aprender no seu ritmo.
 - 🧭 **Jornada:** Aulas guiadas com pista de notas que escuta o seu violão, estrelas, XP, sequência diária e o **Treino de Agilidade** com todas as tablaturas do site.
-- 🤖 **Professor de Guitarra Virtual:** Treino nota a nota com feedback em tempo real via **Web MIDI** e **Microfone**.
+- 🤖 **Professor Virtual:** riffs nota a nota com roteiro, precisão salva por riff e feedback em tempo real via **Web MIDI** e **Microfone**.
 - 🎯 **Treinador (Laboratório de Acordes):** Diagramas, escuta de acordes por microfone (batida ou corda a corda) e síntese de cordas.
 
 ---
@@ -87,19 +87,18 @@ Aulas guiadas no estilo "toque e o app escuta":
 
 ---
 
-### 6. 🤖 Professor de Guitarra Virtual (Interativo)
-Treinador com feedback visual em tempo real nota a nota:
-* **Web MIDI API:** Conecte sua guitarra ou teclado USB para capturar as notas tocadas com medição de dinâmica (*velocity*).
-* **Detecção via Microfone:** usa a mesma escuta da Jornada (veja abaixo) — só o som das cordas é avaliado.
-* **Riffs Disponíveis:** *Behind Blue Eyes*, *Smoke On The Water*, *Come As You Are*, *Seven Nation Army*, *Smells Like Teen Spirit* e *In The End*.
-* **Treinar na Pista:** abre o riff atual na Jornada, com metrônomo e aumento progressivo de velocidade.
+### 6. 🤖 Professor Virtual
+Mesmo modelo das Músicas e Exercícios: lista dos riffs (concluídos, melhor precisão, "continue de onde parou") e, ao abrir um riff, o roteiro **ligar a escuta → nota a nota → pista da Jornada → música completa**:
+* **Treino nota a nota:** a próxima nota aparece destacada; o professor confere cada uma (microfone ou **Web MIDI**), dá a dica de dedo e avisa corda desafinada. Ao concluir, mostra e salva a **precisão** (notas certas / tentativas).
+* **O que o professor ouve:** nota, frequência, volume e o diagnóstico da escuta, no mesmo lugar.
+* **Riffs:** *Behind Blue Eyes*, *Smoke On The Water*, *Come As You Are*, *Seven Nation Army*, *Smells Like Teen Spirit* e *In The End*, com os 4 eixos da música.
 
 ---
 
 ### 7. 🎯 Treinador — Laboratório de Acordes
 Módulo SPA totalmente integrado:
 * **Modo Batida:** reconhece o acorde inteiro e, se estiver errado, diz qual acorde soou ("parece Am").
-* **Modo Corda a Corda:** confere cada nota contra as cordas do acorde e avisa corda desafinada.
+* **Modo Corda a Corda:** confere cada nota contra as cordas do acorde e avisa corda desafinada. Como a Jornada, a escuta sabe qual corda vem a seguir (da grave para a aguda), e por isso reconhece cada corda mesmo com as anteriores ainda soando. O teste `laboratorio` passa o mesmo áudio pelos dois caminhos e exige a mesma precisão.
 * Diagrama dinâmico em SVG com digitação anatômica (dedos 1 a 4).
 * Modo Desafio / Quiz com sorteio randômico de acordes.
 * Osciloscópio visual em tempo real (canvas) com controle de ganho de entrada.
@@ -132,7 +131,8 @@ Um único motor (`js/string-listener.js`) atende Jornada, Laboratório e Profess
 | `data/teacher-riffs.js` · `data/chords.js` | Treino nota a nota do Professor e os 54 acordes |
 | `data/journey-lessons.js` | Currículo da Jornada (4 unidades, 16 lições) |
 | `data/exercises.js` | Os 7 exercícios: categoria, nível, duração, BPM inicial e meta, tablatura, Regra de Ouro e os 4 eixos |
-| `js/songs.js` · `js/exercises.js` · `css/study.css` | Abas Músicas e Exercícios: lista, filtros, progresso e a tela de estudo de cada item |
+| `js/songs.js` · `js/exercises.js` · `css/study.css` | Abas Músicas, Exercícios e Professor: lista, filtros, progresso e a tela de estudo de cada item |
+| `js/teacher-ui.js` · `js/guitar-teacher-engine.js` | Professor Virtual: lista de riffs e riff aberto (roteiro, treino nota a nota, monitor e 4 eixos) |
 | `js/profile.js` · `css/profile.css` | Perfis locais ("login"), troca do progresso por perfil, histórico (`GPHistory`) e a aba Perfil |
 | `js/content-render.js` | Preenche os `<pre data-tab>` do Cronograma a partir de `data/tabs.js` |
 | `js/actions.js` | Delegação de eventos: controles usam `data-action` (sem `onclick` inline) |

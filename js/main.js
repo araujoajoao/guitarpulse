@@ -70,12 +70,10 @@ function showTab(tabId) {
     }
 }
 
-function selectRiffTab(index, btn) {
-    document.querySelectorAll('.riff-pill').forEach(p => p.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    if (window.guitarTeacher) {
-        window.guitarTeacher.selectPracticeRiff(index);
-    }
+// abre um riff do Professor Virtual (compatível com os antigos botões .riff-pill)
+function selectRiffTab(index) {
+    if (window.GPTeacherUI) window.GPTeacherUI.open(index);
+    else if (window.guitarTeacher) window.guitarTeacher.selectPracticeRiff(index);
 }
 
 window.addEventListener('DOMContentLoaded', () => {

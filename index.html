@@ -1764,158 +1764,96 @@ B  -> C  (Sem # natural!)</pre>
             </div>
         </div>
 
-        <!-- Módulo: Professor de Guitarra Virtual (Web MIDI & Microfone) -->
+        <!-- Módulo: Professor Virtual — treino nota a nota (js/guitar-teacher-engine.js + js/teacher-ui.js) -->
         <section id="guitar-teacher" class="card">
             <header class="card-header">
-                <h1><i class="fa-solid fa-chalkboard-user gp-ic-primary"></i> Professor de Guitarra Virtual</h1>
-                <p>Treine em tempo real com feedback instantâneo de notas, digitação e ritmo via <strong>Web MIDI API</strong> e <strong>Microfone</strong> com visualização interativa nota a nota.</p>
+                <h1><i class="fa-solid fa-chalkboard-user gp-ic-primary"></i> Professor Virtual</h1>
+                <p>Riffs nota a nota: o professor mostra a próxima nota no braço e confere cada uma pelo microfone ou pela guitarra MIDI, com dica de dedo e afinação.</p>
             </header>
 
-
-            <div class="teacher-container">
-                <!-- HUD Superior: Feedback do Professor + Monitor de Entrada MIDI -->
-                <div class="teacher-hud-grid">
-                    <!-- Card 1: Fala do Professor & Desempenho -->
-                    <div class="teacher-coach-card">
-                        <div class="teacher-profile">
-                            <div class="teacher-avatar" id="teacher-avatar-icon">
-                                <i class="fa-solid fa-graduation-cap"></i>
-                            </div>
-                            <div class="teacher-info">
-                                <h3>Mestre Virtual do GuitarPulse</h3>
-                                <p>Pronto para ouvir cada nota que você tocar</p>
-                            </div>
-                            <div style="margin-left: auto; display: flex; gap: 12px; text-align: right;">
-                                <div>
-                                    <span style="font-size: 11px; color: var(--text-muted); display: block;">COMBO</span>
-                                    <strong id="teacher-combo-val" style="color: #60a5fa; font-size: 1.2rem;">0x</strong>
-                                </div>
-                                <div>
-                                    <span style="font-size: 11px; color: var(--text-muted); display: block;">PONTUAÇÃO</span>
-                                    <strong id="teacher-score-val" style="color: #10b981; font-size: 1.2rem;">0</strong>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Balão de Fala do Professor -->
-                        <div class="teacher-speech info" id="teacher-speech-bubble">
-                            <p style="margin: 0; line-height: 1.65;">
-                                Olá! Conecte sua guitarra ou teclado via <strong>Web MIDI</strong> ou ative o <strong>Microfone</strong>. Escolha um riff abaixo e toque a primeira nota destacada no braço!
-                            </p>
-                        </div>
-
-                        <!-- Botões de Ação Rápida -->
-                        <div class="teacher-btn-group">
-                            <button class="teacher-btn teacher-btn-primary" data-action="guitarTeacher.initWebMIDI">
-                                <i class="fa-solid fa-plug-circle-bolt"></i> Conectar Web MIDI
-                            </button>
-                            <button class="teacher-btn teacher-btn-secondary" id="btn-toggle-teacher-mic" data-action="guitarTeacher.toggleMicrophone">
-                                <i class="fa-solid fa-microphone-lines"></i> Ativar Microfone (Violão/Guitarra)
-                            </button>
-                            <button class="teacher-btn teacher-btn-outline" data-action="guitarTeacher.openInJourney" title="Treinar este riff na pista da Jornada, com metrônomo e aumento progressivo de velocidade">
-                                <i class="fa-solid fa-gauge-high"></i> Treinar na Pista (Agilidade)
-                            </button>
-                            <button class="teacher-btn teacher-btn-outline" data-action="guitarTeacher.reiniciarTreino" style="margin-left: auto;">
-                                <i class="fa-solid fa-rotate-right"></i> Reiniciar
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Card 2: Monitor de Sinal MIDI & Frequência -->
-                    <div class="midi-signal-card">
-                        <div class="midi-controls-header">
-                            <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #fff;">
-                                <i class="fa-solid fa-wave-square" style="color: #60a5fa;"></i> Monitor de Sinal & Dinâmica
-                            </span>
-                            <span id="midi-status-badge" class="status-badge">
-                                <span class="status-dot yellow"></span> MIDI Desconectado
-                            </span>
-                        </div>
-
-                        <!-- Seletor de Interface MIDI -->
-                        <div class="midi-select-wrap">
-                            <select id="midi-device-select" data-action="guitarTeacher.selectMidiInput" data-args='["$value"]' data-on="change">
-                                <option value="">-- Clique em 'Conectar Web MIDI' para listar dispositivos --</option>
-                            </select>
-                        </div>
-
-                        <!-- Medidor de Nota e Velocidade/Dinâmica -->
-                        <div class="midi-meter-row">
-                            <div class="hud-note-circle" id="hud-active-note">
-                                <div class="hud-note-name" id="hud-note-name">--</div>
-                                <div class="hud-note-octave" id="hud-note-octave">OITAVA</div>
-                            </div>
-                            <div class="hud-metrics-data">
-                                <div class="hud-metric-row">
-                                    <span id="hud-note-midi">MIDI: --</span>
-                                    <span id="hud-note-freq">-- Hz</span>
-                                </div>
-                                <div class="velocity-bar-track">
-                                    <div class="velocity-bar-fill" id="hud-velocity-fill"></div>
-                                </div>
-                                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted);">
-                                    <span id="hud-velocity-text">Dinâmica (Velocity): 0 / 127</span>
-                                    <span>Sensibilidade: Ativa</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div id="teacher-diag" style="margin-top: 12px;"></div>
-                    </div>
+            <div id="teacher-root">
+                <div id="teacher-list-view">
+                    <div id="teacher-list-body"></div>
                 </div>
 
-                <!-- Painel Central: Treinador de Riffs Interativo -->
-                <div class="interactive-riff-card">
-                    <div class="riff-track-header">
-                        <div>
-                            <span style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary-color); font-weight: 700;">
-                                Treino Interativo Nota a Nota
-                            </span>
-                            <h2 style="margin: 4px 0 0 0; font-size: 1.35rem; color: #fff; display: flex; align-items: center; gap: 10px;">
-                                <span id="active-riff-title">Behind Blue Eyes</span>
-                                <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;" id="active-riff-artist">Limp Bizkit</span>
-                                <span class="badge normal" id="active-riff-bpm" style="font-size: 11px; margin-left: 8px;">65 BPM</span>
-                            </h2>
+                <div id="teacher-detail-view" hidden>
+                    <div id="teacher-detail-head"></div>
+
+                    <ol class="sg-steps">
+                        <li><span class="sg-step-n">1</span><div><strong>Ligue a escuta</strong><small>Microfone (só as cordas são ouvidas) ou guitarra MIDI.</small></div>
+                            <button class="teacher-btn teacher-btn-secondary" id="btn-toggle-teacher-mic" data-action="guitarTeacher.toggleMicrophone"><i class="fa-solid fa-microphone-lines"></i> Ativar Microfone</button>
+                            <button class="sg-mini" data-action="guitarTeacher.initWebMIDI"><i class="fa-solid fa-plug-circle-bolt"></i> Conectar MIDI</button></li>
+                        <li><span class="sg-step-n">2</span><div><strong>Toque nota a nota</strong><small>Siga a nota destacada; ao acertar, o professor avança sozinho.</small></div>
+                            <button class="sg-mini" data-action="guitarTeacher.reiniciarTreino"><i class="fa-solid fa-rotate-right"></i> Recomeçar</button></li>
+                        <li><span class="sg-step-n">3</span><div><strong>Treine na pista</strong><small>Na Jornada, com metrônomo e velocidade subindo aos poucos.</small></div>
+                            <button class="sg-mini primary" data-action="guitarTeacher.openInJourney"><i class="fa-solid fa-gauge-high"></i> Treinar</button></li>
+                        <li><span class="sg-step-n">4</span><div><strong>Toque a música</strong><small>Tablatura completa, metrônomo e roteiro na aba Músicas.</small></div>
+                            <button class="sg-mini" data-action="teacherOpenSong"><i class="fa-solid fa-compact-disc"></i> Abrir a música</button></li>
+                    </ol>
+
+                    <div class="sg-detail-grid">
+                        <div class="teacher-practice">
+                            <div class="teacher-coach-card">
+                                <div class="teacher-profile">
+                                    <div class="teacher-avatar" id="teacher-avatar-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                                    <div class="teacher-info">
+                                        <h3>Professor</h3>
+                                        <p>Ouvindo cada nota que você tocar</p>
+                                    </div>
+                                    <div class="teacher-stats">
+                                        <div><span>COMBO</span><strong id="teacher-combo-val">0x</strong></div>
+                                        <div><span>PONTOS</span><strong id="teacher-score-val">0</strong></div>
+                                    </div>
+                                </div>
+                                <div class="teacher-speech info" id="teacher-speech-bubble">
+                                    <p style="margin: 0; line-height: 1.65;">Ligue o microfone ou a guitarra MIDI e toque a primeira nota destacada.</p>
+                                </div>
+                            </div>
+                            <div class="interactive-riff-card">
+                                <div class="riff-steps-track" id="riff-steps-track"></div>
+                                <p class="teacher-legend"><i class="fa-solid fa-circle-info gp-ic-primary"></i> <code>C6</code> = corda Mi grave · <code>c0</code> = corda solta · <code>c3</code> = casa 3</p>
+                            </div>
                         </div>
 
-                        <!-- Seletor de Riffs -->
-                        <div class="riff-selector-pills">
-                            <button class="riff-pill active" data-action="selectRiffTab" data-args='[0, "$el"]'>
-                                <i class="fa-solid fa-eye" style="color: #60a5fa;"></i> Behind Blue Eyes
-                            </button>
-                            <button class="riff-pill" data-action="selectRiffTab" data-args='[1, "$el"]'>
-                                <i class="fa-solid fa-fire" style="color: #f97316;"></i> Smoke On The Water
-                            </button>
-                            <button class="riff-pill" data-action="selectRiffTab" data-args='[2, "$el"]'>
-                                <i class="fa-solid fa-water" style="color: #06b6d4;"></i> Come As You Are
-                            </button>
-                            <button class="riff-pill" data-action="selectRiffTab" data-args='[3, "$el"]'>
-                                <i class="fa-solid fa-bolt gp-ic-amber"></i> Seven Nation Army
-                            </button>
-                            <button class="riff-pill" data-action="selectRiffTab" data-args='[4, "$el"]'>
-                                <i class="fa-solid fa-burst" style="color: #ec4899;"></i> Smells Like Teen Spirit
-                            </button>
-                            <button class="riff-pill" data-action="selectRiffTab" data-args='[5, "$el"]'>
-                                <i class="fa-solid fa-clock-rotate-left gp-ic-violet"></i> In The End
-                            </button>
-                        </div>
+                        <aside class="sg-side">
+                            <div class="midi-signal-card">
+                                <div class="midi-controls-header">
+                                    <span class="teacher-monitor-title"><i class="fa-solid fa-wave-square"></i> O que o professor ouve</span>
+                                </div>
+                                <div class="midi-meter-row">
+                                    <div class="hud-note-circle" id="hud-active-note">
+                                        <div class="hud-note-name" id="hud-note-name">--</div>
+                                        <div class="hud-note-octave" id="hud-note-octave">OITAVA</div>
+                                    </div>
+                                    <div class="hud-metrics-data">
+                                        <div class="hud-metric-row">
+                                            <span id="hud-note-midi">MIDI: --</span>
+                                            <span id="hud-note-freq">-- Hz</span>
+                                        </div>
+                                        <div class="velocity-bar-track"><div class="velocity-bar-fill" id="hud-velocity-fill"></div></div>
+                                        <span class="teacher-vel-text" id="hud-velocity-text">Volume / dinâmica</span>
+                                    </div>
+                                </div>
+                                <details class="teacher-midi">
+                                    <summary><i class="fa-solid fa-plug"></i> Guitarra MIDI <span id="midi-status-badge" class="status-badge"><span class="status-dot yellow"></span> Desconectado</span></summary>
+                                    <div class="midi-select-wrap">
+                                        <select id="midi-device-select" data-action="guitarTeacher.selectMidiInput" data-args='["$value"]' data-on="change">
+                                            <option value="">-- Clique em 'Conectar MIDI' para listar dispositivos --</option>
+                                        </select>
+                                    </div>
+                                </details>
+                                <div id="teacher-diag" style="margin-top: 12px;"></div>
+                            </div>
+                        </aside>
                     </div>
 
-                    <!-- Trilho de Passos do Riff -->
-                    <div class="riff-steps-track" id="riff-steps-track">
-                        <!-- Gerado dinamicamente pelo GuitarTeacherEngine -->
-                    </div>
-
-                    <div style="font-size: 12.5px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                        <span><i class="fa-solid fa-circle-info gp-ic-primary"></i> <strong>Como funciona:</strong> Toque a nota azul indicada na escala. Ao acertar, o professor avança automaticamente para a próxima nota!</span>
-                        <span>Legenda: <code>C6 = Corda Mi grave</code> | <code>c0 = Casa solta</code> | <code>c3 = Casa 3</code></span>
-                    </div>
+                    <h3 class="sg-h"><i class="fa-solid fa-chalkboard-user"></i> Os 4 eixos do Professor</h3>
+                    <div class="riff-tips-grid" id="teacher-tips"></div>
                 </div>
             </div>
-
             <!-- Toast Flutuante do Professor -->
             <div id="teacher-alert-msg" class="teacher-toast info"></div>
         </section>
-
         <!-- Módulo: Treinador & Afinador de Acordes -->
         <!-- Módulo: Jornada (aulas guiadas, pista de notas, treino de agilidade com todas as tablaturas) -->
         <section id="jornada" class="card">
@@ -2110,6 +2048,7 @@ B  -> C  (Sem # natural!)</pre>
     <script src="js/crono-engine.js"></script>
     <script src="js/songs.js"></script>
     <script src="js/exercises.js"></script>
+    <script src="js/teacher-ui.js"></script>
 </body>
 
 </html>

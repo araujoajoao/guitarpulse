@@ -18,7 +18,7 @@ const REG = 'gp_profiles_v1';
 const HIST = 'gp_history_v1';
 const PREFIX = 'gp_profile_';
 const PROFILE_KEYS = [
-  'gp_journey_v1', 'gp_songs_v1', 'gp_exercises_v1', HIST,
+  'gp_journey_v1', 'gp_songs_v1', 'gp_exercises_v1', 'gp_teacher_v1', HIST,
   'guitarpulse_crono_progress_v1', 'guitarpulse_crono_mode_v1', 'guitarpulse_crono_records_v1',
   'guitarpulse_riffs_mastery_v1', 'guitarpulse_ex_progress_v1' // antigas (importadas pelos módulos)
 ];
@@ -160,6 +160,7 @@ const EVENT_VIEW = {
   agility: e => ['fa-solid fa-gauge-high', `Agilidade: <b>${esc(e.title)}</b>${e.bpm ? ` a ${e.bpm} BPM` : ''}${e.acc != null ? ` · ${e.acc}%` : ''}${e.record ? ' · <span class="pf-rec">recorde!</span>' : ''}`],
   'song-status': e => [e.status === 'mastered' ? 'fa-solid fa-trophy' : 'fa-solid fa-compact-disc', `Música <b>${esc(e.title)}</b> → ${({ none: 'para aprender', learning: 'praticando', mastered: '<span class="pf-rec">dominada</span>' })[e.status] || e.status}`],
   'song-practice': e => ['fa-solid fa-compact-disc', `Estudou <b>${esc(e.title)}</b>`],
+  'teacher-riff': e => ['fa-solid fa-chalkboard-user', `Professor: <b>${esc(e.title)}</b> nota a nota · ${e.acc}% de precisão`],
   'exercise-done': e => ['fa-solid fa-dumbbell', `Exercício feito: <b>${esc(e.title)}</b>`],
   'exercise-bpm': e => ['fa-solid fa-stopwatch', `<b>${esc(e.title)}</b>: tocou limpo a ${e.bpm} BPM${e.record ? ' · <span class="pf-rec">recorde!</span>' : ''}`],
   'crono-step': e => ['fa-solid fa-calendar-check', `Cronograma, dia ${esc(e.day)}: <b>${esc(e.title)}</b>`],

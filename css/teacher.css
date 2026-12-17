@@ -568,3 +568,23 @@
     25% { transform: translateX(-6px); }
     75% { transform: translateX(6px); }
 }
+
+/* ---------- Professor Virtual no modelo lista → riff aberto (js/teacher-ui.js) ---------- */
+#guitar-teacher .teacher-practice { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+#guitar-teacher .teacher-practice .interactive-riff-card { margin: 0; }
+#guitar-teacher .teacher-stats { margin-left: auto; display: flex; gap: 14px; text-align: right; }
+#guitar-teacher .teacher-stats span { font-size: 11px; color: var(--text-muted); display: block; }
+#guitar-teacher .teacher-stats strong { font-size: 1.2rem; }
+#guitar-teacher #teacher-combo-val { color: #60a5fa; }
+#guitar-teacher #teacher-score-val { color: #10b981; }
+#guitar-teacher .teacher-legend { margin: 10px 0 0; font-size: 12.5px; color: var(--text-muted); }
+#guitar-teacher .teacher-monitor-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #fff; }
+#guitar-teacher .teacher-monitor-title i { color: #60a5fa; }
+#guitar-teacher .teacher-vel-text { font-size: 11px; color: var(--text-muted); }
+#guitar-teacher .teacher-midi { margin-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 10px; }
+#guitar-teacher .teacher-midi summary { cursor: pointer; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 600; color: var(--text-color); }
+#guitar-teacher .teacher-midi summary .status-badge { margin-left: auto; }
+#guitar-teacher .teacher-midi .midi-select-wrap { margin-top: 10px; }
+#guitar-teacher .sg-steps .teacher-btn { padding: 7px 12px; font-size: 12px; margin-top: auto; }
+#guitar-teacher .sg-steps .teacher-btn + .sg-mini { margin-top: 0; }
+#guitar-teacher .sg-side .midi-signal-card { margin: 0; }

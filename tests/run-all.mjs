@@ -28,7 +28,7 @@ const CONCURRENCY = +(opt('--jobs') || 4);
 
 // ---------------- preparação ----------------
 function generateAudio() {
-  if (fs.existsSync(path.join(AUDIO, 'soft_over_ring.wav')) && !args.includes('--regen')) return;
+  if (fs.existsSync(path.join(AUDIO, 'lab_strings.wav')) && !args.includes('--regen')) return;
   console.log('• gerando áudios de teste…');
   const r = spawnSync(PY, [path.join(HERE, 'audio', 'generate.py'), AUDIO], { stdio: 'inherit' });
   if (r.status !== 0) { console.error('Falha ao gerar áudio (precisa de numpy e scipy: pip install -r tests/requirements.txt)'); process.exit(2); }
@@ -129,6 +129,44 @@ async function listen(BASE, wav, seconds, { chord = null, sequence = null, hold 
       fs.writeFileSync(path.join(AUDIO, `diagnostico_${tag}.json`), await page.evaluate(() => GPListener.getDiagnostics()));
     }
     return { ev, errors, engine, noise };
+  });
+}
+
+// Laboratório de verdade (aba Treinador): seleciona cada acorde do plano na hora certa e registra as
+// cordas marcadas "Identificada!" e os acordes completos ("perfeição"), por trecho do plano
+async function labRun(BASE, wav, mode, plan, seconds, lastWindow = 2.4) {
+  return withPage(BASE, { wav }, async (page, errors) => {
+    await page.evaluate(async ({ mode, plan, lastWindow }) => {
+      window.__ev = []; window.__verify = []; window.__done = [];
+      const GL = window.GPListener;
+      GL.on('note', d => window.__ev.push({ k: 'note', t: d.t0 - window.__c0, d: { midi: d.midi } }));
+      showTab('treinador');
+      GPActions.call('setDetectionMode', mode);
+      selectChord(plan[0].chord);
+      await GPActions.call('toggleListening');
+      const ctx = GPAudio.getContext();
+      window.__c0 = ctx.currentTime;
+      let seg = 0;
+      const seen = new Set();
+      const banner = document.getElementById('status-banner');
+      let lastTxt = banner.textContent;
+      setInterval(() => {
+        const now = ctx.currentTime - window.__c0;
+        while (plan[seg + 1] && now > plan[seg + 1].at) { seg++; seen.clear(); selectChord(plan[seg].chord); }
+        for (let i = 0; i < 6; i++) {
+          const b = document.getElementById('verify-badge-' + i);
+          if (b && b.classList.contains('active') && !seen.has(i)) { seen.add(i); window.__verify.push({ t: now, s: i, seg }); }
+        }
+        // o "seg" depois do último item do plano conta como trecho de ruído (plan.length)
+        const k = plan[seg + 1] || now < plan[seg].at + lastWindow ? seg : plan.length;
+        // só a passagem para "perfeição" conta (a mensagem fica na tela por alguns segundos)
+        const txt = banner.textContent;
+        if (txt !== lastTxt && /perfeição/.test(txt) && !window.__done.includes(k)) window.__done.push(k);
+        lastTxt = txt;
+      }, 25);
+    }, { mode, plan, lastWindow });
+    await page.waitForTimeout(seconds * 1000);
+    return Object.assign(await page.evaluate(() => ({ ev: window.__ev, verify: window.__verify, done: window.__done })), { errors });
   });
 }
 
@@ -327,6 +365,67 @@ const GROUPS = {
       n.groups.rapido.ok >= 8 && n.groups.repetida.ok >= 5 && n.groups.legato.ok >= 3, fmt(n));
     check('difíceis', 'zero falsos positivos (inclusive com TV ligada)', q.fp === 0 && n.fp === 0, `silencioso ${q.fp}, TV ${n.fp}`);
   },
+  // Laboratório (aba Treinador) × Jornada: o MESMO áudio pelos dois caminhos.
+  // Corda a corda: 5 acordes dedilhados deixando soar + um Dó com a corda Si errada, palma e voz no meio.
+  // Batida: os 7 acordes de chords.wav, trocando o acorde selecionado como o aluno faria.
+  async laboratorio(BASE) {
+    const T = truth('lab_strings_truth.json');
+    const notes = T.notes.filter(n => n.kind === 'note');
+    const junk = T.notes.filter(n => n.kind === 'junk');
+    const RIGHT = { 'c_maj': [-1, 3, 2, 0, 1, 0] };
+    const expected = n => n.label === 'errada' ? 40 + [0, 5, 10, 15, 19, 24][n.string] + RIGHT.c_maj[n.string] : n.midi;
+    const secs = T.segments[T.segments.length - 1].end + 3;
+    for (const wav of ['lab_strings.wav', 'lab_strings_laptop.wav']) {
+      // Jornada: lição com a nota esperada avançando (a corda errada espera o Dó certo)
+      const gab = notes.map(n => ({ t: n.t, midi: expected(n), kind: 'note', label: n.label }));
+      const [jr, lab] = await Promise.all([
+        listen(BASE, wav, secs, { sequence: gab }),
+        labRun(BASE, wav, 'single', T.segments.map(sg => ({ at: sg.start - 1.0, chord: sg.chord })), secs, 8)
+      ]);
+      const offJ = alignOffset(jr.ev, gab.filter(g => g.label !== 'errada'), 0.15);
+      const evJ = jr.ev.filter(e => e.k === 'note').map(e => ({ t: e.t - offJ, midi: e.d.midi }));
+      const hitJ = n => evJ.some(e => Math.abs(e.t - n.t) < 0.15 && matches(e.midi, expected(n)));
+      const jOk = notes.filter(n => n.label !== 'errada' && hitJ(n)).length;
+      const jWrong = notes.filter(n => n.label === 'errada' && hitJ(n)).length;
+      const jJunk = junk.filter(j => evJ.some(e => Math.abs(e.t - j.t) < 0.12)).length;
+      // Laboratório: cordas marcadas "Identificada!" em cada trecho
+      const offL = alignOffset(lab.ev, notes.map(n => ({ t: n.t, midi: n.midi, kind: 'note' })), 0.15);
+      const ver = lab.verify.map(v => ({ t: v.t - offL, s: v.s, seg: v.seg }));
+      let lOk = 0, lFalse = 0;
+      // todas as cordas tocadas certas (inclusive as do Dó com a Si errada); a errada é avaliada à parte
+      for (const sg of T.segments) {
+        const strs = notes.filter(n => n.seg === sg.seg && n.label !== 'errada').map(n => n.string);
+        const got = new Set(ver.filter(v => v.seg === sg.seg && strs.includes(v.s)).map(v => v.s));
+        lOk += got.size;
+        lFalse += ver.filter(v => v.seg === sg.seg && !strs.includes(v.s)).length;
+      }
+      const wrongSeg = T.segments.find(x => x.wrong);
+      const lWrong = ver.some(v => v.seg === wrongSeg.seg && v.s === 4) || lab.done.includes(wrongSeg.seg);
+      const nOk = notes.filter(n => n.label !== 'errada').length;
+      const lDone = T.segments.filter(x => !x.wrong && lab.done.includes(x.seg)).length;
+      // a mesma corda difícil (Dó agudo por cima do Dó grave soando) oscila entre rodadas nos dois caminhos
+      check('laboratorio', `${wav} corda a corda: Laboratório com a precisão da Jornada (no máx. 1 corda de diferença; mín. ${nOk - 2}/${nOk})`,
+        lOk >= jOk - 1 && lOk >= nOk - 2, `Laboratório ${lOk}/${nOk} (${lDone}/5 acordes completos) · Jornada ${jOk}/${nOk}`);
+      check('laboratorio', `${wav} corda a corda: corda errada (Si solta no Dó) nunca aceita`, !lWrong && !jWrong, `Laboratório ${lWrong ? 'ACEITOU' : 'recusou'} · Jornada ${jWrong ? 'ACEITOU' : 'recusou'}`);
+      check('laboratorio', `${wav} corda a corda: palma e voz não marcam corda`, lFalse === 0 && jJunk === 0, `Laboratório ${lFalse} · Jornada ${jJunk}`);
+      if (lab.errors.length) check('laboratorio', `${wav} — sem erros no console`, false, lab.errors.join(' | '));
+    }
+    // Batida (chords.wav): o aluno seleciona cada acorde antes de tocar
+    const C = truth('chords_truth.json');
+    const chords = C.filter(c => c.kind === 'chord');
+    const ids = chords.map(c => c.id);
+    for (const wav of ['chords.wav', 'chords_laptop.wav']) {
+      const right = chords.map(c => ({ at: c.t - 1.0, chord: c.id }));
+      // seleção trocada: o aluno toca o acorde seguinte da lista (Em×Am, E×G, …, Dm×Em): nunca pode aceitar
+      const wrong = chords.map((c, i) => ({ at: c.t - 1.0, chord: ids[(i + 1) % ids.length] }));
+      const [a, b] = await Promise.all([labRun(BASE, wav, 'strum', right, 27), labRun(BASE, wav, 'strum', wrong, 27)]);
+      const okLab = chords.filter((c, i) => a.done.includes(i)).length;
+      const minDiag = wav.includes('laptop') ? 5 : 6;
+      check('laboratorio', `${wav} batida: acorde selecionado reconhecido (mín. ${minDiag}/7, igual à Jornada)`, okLab >= minDiag, `${okLab}/7`);
+      check('laboratorio', `${wav} batida: acorde diferente do selecionado nunca aceito; voz/palma/fala/batida também não`,
+        b.done.length === 0 && !a.done.some(k => k >= chords.length), `trocado: ${b.done.length} aceito(s) · ruídos: ${a.done.filter(k => k >= chords.length).length}`);
+    }
+  },
   // MIDI simulado + núcleo de áudio (js/audio-core.js): um único acesso MIDI e um único AudioContext
   async midi(BASE) {
     const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
@@ -462,6 +561,15 @@ const GROUPS = {
       check('interface', 'cliques reais: etapa do Cronograma, exercício do dia, música dominada e acorde no Laboratório',
         !!saved.crono && saved.crono.length > 2 && /"ex-1":72/.test(saved.ex || '') && /^1 de 7/.test(exToday) && /^1 de 42/.test(mastery) && afterChord === 'treinador',
         `cronograma=${saved.crono}, exercícios=${saved.ex} (${exToday}), maestria="${mastery}", acorde→${afterChord}`);
+      // Professor Virtual: lista → riff aberto; tocar o riff (1 erro + todas as notas) salva a precisão e entra no histórico
+      await page.click('.nav-link[data-action="showTab"][data-args=\'["guitar-teacher"]\']');
+      await page.click('#teacher-card-smoke-on-water');
+      const tch = await page.evaluate(() => { const g = guitarTeacher, r = g.practiceRiffs[g.activeRiffIndex];
+        g.onNoteTriggered(g.midiToNoteInfo(30), 'midi'); r.notes.forEach(n => g.onNoteTriggered(g.midiToNoteInfo(n.midi), 'midi'));
+        GPActions.call('teacherBack');
+        return { title: r.title, rec: (JSON.parse(localStorage.getItem('gp_teacher_v1')).done || {})['smoke-on-water'], count: document.getElementById('teacher-done-count').textContent, hist: GPHistory.all().some(e => e.type === 'teacher-riff') }; });
+      check('interface', 'Professor: riff aberto pela lista, concluído com 92% de precisão, na lista e no histórico',
+        tch.title === 'Smoke On The Water' && tch.rec && tch.rec.best === 92 && /^1 de 6/.test(tch.count) && tch.hist, JSON.stringify(tch));
       check('interface', 'histórico do perfil registra etapa, exercício, recorde de BPM e música dominada',
         ['crono-step', 'exercise-done', 'exercise-bpm', 'song-status'].every(t => saved.hist.includes(t)), saved.hist.join(', '));
       check('interface', 'cliques reais: menu, busca e filtro de nível das Músicas e lição da Jornada',

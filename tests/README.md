@@ -35,6 +35,7 @@ Sai com código 1 se qualquer critério falhar. Os áudios gerados ficam em `tes
 | Grupo | Critério |
 |---|---|
 | notas | 11/11 notas nos dois tipos de microfone; voz, fala, palmas, clique, assobio e batida ignorados; escuta no AudioWorklet; 11/11 e zero falsos positivos com a página travando 250 ms a cada 0,4 s e sem quadros de tela (aba em segundo plano); a 1ª nota é ouvida mesmo com o worklet chegando 1,5 s atrasado |
+| laboratorio | o **mesmo áudio** pela Jornada e pelo Laboratório (aba Treinador) de verdade: corda a corda (5 acordes dedilhados deixando soar, Dó com a Si errada, palma e voz) com no máx. 1 corda de diferença, corda errada e ruídos nunca aceitos; batida trocando o acorde selecionado (mín. 6/7 e 5/7 no notebook) e acorde diferente do selecionado nunca aceito |
 | acordes | acorde esperado reconhecido (mín. 6/7 no microfone comum, 5/7 no de notebook, que corta os graves); **nenhum** acorde diferente aceito (42 combinações, inclui Em×E e D×Dm); voz/ruído não viram acorde |
 | cordas | 6 cordas afinadas, ±30¢ e +55¢ aceitas; a casa 1 de cada corda recusada (60/60) |
 | ataques | clique de contato, corpo "abrindo" e polegar (≥ 17/18), zero falsos positivos |
