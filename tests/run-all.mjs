@@ -235,9 +235,8 @@ const GROUPS = {
     const loud = gab.filter(g => g.kind === 'forte').filter(g => notes.some(e => Math.abs(e.t - off - g.t) < 0.12 && matches(e.d.midi, g.midi))).length;
     check('suaves', 'ruído do ambiente continua no nível do ambiente com as cordas soando', noise.ambient <= 0.004,
       `ambiente máx. ${noise.ambient.toFixed(4)} (limiar de ataque máx. ${noise.onset.toFixed(4)})`);
-    // limite conhecido (já existia): nota suave por cima de uma corda forte ainda soando pode sair como a corda
-    // forte (1 caso neste áudio). O critério impede que piore.
-    check('suaves', 'cordas fortes reconhecidas; notas com altura errada não aumentam (limite conhecido: 1)', loud === 4 && wrong <= 1, `fortes ${loud}/4, erradas ${wrong}`);
+    // nota suave por cima de uma corda forte que ainda soa (até vários segundos depois) não pode sair como a corda forte
+    check('suaves', 'cordas fortes reconhecidas e nenhuma nota com altura errada', loud === 4 && wrong === 0, `fortes ${loud}/4, erradas ${wrong}`);
     check('suaves', 'sem erros no console', !errors.length, errors.join(' | '));
   },
   // um toque, uma nota: reverberação da sala e batimento da corda não podem contar a próxima nota igual

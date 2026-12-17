@@ -41,7 +41,7 @@ Sai com código 1 se qualquer critério falhar. Os áudios gerados ficam em `tes
 | difíceis | mínimos de palhetada rápida, nota repetida, ligados e dedilhado suave; zero falsos positivos, inclusive com TV |
 | reais | decisões reais de um violão (diagnóstico copiado do site, `fixtures/diag-real-*.json`): toques de corda aceitos, inclusive corda grave tocada com o dedo; cliques, batidas, resíduos e notas falsas recusados; mesma nota logo depois só com ataque de verdade |
 | reverb | cada corda tocada uma vez, com reverberação de sala e batimento, vira exatamente 1 nota mesmo com a próxima nota igual esperando |
-| suaves | cordas graves fortes soando sem parar: o ruído do ambiente não sobe com elas e nenhuma nota nova sai com altura errada (limite conhecido: 1) |
+| suaves | cordas graves fortes soando sem parar: o ruído do ambiente não sobe com elas e nenhuma nota suave por cima sai com a altura da corda forte |
 | midi | dispositivo MIDI simulado: Laboratório, Professor e Jornada recebem as notas; um único acesso MIDI; metrônomo no AudioContext único |
 | interface | toda `data-action` resolve para uma função e não há handler inline; menu destaca a aba; cliques reais (menu, busca, filtros, Cronograma, Exercícios, maestria de riffs, lição da Jornada); biblioteca de tablaturas; lição completa salva progresso; atalho do Professor |
 | fluxos | lição e tablatura pelo microfone (100%); um toque marca só a 1ª nota de "Mi, Mi" (com reverberação, microfone de notebook, sem reverberação e com reexcitação leve); Laboratório, Professor e afinador com corda desafinada |

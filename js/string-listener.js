@@ -541,7 +541,9 @@ function finalize(an, forced, sr) {
   }
   const directed = midi != null;
   if (directed) { /* decidido pela verificação dirigida */ }
-  else if (qy && tplOk && !octEq(qy.midi, tr.midi) && ringing(qy.midi) && !yinIsNew && !isLast(qy.midi)) {
+  else if (qy && tplOk && !octEq(qy.midi, tr.midi) && !yinIsNew) {
+    // YIN e modelo harmônico discordam e a nota do YIN não trouxe energia nova: o YIN está preso numa corda
+    // que já soava (pode ser de vários segundos antes) e o modelo achou a nota NOVA
     midi = tr.midi; freq = midiToFreq(midi);
   } else if (qy && ringing(qy.midi) && !yinIsNew && !isLast(qy.midi) && !(ex != null && EXP(an).legato && octEq(qy.midi, ex))) {
     return emit('reject', { reason: 'corda anterior ainda soando', t0: an.t0 });
