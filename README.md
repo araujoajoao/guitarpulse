@@ -23,13 +23,13 @@ Acesse a plataforma diretamente pelo navegador (desktop, tablet ou celular):
 
 O **GuitarPulse** é um hub completo de aprendizado acelerado e prática diária para guitarristas e violonistas. Desenvolvido sob as diretrizes do **Professor de Guitarra** e fundamentado nas metodologias mais influentes do mundo (**JustinGuitar**, **Berklee College of Music** e **Guitar Tricks**), o ambiente reúne em uma interface única (tema *escuro sóbrio*) todo o ecossistema didático necessário para evoluir da iniciação à técnica avançada:
 
-- 📅 **Cronograma de Estudos Interativo:** Trilha de 5 dias com checklist, salvamento de progresso no navegador, Seletor de Modo (Express e Completo) e Desafio de 1 Minuto.
+- 📅 **Cronograma de Estudos Interativo:** Trilha de 5 dias (25 etapas) com roteiro por dia, progresso salvo, Seletor de Modo (Express e Completo) e Desafio de 1 Minuto.
 - 👤 **Perfil e histórico:** entrada "Quem está tocando?" com perfis locais; cada aluno tem o próprio progresso, dias seguidos, mapa de atividade e linha do tempo do que praticou.
 - 🏋️ **Exercícios Técnicos:** 7 treinos com treino de hoje (zera a cada dia), roteiro de estudo, metrônomo, recorde de BPM e os 4 Eixos Didáticos.
 - 🎼 **Músicas:** 42 clássicos (🟢 Iniciante, 🟡 Intermediário, 🔴 Avançado) com roteiro de estudo, tablaturas por trecho, metrônomo, os 4 Eixos Didáticos e progresso salvo — para aprender no seu ritmo.
 - 🧭 **Jornada:** Aulas guiadas com pista de notas que escuta o seu violão, estrelas, XP, sequência diária e o **Treino de Agilidade** com todas as tablaturas do site.
 - 🤖 **Professor Virtual:** riffs nota a nota com roteiro, precisão salva por riff e feedback em tempo real via **Web MIDI** e **Microfone**.
-- 🎯 **Treinador (Laboratório de Acordes):** Diagramas, escuta de acordes por microfone (batida ou corda a corda) e síntese de cordas.
+- 🎯 **Treinador (Laboratório de Acordes):** 54 acordes em 5 famílias, com diagrama, som sintetizado, escuta por microfone ou MIDI (batida ou corda a corda), progresso por acorde e Modo Desafio.
 
 ---
 
@@ -46,8 +46,9 @@ Quer ajudar? Leia o **[guia de contribuição](CONTRIBUTING.md)**: todo commit e
 ## 🌟 Conteúdo do Hub
 
 ### 1. 📅 Cronograma de Estudos Interativo
-Trilha guiada passo a passo baseada na prática deliberada e gamificação:
-* **HUD de Evolução Geral:** Barra de progresso do curso em tempo real e contadores de etapas concluídas persistidas no `localStorage`.
+Trilha guiada passo a passo baseada na prática deliberada e gamificação, no modelo lista → item aberto:
+* **Lista dos 5 dias:** progresso geral (etapas concluídas de 25), "continue de onde parou" e um cartão por dia com o foco do treino.
+* **Dia aberto:** roteiro das etapas (marcadas ao concluir), tablaturas, atalhos para o Laboratório de Acordes, o Professor e o metrônomo.
 * **Seletor de Modo de Estudo:**
   * ⚡ **Modo Express (15-20 min):** Foco no essencial para manter a constância em dias corridos.
   * 🎯 **Modo Completo (40-50 min):** Rotina aprofundada de mecânica, harmonia e repertório.
@@ -98,7 +99,7 @@ Aulas guiadas no estilo "toque e o app escuta":
 
 ---
 
-### 6. 🤖 Professor Virtual
+### 5. 🤖 Professor Virtual
 Mesmo modelo das Músicas e Exercícios: lista dos riffs (concluídos, melhor precisão, "continue de onde parou") e, ao abrir um riff, o roteiro **ligar a escuta → nota a nota → pista da Jornada → música completa**:
 * **Treino nota a nota:** a próxima nota aparece destacada; o professor confere cada uma (microfone ou **Web MIDI**), dá a dica de dedo e avisa corda desafinada. Ao concluir, mostra e salva a **precisão** (notas certas / tentativas).
 * **O que o professor ouve:** nota, frequência, volume e o diagnóstico da escuta, no mesmo lugar.
@@ -106,7 +107,7 @@ Mesmo modelo das Músicas e Exercícios: lista dos riffs (concluídos, melhor pr
 
 ---
 
-### 7. 🎯 Treinador — Laboratório de Acordes
+### 6. 🎯 Treinador — Laboratório de Acordes
 No mesmo modelo das outras abas (lista → acorde aberto, `js/trainer-ui.js`):
 * **Lista:** acordes tocados (progresso em `gp_lab_v1`, por perfil), "continue de onde parou", filtros por família, busca e um cartão por acorde com diagrama e nível.
 * **Acorde aberto:** roteiro em 4 passos (ouvir → montar a fôrma → ligar a escuta → tocar e conferir), diagrama, tabela das cordas e o que a escuta ouve.
@@ -117,6 +118,14 @@ No mesmo modelo das outras abas (lista → acorde aberto, `js/trainer-ui.js`):
 * O som de "Batida"/"Dedilhado" e o de acerto são marcados como do próprio site: o alto-falante nunca aprova o acorde.
 * Pelo MIDI, o acorde vale com **todas** as notas da forma e nenhuma de fora, uma vez por acorde.
 * Osciloscópio visual em tempo real (canvas) com controle de ganho de entrada.
+
+---
+
+### 7. 👤 Perfil e histórico
+* **Quem está tocando?** Perfis locais no próprio navegador, sem cadastro nem servidor: cada aluno tem o seu progresso (Jornada, Músicas, Exercícios, Professor, Laboratório e Cronograma).
+* **Painel:** dias seguidos, lições e estrelas, músicas dominadas, exercícios feitos, acordes tocados no Laboratório e etapas do Cronograma.
+* **Mapa das últimas 12 semanas** e **linha do tempo** de tudo o que foi praticado.
+* **Exportar / importar** o progresso em JSON, renomear e trocar de perfil.
 
 ---
 
@@ -146,7 +155,8 @@ Um único motor (`js/string-listener.js`) atende Jornada, Laboratório e Profess
 | `data/teacher-riffs.js` · `data/chords.js` | Treino nota a nota do Professor e os 54 acordes (`frets` = casas reais; conferidos por `tests/check-chords.cjs`) |
 | `data/journey-lessons.js` | Currículo da Jornada (4 unidades, 16 lições) |
 | `data/exercises.js` | Os 7 exercícios: categoria, nível, duração, BPM inicial e meta, tablatura, Regra de Ouro e os 4 eixos |
-| `js/songs.js` · `js/exercises.js` · `css/study.css` | Abas Músicas, Exercícios e Professor: lista, filtros, progresso e a tela de estudo de cada item |
+| `js/songs.js` · `js/exercises.js` | Abas Músicas e Exercícios: lista, filtros, progresso e a tela de estudo de cada item |
+| `css/study.css` | Modelo lista → item aberto (classes `sg-*`) das abas Cronograma, Exercícios, Músicas, Professor e Treinador |
 | `js/crono-ui.js` · `js/crono-engine.js` | Cronograma: lista dos 5 dias e dia aberto (roteiro das etapas); progresso, modo e Desafio de 1 Minuto |
 | `js/trainer-ui.js` · `js/trainer-engine.js` | Laboratório de Acordes: lista de acordes e acorde aberto (roteiro, diagrama, escuta, desafio) |
 | `js/teacher-ui.js` · `js/guitar-teacher-engine.js` | Professor Virtual: lista de riffs e riff aberto (roteiro, treino nota a nota, monitor e 4 eixos) |
@@ -156,16 +166,19 @@ Um único motor (`js/string-listener.js`) atende Jornada, Laboratório e Profess
 | `js/audio-core.js` | AudioContext e acesso MIDI únicos do site |
 | `js/string-listener.js` · `js/listener-worklet.js` · `js/listener-rules.js` | Escuta por microfone (só cordas), medição no processo de áudio e regras de decisão |
 | `js/journey-engine.js` · `js/tab-library.js` | Jornada e Treino de Agilidade |
-| `js/trainer-engine.js` · `js/guitar-teacher-engine.js` · `js/crono-engine.js` · `js/main.js` | Laboratório, Professor, Cronograma e navegação/metrônomo |
+| `js/main.js` | Navegação entre abas e metrônomo compartilhado |
 | `css/theme.css` | Tema "escuro sóbrio" (inspirado no Atlas by Vaonis): títulos serifados, superfícies lisas, cantos de 4px e azul `#009AFF`; carregado por último |
 | `css/tokens.css` · `css/content.css` | Cores e medidas (fonte única) e as classes dos estilos que se repetiam inline |
-| `tests/` | Bateria de ponta a ponta e retrato do conteúdo |
+| `tests/` | Bateria de ponta a ponta, retrato do conteúdo e conferência dos acordes (`check-chords.cjs`) |
+| `CONTRIBUTING.md` · `.github/` | Regra de contribuição, modelo de PR e workflows (`validacao`, `sincronizar-develop`) |
+| `AGENTS.md` · `.agents/` | Regras do projeto e do Professor de Guitarra para quem (pessoa ou agente) edita o conteúdo |
+| `LICENSE` | Licença MIT |
 
 ---
 
 ## 🧪 Testes
 
-Bateria de ponta a ponta com áudio sintetizado como microfone (cordas, voz, TV, palmas, cordas desafinadas, palhetada rápida, ligados, microfone de notebook) — veja [`tests/README.md`](tests/README.md):
+Bateria de ponta a ponta (86 verificações) com áudio sintetizado como microfone (cordas, voz, TV, palmas, cordas desafinadas, palhetada rápida, ligados, microfone de notebook), varredura que abre todos os itens de todas as abas e conferência dos 54 acordes — veja [`tests/README.md`](tests/README.md):
 
 ```bash
 cd tests && npm install && npx playwright install chromium && python3 -m pip install -r requirements.txt
@@ -194,6 +207,16 @@ Ou execute diretamente com qualquer servidor estático:
 python3 -m http.server 8000
 # Acesse no navegador: http://localhost:8000
 ```
+
+---
+
+## 🤝 Como contribuir
+
+Leia o **[CONTRIBUTING.md](CONTRIBUTING.md)**. Em resumo:
+* Faça um fork, crie sua branch a partir da `develop` e abra o Pull Request **para a `develop`**.
+* Mensagens de commit em [Conventional Commits](https://www.conventionalcommits.org/pt-br/) (`feat:`, `fix:`, `docs:`…); o workflow `validacao` confere a cada PR e push.
+* A `main` é protegida e publica o site: recebe só a `develop`. As duas branches são mantidas iguais.
+* Música, riff ou tablatura nova precisa do nível e dos 4 eixos do Professor de Guitarra ([AGENTS.md](AGENTS.md)).
 
 ---
 
