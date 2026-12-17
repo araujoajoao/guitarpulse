@@ -26,7 +26,7 @@ function context() {
 const core = {
   context,
   selfUntil: 0,     // até quando (context().currentTime) o próprio site está emitindo som
-  lastClickAt: -1,  // instante do último clique de metrônomo (Jornada ou Iconic Riffs)
+  lastClickAt: -1,  // instante do último clique de metrônomo (Jornada ou Músicas)
   markSelf(sec) {
     const c = context();
     if (c) core.selfUntil = Math.max(core.selfUntil, c.currentTime + sec);

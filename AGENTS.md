@@ -13,15 +13,14 @@ Sempre que for adicionada, editada ou postada qualquer nova música, riff ou tab
    - **Metrônomo:** BPM original, BPM de treino (50-70%) e progressão gradual.
 3. **Conteúdo como dados (fonte única):**
    - A tablatura entra **uma vez** em `data/tabs.js` (id + texto ASCII).
-   - O card do Repertório entra em `data/repertoire.js` no nível certo (`easy`, `normal` ou `hard`), apontando para o id da tablatura.
-   - O card dos Iconic Riffs entra em `data/riffs.js` (tom, BPM do metrônomo, dicas dos 4 eixos), apontando para o mesmo id; atualize os contadores dos filtros em `#iconic-riffs`.
-   - Treino nota a nota do Professor Virtual: `data/teacher-riffs.js` (notas + dicas por nota), apontando para o card em `data/riffs.js`.
+   - A música entra **uma vez** em `data/songs.js` (aba `#musicas`): `level` (`easy`, `normal` ou `hard`), `key`, `bpm` (original), `practiceBpm` (50–70%), `parts` [{label, tab}] (o 1º é o riff principal), `howto` e `tips` (os 4 eixos). Contadores, filtros e busca são calculados sozinhos.
+   - Treino nota a nota do Professor Virtual: `data/teacher-riffs.js` (notas + dicas por nota), apontando para o `id` da música em `data/songs.js` (e o campo `teacher` da música aponta para o índice dele).
    - Lições guiadas da Jornada: `data/journey-lessons.js` (eventos nota/acorde + os 4 eixos em `tips`).
-   - Tablaturas do Cronograma/Exercícios usam `<pre data-tab="id"></pre>`. Tudo é montado por `js/content-render.js`, e a Jornada importa automaticamente para o Treino de Agilidade.
+   - Tablaturas do Cronograma/Exercícios usam `<pre data-tab="id"></pre>`. Eles são preenchidos por `js/content-render.js`; as músicas, por `js/songs.js`. A Jornada importa automaticamente para o Treino de Agilidade.
 4. **Treinador Interativo Nativo (Web MIDI API & Web Audio API / Microfone):**
    - O projeto possui o módulo de feedback em tempo real com **Web MIDI API** e detecção por **Microfone** em `#guitar-teacher` e no módulo `#treinador` (SPA nativa).
 5. **Escuta de Cordas Unificada & Treino de Agilidade:**
    - Controles usam `data-action`/`data-args` (delegação em `js/actions.js`), nunca `onclick` inline; ações de módulos ficam em `GPActions.register`.
    - A **Jornada** é uma aba independente (`#jornada`, `showTab('jornada')`); o `#treinador` contém só o Laboratório de Acordes.
    - Toda escuta por microfone (Jornada, Laboratório de Acordes, Professor Virtual) usa **somente** `js/string-listener.js` (`window.GPListener`). Não crie outra detecção de altura: chame `GPListener.start('<dono>')`, defina `expectNote(midi, {legato})` / `expectChord(acorde)` e filtre os eventos por `d.owner`.
-   - Toda tablatura ASCII do site é importada automaticamente para o **Treino de Agilidade** da Jornada (`js/tab-library.js`). Para isso, mantenha o formato: 6 linhas `e|`, `B|`, `G|`, `D|`, `A|`, `E|` (de cima para baixo), rótulos de trecho como `[Intro]:`, o badge de nível e o BPM (`startMetronomeAt(N)` / `setRiffBpm(N)`) no card, e cite afinações alternativas no texto (ex.: "Drop D", "meio tom abaixo").
+   - Toda tablatura ASCII do site é importada automaticamente para o **Treino de Agilidade** da Jornada (`js/tab-library.js`). Para isso, mantenha o formato: 6 linhas `e|`, `B|`, `G|`, `D|`, `A|`, `E|` (de cima para baixo), rótulos de trecho como `[Intro]:`, o nível e o BPM (`level`/`practiceBpm` em `data/songs.js`; `startMetronomeAt(N)` nos cards da página), e cite afinações alternativas no texto (ex.: "Drop D", "meio tom abaixo").

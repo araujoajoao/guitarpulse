@@ -24,8 +24,7 @@ O **GuitarPulse** é um hub completo de aprendizado acelerado e prática diária
 
 - 📅 **Cronograma de Estudos Interativo:** Trilha de 5 dias com checklist, salvamento de progresso no navegador, Seletor de Modo (Express e Completo) e Desafio de 1 Minuto.
 - 🏋️ **Academia de Exercícios Técnicos:** 7 treinos deliberados com filtros por categoria motora e metrônomo integrado.
-- 🎼 **Central de Repertório:** 42 músicas com classificação pedagógica rigorosa (🟢 Iniciante, 🟡 Intermediário, 🔴 Avançado) e busca instantânea.
-- ⚡ **42 Riffs Icônicos & Metrônomo One-Click:** Clássicos do Rock, Heavy Metal, Grunge e Pop tabulados com os 4 Eixos Didáticos e tags de BPM.
+- 🎼 **Músicas:** 42 clássicos (🟢 Iniciante, 🟡 Intermediário, 🔴 Avançado) com roteiro de estudo, tablaturas por trecho, metrônomo, os 4 Eixos Didáticos e progresso salvo — para aprender no seu ritmo.
 - 🧭 **Jornada:** Aulas guiadas com pista de notas que escuta o seu violão, estrelas, XP, sequência diária e o **Treino de Agilidade** com todas as tablaturas do site.
 - 🤖 **Professor de Guitarra Virtual:** Treino nota a nota com feedback em tempo real via **Web MIDI** e **Microfone**.
 - 🎯 **Treinador (Laboratório de Acordes):** Diagramas, escuta de acordes por microfone (batida ou corda a corda) e síntese de cordas.
@@ -58,34 +57,30 @@ Sessão especializada em treino mecânico com filtros por categoria e metrônomo
 
 ---
 
-### 3. 🎼 Central de Repertório
-42 músicas completas organizadas por nível de habilidade motora com **busca instantânea em tempo real**:
-* 🟢 **Iniciante (`easy` — 20 músicas):** 1 a 2 cordas, fôrmas abertas sem pestana, casas 0 a 5, até 90 BPM.  
-  *Exemplos:* *Sinfonia Nº 9 (Beethoven)*, *Smoke On The Water*, *Seven Nation Army*, *Come As You Are*, *Sweet Home Alabama*, *Knockin' On Heaven's Door*, *Iron Man*, *Eye Of The Tiger*.
-* 🟡 **Intermediário (`normal` — 19 músicas):** Arpejos de 3+ cordas (P-I-M-A), acordes com extensões (sus2, add9, 7ª), slides, bends leves e síncopes (65 a 130 BPM).  
-  *Exemplos:* *Behind Blue Eyes*, *Otherside*, *Rock You Like a Hurricane*, *Smells Like Teen Spirit*, *In The End*, *Aerials*, *Nothing Else Matters*, *Paranoid*.
-* 🔴 **Avançado (`hard` — 3 músicas):** Pestanas completas, bends de 1 a 1.5 tom com sustentação, velocidade e métricas irregulares.  
-  *Exemplos:* *Beat It (Michael Jackson / EVH)*, *Enter Sandman (Metallica)*, *Black Dog (Led Zeppelin - métrica 7/4)*.
+### 3. 🎼 Músicas (Repertório + Riffs numa aba só)
+42 clássicos para aprender **no seu próprio tempo**, organizados por nível:
+* 🟢 **Iniciante (`easy` — 20):** 1 a 2 cordas, fôrmas abertas sem pestana, casas 0 a 5, até 90 BPM. *Ex.:* *Smoke On The Water*, *Seven Nation Army*, *Come As You Are*, *Iron Man*.
+* 🟡 **Intermediário (`normal` — 19):** arpejos P-I-M-A, extensões (sus2, add9, 7ª), slides, bends leves e síncopes. *Ex.:* *Behind Blue Eyes*, *Otherside*, *Paranoid*.
+* 🔴 **Avançado (`hard` — 3):** pestanas, bends de 1 a 1.5 tom, velocidade e métricas irregulares. *Ex.:* *Beat It*, *Enter Sandman*, *Black Dog*.
 
----
-
-### 4. ⚡ Catálogo de 42 Riffs Icônicos & Metrônomo Integrado
-Coleção completa dos riffs mais lendários do Rock, Metal, Grunge e Pop:
-* **Metrônomo One-Click:** Clique na tag de BPM de qualquer riff para carregar o andamento exato e iniciar o clique rítmico.
-* **Os 4 Eixos Didáticos do Professor de Guitarra:**
+Na lista: progresso (dominadas / praticando), **"continue de onde parou"**, filtros por nível e por status e busca por música, artista ou tom.
+Ao abrir uma música:
+* **Roteiro de estudo em 4 passos:** ler o riff → tocar devagar no BPM de estudo → treinar na pista da Jornada (o microfone escuta) → subir até o BPM original e marcar como dominada.
+* **Tablaturas por trecho** (riff principal aberto; Intro, Verso, Refrão… recolhidos), cada uma com **"Treinar este trecho"** na Jornada.
+* **Metrônomo** ao lado da tablatura, **Como tocar** e os **4 Eixos Didáticos do Professor de Guitarra:**
   1. ✋ **Mão Direita:** Tipo de palhetada (*downstrokes*, alternada, *palm muting*) ou dedilhado exato (P-I-M-A).
   2. 🖐️ **Mão Esquerda:** Digitação recomendada (dedos 1 a 4), fôrmas de acordes e dedos-âncora.
   3. 🎛️ **Técnica & Dinâmica:** *Let ring*, articulações, afinação de bends e timbres sugeridos.
   4. ⏱️ **Metrônomo & Progressão:** BPM original, BPM de estudo (50-70%) e meta de velocidade.
-* **Atalho Direto:** Botão `[⚡ Professor Virtual]` nos riffs compatíveis.
+* **Atalho Direto:** botão **Professor** nas músicas com treino nota a nota.
 
 ---
 
-### 5. 🧭 Jornada (aba própria)
+### 4. 🧭 Jornada (aba própria)
 Aulas guiadas no estilo "toque e o app escuta":
 * **Trilha de 16 lições em 4 unidades:** cordas soltas → primeiras notas e melodias (domínio público) → acordes abertos → progressões. Cada lição traz os 4 eixos do Professor.
 * **Pista de notas:** as notas vêm rolando pelas 6 cordas até a linha de ataque. **Modo Espera** (a pista espera você acertar, até 2★), **Modo Ritmo** (metrônomo, 3★) e **Demonstração**.
-* **Treino de Agilidade:** todas as tablaturas do site (Cronograma, Exercícios, Repertório, Iconic Riffs e Professor — 118 trechos) viram lições tocáveis, com double stops, ligados e afinações alternativas (Drop D, Drop C, meio tom abaixo). Cada execução com ≥ 90% de acerto sobe a velocidade em 5%; o recorde de BPM limpo fica salvo.
+* **Treino de Agilidade:** todas as tablaturas do site (Músicas, Cronograma, Exercícios e Professor — 118 trechos) viram lições tocáveis, com double stops, ligados e afinações alternativas (Drop D, Drop C, meio tom abaixo). Cada execução com ≥ 90% de acerto sobe a velocidade em 5%; o recorde de BPM limpo fica salvo.
 * **Afinador e teste do microfone:** mostra quanto ajustar cada corda (mesmo um semitom fora) e quais sons foram aceitos ou ignorados.
 * **Entrada:** microfone, guitarra MIDI ou "sem instrumento" (barra de espaço).
 
@@ -132,10 +127,11 @@ Um único motor (`js/string-listener.js`) atende Jornada, Laboratório e Profess
 |---|---|
 | `index.html` | Estrutura das abas (o conteúdo musical é montado a partir de `data/`) |
 | `data/tabs.js` | Todas as tablaturas do site, uma vez cada (fonte única) |
-| `data/riffs.js` · `data/repertoire.js` | Cards dos Iconic Riffs e do Repertório (apontam para as tablaturas) |
+| `data/songs.js` | As 42 músicas: nível, tom, BPM original e de estudo, trechos (ids de tablatura), Como tocar e os 4 eixos |
 | `data/teacher-riffs.js` · `data/chords.js` | Treino nota a nota do Professor e os 54 acordes |
 | `data/journey-lessons.js` | Currículo da Jornada (4 unidades, 16 lições) |
-| `js/content-render.js` | Monta os cards e as tablaturas a partir dos dados |
+| `js/songs.js` · `css/songs.css` | Aba Músicas: lista, filtros, progresso e a tela de estudo de cada música |
+| `js/content-render.js` | Preenche os `<pre data-tab>` (Cronograma, Exercícios) a partir de `data/tabs.js` |
 | `js/actions.js` | Delegação de eventos: controles usam `data-action` (sem `onclick` inline) |
 | `js/audio-core.js` | AudioContext e acesso MIDI únicos do site |
 | `js/string-listener.js` · `js/listener-worklet.js` · `js/listener-rules.js` | Escuta por microfone (só cordas), medição no processo de áudio e regras de decisão |

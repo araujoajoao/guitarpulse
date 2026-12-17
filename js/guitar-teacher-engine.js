@@ -33,10 +33,11 @@ class GuitarTeacherEngine {
 
     static loadRiffs() {
         const D = window.GP_DATA || {};
-        const base = D.riffs || [];
+        const base = D.songs || [];
         return (D.teacherRiffs || []).map(t => {
             const r = base.find(x => x.id === t.riff) || {};
-            return { id: t.id, title: r.title, artist: r.artist, key: r.key, difficulty: r.difficulty, bpm: t.bpm, notes: t.notes };
+            const difficulty = r.level === 'normal' ? 'medium' : r.level;
+            return { id: t.id, song: r.id, title: r.title, artist: r.artist, key: r.key, difficulty, bpm: t.bpm, notes: t.notes };
         });
     }
 

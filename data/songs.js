@@ -1,26 +1,40 @@
 /* ==========================================================================
-   GuitarPulse — Iconic Riffs (renderizados por js/content-render.js)
-   Campos: id, title, artist, artistCredit? (crédito exibido, se diferente), icon? (ícone do
-   título), difficulty (easy/medium/hard — filtros), badge {cls, text}, key (tom), bpm (andamento
-   de estudo, carrega o metrônomo), bpmLabel, teacher? (índice do riff no Professor Virtual),
-   tab (id em data/tabs.js), tips [{icon, title, html}] — os 4 eixos do Professor de Guitarra.
+   GuitarPulse — Músicas (aba #musicas, renderizada por js/songs.js)
+   Uma entrada por música (fonte única; antes ficavam em Repertório + Iconic Riffs):
+   id (chave do progresso; data/teacher-riffs.js aponta para ele), title, artist,
+   artistCredit? (crédito exibido), icon, level (easy / normal / hard), key (tom),
+   bpm (original), practiceBpm (andamento de estudo, 50–70% do original),
+   teacher? (índice do riff no Professor Virtual), howto [html] (itens do "Como tocar"),
+   parts [{label, tab}] (tablaturas em data/tabs.js; a 1ª é o riff principal),
+   tips [{icon, title, html}] — os 4 eixos do Professor de Guitarra.
+   Toda tablatura daqui vira lição do Treino de Agilidade (js/tab-library.js).
    ========================================================================== */
 window.GP_DATA = window.GP_DATA || {};
-window.GP_DATA.riffs = [
+window.GP_DATA.songs = [
   {
     "id": "riff-1",
     "title": "Smoke On The Water",
     "artist": "Deep Purple",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-smoking",
+    "level": "easy",
     "key": "Sol Menor (Gm)",
-    "bpm": 80,
-    "bpmLabel": "80 BPM (Orig: 112)",
+    "bpm": 112,
+    "practiceBpm": 80,
     "teacher": 1,
-    "tab": "riff-smoke-on-the-water",
+    "howto": [
+      "<strong>Power Chords de 4ª (Double Stops):</strong> Toque as cordas D e G simultaneamente com palhetada para baixo.",
+      "<strong>Digitação:</strong> Cordas soltas na casa 0, dedos 1 e 2 na casa 3, e dedos 3 e 4 na casa 5 (com a blue note na casa 6)."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-smoke-on-the-water"
+      },
+      {
+        "label": "Música completa",
+        "tab": "smoke-on-the-water-deep-purple"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -48,16 +62,26 @@ window.GP_DATA.riffs = [
     "id": "riff-2",
     "title": "Seven Nation Army",
     "artist": "The White Stripes",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-flag",
+    "level": "easy",
     "key": "Mi Menor (Em)",
-    "bpm": 90,
-    "bpmLabel": "90 BPM (Orig: 120)",
+    "bpm": 120,
+    "practiceBpm": 90,
     "teacher": 3,
-    "tab": "riff-seven-nation-army",
+    "howto": [
+      "<strong>Dedo único:</strong> Você pode usar apenas o dedo indicador (ou médio) para deslizar pela corda A.",
+      "<strong>Ritmo:</strong> Preste atenção nas pausas. O riff dita o ritmo da marcha militar."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-seven-nation-army"
+      },
+      {
+        "label": "Música completa",
+        "tab": "seven-nation-army-the-white-stripes"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -85,16 +109,26 @@ window.GP_DATA.riffs = [
     "id": "riff-3",
     "title": "Come As You Are",
     "artist": "Nirvana",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-water",
+    "level": "easy",
     "key": "Fá# Menor (F#m) / Afinação D Standard",
-    "bpm": 85,
-    "bpmLabel": "85 BPM (Orig: 120)",
+    "bpm": 120,
+    "practiceBpm": 85,
     "teacher": 2,
-    "tab": "riff-come-as-you-are",
+    "howto": [
+      "<strong>Palhetada:</strong> Use palhetada alternada para mais agilidade, ou toque tudo para baixo focado no peso.",
+      "<strong>Afinação:</strong> Na original a guitarra está afinada um tom abaixo, mas na afinação padrão o treino funciona da mesma forma."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-come-as-you-are"
+      },
+      {
+        "label": "Música completa",
+        "tab": "come-as-you-are-nirvana"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -122,15 +156,25 @@ window.GP_DATA.riffs = [
     "id": "riff-4",
     "title": "(I Can't Get No) Satisfaction",
     "artist": "The Rolling Stones",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-music",
+    "level": "easy",
     "key": "Mi Maior (E)",
-    "bpm": 95,
-    "bpmLabel": "95 BPM (Orig: 136)",
-    "tab": "riff-i-can-t-get-no-satisfaction",
+    "bpm": 136,
+    "practiceBpm": 95,
+    "howto": [
+      "<strong>Simplicidade:</strong> Um dos riffs mais conhecidos, usando apenas uma corda e 3 casas.",
+      "<strong>Articulação:</strong> Repare que as últimas três notas (5-5-4) voltam de forma rápida e picotada."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-i-can-t-get-no-satisfaction"
+      },
+      {
+        "label": "Música completa",
+        "tab": "i-can-t-get-no-satisfaction-the-rolling-stones"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -158,15 +202,25 @@ window.GP_DATA.riffs = [
     "id": "riff-5",
     "title": "Iron Man",
     "artist": "Black Sabbath",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-bolt",
+    "level": "easy",
     "key": "Si Menor (Bm)",
-    "bpm": 64,
-    "bpmLabel": "64 BPM (Orig: 74)",
-    "tab": "riff-iron-man",
+    "bpm": 74,
+    "practiceBpm": 64,
+    "howto": [
+      "<strong>Power Chords:</strong> A música toda é montada sobre Power Chords. Mantenha a fôrma travada na mão esquerda.",
+      "<strong>Slide (/ e \\):</strong> Deslize os dedos para as casas marcadas sem parar de pressionar as cordas, para deixar as notas \"chorarem\"."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-iron-man"
+      },
+      {
+        "label": "Música completa",
+        "tab": "iron-man-black-sabbath"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -194,15 +248,24 @@ window.GP_DATA.riffs = [
     "id": "riff-6",
     "title": "Eye Of The Tiger",
     "artist": "Survivor",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-eye",
+    "level": "easy",
     "key": "Dó Menor (Cm)",
-    "bpm": 85,
-    "bpmLabel": "85 BPM (Orig: 109)",
-    "tab": "riff-eye-of-the-tiger",
+    "bpm": 109,
+    "practiceBpm": 85,
+    "howto": [
+      "<strong>Staccato:</strong> Abafe rapidamente as cordas (tirando a pressão da mão esquerda) logo após tocar os acordes marcados, criando o clássico som \"seco\"."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-eye-of-the-tiger"
+      },
+      {
+        "label": "Com Power Chords",
+        "tab": "eye-of-the-tiger-survivor"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -230,15 +293,25 @@ window.GP_DATA.riffs = [
     "id": "riff-7",
     "title": "Under Pressure",
     "artist": "Queen & David Bowie",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-music",
+    "level": "easy",
     "key": "Ré Maior (D)",
-    "bpm": 90,
-    "bpmLabel": "90 BPM (Orig: 114)",
-    "tab": "riff-under-pressure",
+    "bpm": 114,
+    "practiceBpm": 90,
+    "howto": [
+      "<strong>Precisão Rítmica:</strong> Riff clássico na corda D e corda A, excelente para treinar a precisão métrica de colcheias e semicolcheias.",
+      "<strong>Palhetada:</strong> Mantenha downstrokes regulares e finalize a frase na corda A solta com firmeza."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-under-pressure"
+      },
+      {
+        "label": "Música completa",
+        "tab": "under-pressure-queen-david-bowie"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -266,15 +339,25 @@ window.GP_DATA.riffs = [
     "id": "riff-8",
     "title": "American Jesus",
     "artist": "Bad Religion",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-cross",
+    "level": "easy",
     "key": "Lá Menor (Am / A5)",
-    "bpm": 95,
-    "bpmLabel": "95 BPM (Orig: 135)",
-    "tab": "riff-american-jesus",
+    "bpm": 135,
+    "practiceBpm": 95,
+    "howto": [
+      "<strong>Punk Rock Melódico:</strong> Riff em power chords fundamentais (A5, F5, C5, G5) com introdução melódica direta.",
+      "<strong>Pegada:</strong> Ataque descendente consistente e movimentação econômica da mão esquerda."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-american-jesus"
+      },
+      {
+        "label": "Música completa",
+        "tab": "american-jesus-bad-religion"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -302,15 +385,25 @@ window.GP_DATA.riffs = [
     "id": "riff-9",
     "title": "Molly's Lips",
     "artist": "Nirvana",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-face-smile",
+    "level": "easy",
     "key": "Sol Maior (G) / Dó Maior (C)",
-    "bpm": 110,
-    "bpmLabel": "110 BPM (Orig: 160)",
-    "tab": "riff-molly-s-lips",
+    "bpm": 160,
+    "practiceBpm": 110,
+    "howto": [
+      "<strong>Padrão de Ritmo:</strong> Palhetada solta e rápida (↓ ↓ ↑ ↓ ↑ ↓ ↑).",
+      "<strong>Power Chords:</strong> Apenas dois acordes (G5 e C5). O `0` significa que a corda D e G ficam soltas soando junto com as notas pressionadas para dar o som característico sujo do Grunge."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-molly-s-lips"
+      },
+      {
+        "label": "Música completa",
+        "tab": "molly-s-lips-nirvana"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -338,15 +431,29 @@ window.GP_DATA.riffs = [
     "id": "riff-10",
     "title": "Boys Don't Cry",
     "artist": "The Cure",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-fire-flame-curved",
+    "level": "easy",
     "key": "Lá Maior (A)",
-    "bpm": 110,
-    "bpmLabel": "110 BPM (Orig: 168)",
-    "tab": "riff-boys-don-t-cry",
+    "bpm": 168,
+    "practiceBpm": 110,
+    "howto": [
+      "<strong>Palhetada:</strong> Alterne o movimento (baixo/cima) para ganhar velocidade.",
+      "<strong>Digitação:</strong> Deixe as cordas soarem livremente (arpejo) posicionando os dedos como se estivesse montando um acorde de A maior."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-boys-don-t-cry"
+      },
+      {
+        "label": "Parte 1",
+        "tab": "boys-don-t-cry-the-cure"
+      },
+      {
+        "label": "Parte 2",
+        "tab": "boys-don-t-cry-the-cure-2"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -374,15 +481,25 @@ window.GP_DATA.riffs = [
     "id": "riff-11",
     "title": "Sunshine Of Your Love",
     "artist": "Cream",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-sun",
+    "level": "easy",
     "key": "Ré Menor Blues",
-    "bpm": 85,
-    "bpmLabel": "85 BPM (Orig: 115)",
-    "tab": "riff-sunshine-of-your-love",
+    "bpm": 115,
+    "practiceBpm": 85,
+    "howto": [
+      "<strong>Groove:</strong> Use a escala pentatônica de Blues. Muito vibrato no final.",
+      "<strong>Tempo:</strong> Foco no tempo exato de cada descida cromática."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-sunshine-of-your-love"
+      },
+      {
+        "label": "Música completa",
+        "tab": "sunshine-of-your-love-cream"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -410,15 +527,29 @@ window.GP_DATA.riffs = [
     "id": "riff-12",
     "title": "Oh, Pretty Woman",
     "artist": "Roy Orbison",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-glasses",
+    "level": "easy",
     "key": "Mi Maior (E)",
-    "bpm": 90,
-    "bpmLabel": "90 BPM (Orig: 130)",
-    "tab": "riff-oh-pretty-woman",
+    "bpm": 130,
+    "practiceBpm": 90,
+    "howto": [
+      "<strong>Salto de Cordas:</strong> Um ótimo treino para palhetar individualmente as cordas mais graves passando da corda E para A e D.",
+      "<strong>Sincronia:</strong> Mantenha a batida cravada com o bumbo da bateria para dar o swing da música."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-oh-pretty-woman"
+      },
+      {
+        "label": "Intro - Riff 1 (Tocar 2 vezes)",
+        "tab": "oh-pretty-woman-roy-orbison"
+      },
+      {
+        "label": "Intro - Riff 2 (Tocar 4 vezes)",
+        "tab": "oh-pretty-woman-roy-orbison-2"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -446,15 +577,25 @@ window.GP_DATA.riffs = [
     "id": "riff-13",
     "title": "Numb",
     "artist": "Linkin Park",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-headphones",
+    "level": "easy",
     "key": "Fá# Menor (F#m)",
-    "bpm": 85,
-    "bpmLabel": "85 BPM (Orig: 110)",
-    "tab": "riff-numb",
+    "bpm": 110,
+    "practiceBpm": 85,
+    "howto": [
+      "<strong>Intro:</strong> Fique atento aos saltos de corda (da corda B para a e). Use a ponta dos dedos para não esbarrar nas cordas de baixo.",
+      "<strong>Power Chords (Refrão):</strong> Posicione o dedo 1 na nota grave e o dedo 3 (ou pestana do 3) nas cordas mais agudas."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-numb"
+      },
+      {
+        "label": "Introdução / Melodia SamplerRepetir 2x. Na segunda repetição, entra uma guitarra fazendo os acordes do refrão.",
+        "tab": "numb-linkin-park"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -482,15 +623,25 @@ window.GP_DATA.riffs = [
     "id": "riff-14",
     "title": "Breaking The Law",
     "artist": "Judas Priest",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-handcuffs",
+    "level": "easy",
     "key": "Lá Menor (Am)",
-    "bpm": 95,
-    "bpmLabel": "95 BPM (Orig: 136)",
-    "tab": "riff-breaking-the-law",
+    "bpm": 136,
+    "practiceBpm": 95,
+    "howto": [
+      "<strong>Digitação:</strong> Tocado na corda A (Lá) solta e casas 2 e 3, com resolução na corda E (Mi).",
+      "<strong>Articulação:</strong> Palhetada alternada estrita para manter o andamento constante de 95 BPM."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-breaking-the-law"
+      },
+      {
+        "label": "Música completa",
+        "tab": "breaking-the-law-judas-priest"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -518,15 +669,25 @@ window.GP_DATA.riffs = [
     "id": "riff-15",
     "title": "Back In Black",
     "artist": "AC/DC",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Médio (Intermediário)"
-    },
+    "icon": "fa-solid fa-bell",
+    "level": "normal",
     "key": "Mi Maior (E)",
-    "bpm": 75,
-    "bpmLabel": "75 BPM (Orig: 90)",
-    "tab": "riff-back-in-black",
+    "bpm": 90,
+    "practiceBpm": 75,
+    "howto": [
+      "<strong>Power Chords e Abafamento:</strong> Toque E, D, A. Pare o som imediatamente após cada acorde com a mão.",
+      "<strong>Pestana:</strong> No lick final, use pequenos bends nas notas."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-back-in-black"
+      },
+      {
+        "label": "Música completa",
+        "tab": "back-in-black-ac-dc"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -554,15 +715,25 @@ window.GP_DATA.riffs = [
     "id": "riff-16",
     "title": "Sweet Child O' Mine",
     "artist": "Guns N' Roses",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Médio (Intermediário)"
-    },
+    "icon": "fa-solid fa-gun",
+    "level": "normal",
     "key": "Ré Maior (Afinação 1/2 tom abaixo)",
-    "bpm": 85,
-    "bpmLabel": "85 BPM (Orig: 125)",
-    "tab": "riff-sweet-child-o-mine",
+    "bpm": 125,
+    "practiceBpm": 85,
+    "howto": [
+      "<strong>Pulo de Cordas:</strong> Arpejo célebre de Slash exigindo coordenação precisa entre as cordas D, G e B.",
+      "<strong>Dedo Âncora:</strong> Mantenha os dedos da mão esquerda estáveis na casa 12 a 15."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-sweet-child-o-mine"
+      },
+      {
+        "label": "Música completa",
+        "tab": "sweet-child-o-mine-guns-n-roses"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -590,15 +761,25 @@ window.GP_DATA.riffs = [
     "id": "riff-17",
     "title": "Enter Sandman",
     "artist": "Metallica",
-    "difficulty": "hard",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Médio (Intermediário)"
-    },
+    "icon": "fa-solid fa-skull",
+    "level": "hard",
     "key": "Mi Menor (Em)",
-    "bpm": 90,
-    "bpmLabel": "90 BPM (Orig: 123)",
-    "tab": "riff-enter-sandman",
+    "bpm": 123,
+    "practiceBpm": 90,
+    "howto": [
+      "<strong>Intro Clean:</strong> Deixe as cordas soarem (ring out) dedilhando com a palheta.",
+      "<strong>Main Riff (Distorção):</strong> Palhetada rápida usando slide (/) para agressividade."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-enter-sandman"
+      },
+      {
+        "label": "Música completa",
+        "tab": "enter-sandman-metallica"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -626,15 +807,25 @@ window.GP_DATA.riffs = [
     "id": "riff-18",
     "title": "Crazy Train",
     "artist": "Ozzy Osbourne (Randy Rhoads)",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Médio (Intermediário)"
-    },
+    "icon": "fa-solid fa-train",
+    "level": "normal",
     "key": "Fá# Menor (F#m)",
-    "bpm": 95,
-    "bpmLabel": "95 BPM (Orig: 138)",
-    "tab": "riff-crazy-train",
+    "bpm": 138,
+    "practiceBpm": 95,
+    "howto": [
+      "<strong>Pedal Note:</strong> Toque a nota Fá# (corda E casa 2) de forma contínua enquanto desenha a melodia na corda A.",
+      "<strong>Palhetada:</strong> Movimento alternado rigoroso com leve palm muting."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-crazy-train"
+      },
+      {
+        "label": "Música completa",
+        "tab": "crazy-train-ozzy-osbourne"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -662,15 +853,26 @@ window.GP_DATA.riffs = [
     "id": "riff-19",
     "title": "Do I Wanna Know?",
     "artist": "Arctic Monkeys",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Médio (Intermediário)"
-    },
+    "icon": "fa-solid fa-water",
+    "level": "normal",
     "key": "Sol Menor (Gm)",
-    "bpm": 70,
-    "bpmLabel": "70 BPM (Orig: 85)",
-    "tab": "riff-do-i-wanna-know",
+    "bpm": 85,
+    "practiceBpm": 70,
+    "howto": [
+      "<strong>h</strong> = Hammer-on (toque a primeira casa e \"martele\" o dedo na segunda sem palhetar de novo).",
+      "<strong>/</strong> = Slide (deslize o dedo da primeira casa até a segunda).",
+      "<strong>~</strong> = Vibrato (trema levemente o dedo na corda para dar expressividade à nota)."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-do-i-wanna-know"
+      },
+      {
+        "label": "Música completa",
+        "tab": "do-i-wanna-know-arctic-monkeys"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -698,15 +900,29 @@ window.GP_DATA.riffs = [
     "id": "riff-20",
     "title": "Beat It",
     "artist": "Michael Jackson (Eddie Van Halen)",
-    "difficulty": "hard",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Médio (Intermediário)"
-    },
+    "icon": "fa-solid fa-crown",
+    "level": "hard",
     "key": "Mi Menor (Afinação 1/2 tom abaixo)",
-    "bpm": 95,
-    "bpmLabel": "95 BPM (Orig: 138)",
-    "tab": "riff-beat-it",
+    "bpm": 138,
+    "practiceBpm": 95,
+    "howto": [
+      "<strong>Groove:</strong> Riff marcante gravado pelo Steve Lukather (Toto). Toque as notas graves com firmeza.",
+      "<strong>Ligados:</strong> Preste atenção na transição em hammer-on (2h4) para dar o efeito correto à melodia."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-beat-it"
+      },
+      {
+        "label": "Parte 1 de 2",
+        "tab": "beat-it-michael-jackson"
+      },
+      {
+        "label": "Parte 2 de 2",
+        "tab": "beat-it-michael-jackson-2"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -734,15 +950,25 @@ window.GP_DATA.riffs = [
     "id": "riff-21",
     "title": "Day Tripper",
     "artist": "The Beatles",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Médio (Intermediário)"
-    },
+    "icon": "fa-solid fa-car",
+    "level": "normal",
     "key": "Mi Maior (Blues em E)",
-    "bpm": 100,
-    "bpmLabel": "100 BPM (Orig: 138)",
-    "tab": "riff-day-tripper",
+    "bpm": 138,
+    "practiceBpm": 100,
+    "howto": [
+      "<strong>Fluidez:</strong> Riff longo e melódico misturando várias cordas.",
+      "<strong>Alternada:</strong> Use palhetada para baixo e para cima."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-day-tripper"
+      },
+      {
+        "label": "Música completa",
+        "tab": "day-tripper-the-beatles"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -770,15 +996,25 @@ window.GP_DATA.riffs = [
     "id": "riff-22",
     "title": "When I Come Around",
     "artist": "Green Day",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Médio (Intermediário)"
-    },
+    "icon": "fa-solid fa-rotate-right",
+    "level": "normal",
     "key": "Sol Maior (Afinação 1/2 tom abaixo)",
-    "bpm": 80,
-    "bpmLabel": "80 BPM (Orig: 98)",
-    "tab": "riff-when-i-come-around",
+    "bpm": 98,
+    "practiceBpm": 80,
+    "howto": [
+      "<strong>Cadência Pop Punk:</strong> Sequência clássica G5 - D5 - Em5 - C5 com transições ágeis.",
+      "<strong>Palhetada &amp; Palm Muting:</strong> Toques descendentes com acentos rítmicos marcantes."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-when-i-come-around"
+      },
+      {
+        "label": "Música completa",
+        "tab": "when-i-come-around-green-day"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -806,15 +1042,25 @@ window.GP_DATA.riffs = [
     "id": "riff-23",
     "title": "Self Esteem",
     "artist": "The Offspring",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Médio (Intermediário)"
-    },
+    "icon": "fa-solid fa-heart-pulse",
+    "level": "normal",
     "key": "Lá Menor (Am)",
-    "bpm": 85,
-    "bpmLabel": "85 BPM (Orig: 104)",
-    "tab": "riff-self-esteem",
+    "bpm": 104,
+    "practiceBpm": 85,
+    "howto": [
+      "<strong>Síncope:</strong> Riff icônico de introdução alternando cordas soltas com batidas em power chords A5, F5, C5, G5.",
+      "<strong>Pressão:</strong> Ataque forte de palheta com abafamento preciso nas pausas."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-self-esteem"
+      },
+      {
+        "label": "Música completa",
+        "tab": "self-esteem-the-offspring"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -842,15 +1088,24 @@ window.GP_DATA.riffs = [
     "id": "riff-24",
     "title": "Rock You Like A Hurricane",
     "artist": "Scorpions",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Médio (Intermediário)"
-    },
+    "icon": "fa-solid fa-hurricane",
+    "level": "normal",
     "key": "Mi Menor (Em)",
-    "bpm": 95,
-    "bpmLabel": "95 BPM (Orig: 126)",
-    "tab": "riff-rock-you-like-a-hurricane",
+    "bpm": 126,
+    "practiceBpm": 95,
+    "howto": [
+      "<strong>Slide:</strong> Use o slide (\\) da casa 7 como recurso para mover a mão esquerda suavemente para a casa 3."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-rock-you-like-a-hurricane"
+      },
+      {
+        "label": "Música completa",
+        "tab": "rock-you-like-a-hurricane-the-scorpions"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -878,15 +1133,25 @@ window.GP_DATA.riffs = [
     "id": "riff-25",
     "title": "For Whom The Bell Tolls",
     "artist": "Metallica",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Médio (Intermediário)"
-    },
+    "icon": "fa-solid fa-skull-crossbones",
+    "level": "normal",
     "key": "Mi Menor (Em)",
-    "bpm": 90,
-    "bpmLabel": "90 BPM (Orig: 118)",
-    "tab": "riff-for-whom-the-bell-tolls",
+    "bpm": 118,
+    "practiceBpm": 90,
+    "howto": [
+      "<strong>Digitação Cromática:</strong> Comece com o dedo 4 (mindinho) na casa 7, dedo 3 na 6, dedo 2 na 5 e dedo 1 na 4.",
+      "<strong>Sincronia:</strong> Pratique lentamente para sincronizar a palhetada exata com o momento que o dedo aperta a corda."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-for-whom-the-bell-tolls"
+      },
+      {
+        "label": "Música completa",
+        "tab": "for-whom-the-bell-tolls-metallica"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -914,15 +1179,25 @@ window.GP_DATA.riffs = [
     "id": "riff-26",
     "title": "Cocaine",
     "artist": "Eric Clapton",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Médio (Intermediário)"
-    },
+    "icon": "fa-solid fa-snowflake",
+    "level": "normal",
     "key": "Mi Maior (E)",
-    "bpm": 85,
-    "bpmLabel": "85 BPM (Orig: 108)",
-    "tab": "riff-cocaine",
+    "bpm": 108,
+    "practiceBpm": 85,
+    "howto": [
+      "<strong>Power Chords de 4ª:</strong> Toque os intervalos de duas notas nas cordas D e G.",
+      "<strong>Swing:</strong> Cuidado com o tempo exato das duas notas rápidas (7-7)."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-cocaine"
+      },
+      {
+        "label": "Música completa",
+        "tab": "cocaine-eric-clapton"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -950,15 +1225,29 @@ window.GP_DATA.riffs = [
     "id": "riff-27",
     "title": "Otherside",
     "artist": "Red Hot Chili Peppers (John Frusciante)",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Médio (Intermediário)"
-    },
+    "icon": "fa-solid fa-pepper-hot",
+    "level": "normal",
     "key": "Lá Menor (Am)",
-    "bpm": 90,
-    "bpmLabel": "90 BPM (Orig: 123)",
-    "tab": "riff-otherside",
+    "bpm": 123,
+    "practiceBpm": 90,
+    "howto": [
+      "<strong>Deslocamento no Braço:</strong> O riff é tocado mais acima no braço (cordas A e D), exigindo destreza para mudar rápido da casa 7 para a 14.",
+      "<strong>Palhetada:</strong> Treine a palhetada alternada rápida nas notas repetidas."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-otherside"
+      },
+      {
+        "label": "Parte 1 de 3",
+        "tab": "otherside-red-hot-chili-peppers"
+      },
+      {
+        "label": "Parte 3 de 3",
+        "tab": "otherside-red-hot-chili-peppers-2"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -987,15 +1276,30 @@ window.GP_DATA.riffs = [
     "title": "Wicked Game",
     "artist": "Chris Isaak",
     "icon": "fa-solid fa-moon",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Nível Médio (Intermediário)"
-    },
+    "level": "normal",
     "key": "Si Menor (Bm • Bm - A - E)",
     "bpm": 112,
-    "bpmLabel": "112 BPM",
-    "tab": "riff-wicked-game",
+    "practiceBpm": 80,
+    "howto": [
+      "<strong>Harmonia de Base:</strong> Toda a atmosfera é criada sobre a progressão clássica de acordes <strong>Bm - A - E</strong>.",
+      "<strong>Bends (b):</strong> Nas notas <code>4b</code> (corda Sol) e <code>6b</code> (corda Si), aplique bends sutis de meio tom com vibrato expressivo e sustain, deixando as notas cantarem com reverb/delay.",
+      "<strong>Slides (s):</strong> O <code>7-s-0</code> desce da casa 7 liberando a corda Si solta. Na Parte 2, o slide <code>1-2-2s4</code> na corda Sol conecta a melodia com fluidez.",
+      "<strong>Dedilhado &amp; Saltos:</strong> Na Parte 2, atenção ao salto de corda da corda Ré (casa 4) direto para a corda mizinha aguda (casa 2)."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-wicked-game"
+      },
+      {
+        "label": "Intro - Parte 1 (00:00 - 00:17) • Harmonia: Bm • A • E",
+        "tab": "wicked-game-chris-isaak"
+      },
+      {
+        "label": "Parte 2 (00:18 - 00:34) (2x)",
+        "tab": "wicked-game-chris-isaak-2"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -1024,16 +1328,43 @@ window.GP_DATA.riffs = [
     "title": "Behind Blue Eyes",
     "artist": "Limp Bizkit",
     "icon": "fa-solid fa-eye",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Nível Médio (Intermediário)"
-    },
+    "level": "normal",
     "key": "Mi Menor (Em • G6 - Dsus2 - Cadd9 - Asus2)",
     "bpm": 65,
-    "bpmLabel": "65 BPM",
+    "practiceBpm": 50,
     "teacher": 0,
-    "tab": "riff-behind-blue-eyes",
+    "howto": [
+      "<strong>Dedilhado &amp; Arpejo (Mão Direita):</strong> O <strong>Polegar (P)</strong> toca o baixo tônica de cada acorde (6ª corda no <code>Em</code> e <code>G6</code>; 4ª corda no <code>Dsus2</code>; 5ª corda no <code>Cadd9</code> e <code>Asus2</code>). Os dedos <strong>Indicador (I)</strong>, <strong>Médio (M)</strong> e <strong>Anelar (A)</strong> arpejam as cordas Sol, Si e Mizinha. Deixe todas as notas soarem juntas (<em>let ring</em>), como se fosse um piano.",
+      "<strong>Montagem dos Acordes Abertos (Mão Esquerda):</strong>",
+      "<strong>Em:</strong> Dedos 1 e 2 na casa 2 das cordas A e D. O início tem um rolamento descendente suave (0-2-2-0) antes do arpejo.",
+      "<strong>G6:</strong> Dedo 2 na 6ª corda (casa 3) e Dedo 1 na 5ª corda (casa 2), mantendo a 1ª corda solta (a nota Mi é a 6ª que dá a cor melancólica).",
+      "<strong>Dsus2:</strong> Fôrma clássica de Ré Maior, mas <em>sem</em> o dedo médio na 1ª corda (deixe a mizinha solta soar).",
+      "<strong>Cadd9:</strong> Dedo 3 na 5ª corda (casa 3), Dedo 2 na 4ª corda (casa 2) e trave o <strong>Dedo 4 (mindinho) na 2ª corda (casa 3)</strong> com mizinha solta.",
+      "<strong>Transição A / Asus4 \\ A:</strong> No final do Verso 1, passe do dedilhado para batidas rítmicas rápidas no Lá Maior. Use o mindinho na casa 3 da corda Si para formar o <code>Asus4</code> e retire-o para voltar ao <code>A</code>.",
+      "<strong>Andamento &amp; Metrônomo:</strong> Gravada em aprox. <strong>65 BPM</strong>. Inicie os treinos em 50 BPM para sincronizar perfeitamente as trocas de baixos entre a 6ª, 4ª e 5ª cordas."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-behind-blue-eyes"
+      },
+      {
+        "label": "Intro",
+        "tab": "behind-blue-eyes-limp-bizkit"
+      },
+      {
+        "label": "Verse 1 (x2)",
+        "tab": "behind-blue-eyes-limp-bizkit-2"
+      },
+      {
+        "label": "Chorus / Refrão • Acordes Abertos & Batida (4/4)",
+        "tab": "behind-blue-eyes-limp-bizkit-3"
+      },
+      {
+        "label": "Bridge / Ponte • Crescendo (\"When my fist clenches...\")",
+        "tab": "behind-blue-eyes-limp-bizkit-4"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand-pointer",
@@ -1053,7 +1384,7 @@ window.GP_DATA.riffs = [
       {
         "icon": "fa-solid fa-clock",
         "title": "Prática com Metrônomo",
-        "html": "Andamento original de 65 BPM. Clique na tag para carregar 65 BPM no metrônomo interativo ou inicie a 50 BPM para dominar a alternância dos baixos."
+        "html": "Andamento original de 65 BPM. Comece a 50 BPM (botão do passo 2) para dominar a alternância dos baixos e só depois suba para 65 BPM."
       }
     ]
   },
@@ -1061,15 +1392,24 @@ window.GP_DATA.riffs = [
     "id": "riff-30",
     "title": "Sinfonia Nº9 (Ode à Alegria)",
     "artist": "Beethoven",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-music",
+    "level": "easy",
     "key": "Dó Maior (C)",
-    "bpm": 85,
-    "bpmLabel": "85 BPM (Orig: 120)",
-    "tab": "riff-sinfonia-no9-ode-a-alegria",
+    "bpm": 120,
+    "practiceBpm": 85,
+    "howto": [
+      "<strong>Melodia Clássica:</strong> Excelente exercício para treinar a leitura de melodia e digitação otimizada nas cordas D e A no tom de Dó Maior."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-sinfonia-no9-ode-a-alegria"
+      },
+      {
+        "label": "Parte 3 e 4",
+        "tab": "sinfonia-no9-ode-a-alegria-beethoven-2"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand",
@@ -1098,15 +1438,21 @@ window.GP_DATA.riffs = [
     "title": "Tempo Perdido",
     "artist": "Legião Urbana",
     "artistCredit": "Legião Urbana (Dado Villa-Lobos)",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-clock",
+    "level": "easy",
     "key": "Dó Maior / Mi Menor",
-    "bpm": 85,
-    "bpmLabel": "85 BPM (Orig: 125)",
-    "tab": "riff-tempo-perdido",
+    "bpm": 125,
+    "practiceBpm": 85,
+    "howto": [
+      "<strong>Dedilhado:</strong> Deixe as notas soarem juntas (Arpejo).",
+      "<strong>Fluidez:</strong> Treine lentamente a transição entre os acordes de C, Am, Bm e Em."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-tempo-perdido"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand",
@@ -1135,15 +1481,25 @@ window.GP_DATA.riffs = [
     "title": "Falling Away From Me",
     "artist": "Korn",
     "artistCredit": "Korn (Munky & Head)",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Intermediário"
-    },
+    "icon": "fa-solid fa-ghost",
+    "level": "normal",
     "key": "Ré Menor (Afinação Baixa A-D-G-C-F-A-D)",
-    "bpm": 90,
-    "bpmLabel": "90 BPM (Orig: 102)",
-    "tab": "riff-falling-away-from-me",
+    "bpm": 102,
+    "practiceBpm": 90,
+    "howto": [
+      "<strong>Nu Metal Clássico:</strong> A banda originalmente usa guitarra de 7 cordas afinada em Lá (A D G C F A D), mas como essa melodia sinistra é tocada nas cordas mais agudas, você pode praticar as digitações exatas na afinação padrão.",
+      "<strong>Timbre e Precisão:</strong> Deixe o som limpo com um toque de Chorus e foque na precisão do dedilhado nas casas 14, 15 e 17."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-falling-away-from-me"
+      },
+      {
+        "label": "Intro",
+        "tab": "falling-away-from-me-korn"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand",
@@ -1172,15 +1528,29 @@ window.GP_DATA.riffs = [
     "title": "Let It Happen (Solo)",
     "artist": "Tame Impala",
     "artistCredit": "Tame Impala (Kevin Parker)",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Intermediário"
-    },
+    "icon": "fa-solid fa-guitar",
+    "level": "normal",
     "key": "Fá Menor (Fm)",
-    "bpm": 100,
-    "bpmLabel": "100 BPM (Orig: 125)",
-    "tab": "riff-let-it-happen-solo",
+    "bpm": 125,
+    "practiceBpm": 100,
+    "howto": [
+      "<strong>Melodia:</strong> Solo marcante na região mais aguda do braço (casas 8 a 12).",
+      "<strong>Sincronia:</strong> Atenção à palhetada alternada rápida nas notas agrupadas (10-12-10-9)."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-let-it-happen-solo"
+      },
+      {
+        "label": "Parte 1",
+        "tab": "let-it-happen-solo-tame-impala"
+      },
+      {
+        "label": "Parte 2",
+        "tab": "let-it-happen-solo-tame-impala-2"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand",
@@ -1209,15 +1579,29 @@ window.GP_DATA.riffs = [
     "title": "Black No. 1",
     "artist": "Type O Negative",
     "artistCredit": "Type O Negative (Peter Steele & Kenny Hickey)",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Intermediário"
-    },
+    "icon": "fa-solid fa-moon",
+    "level": "normal",
     "key": "Si Menor (Afinação B Standard)",
-    "bpm": 80,
-    "bpmLabel": "80 BPM (Orig: 95)",
-    "tab": "riff-black-no-1",
+    "bpm": 95,
+    "practiceBpm": 80,
+    "howto": [
+      "<strong>Sustentação e Afinação:</strong> Mantenha o ritmo bem arrastado característico do estilo Doom Metal.",
+      "<strong>Power Chords e Saltos:</strong> Pratique as rápidas trocas e o slide mais esticado na corda grave (casa 7 para a 10)."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-black-no-1"
+      },
+      {
+        "label": "Riff 2 (Tocar 3 vezes)",
+        "tab": "black-no-1-type-o-negative-2"
+      },
+      {
+        "label": "Riff 3 (Tocar 3 vezes)",
+        "tab": "black-no-1-type-o-negative-3"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand",
@@ -1246,15 +1630,21 @@ window.GP_DATA.riffs = [
     "title": "Black Dog",
     "artist": "Led Zeppelin",
     "artistCredit": "Led Zeppelin (Jimmy Page)",
-    "difficulty": "hard",
-    "badge": {
-      "cls": "badge hard",
-      "text": "🔴 Difícil (Avançado)"
-    },
+    "icon": "fa-solid fa-dog",
+    "level": "hard",
     "key": "Lá Blues (A Pentatônica)",
-    "bpm": 85,
-    "bpmLabel": "85 BPM (Orig: 112)",
-    "tab": "riff-black-dog",
+    "bpm": 112,
+    "practiceBpm": 85,
+    "howto": [
+      "<strong>Groove e Técnicas:</strong> Padrão complexo usando Bend (b), Hammer-On (h) e Pull-Off (p). Utilize os dedos 1 e 3 na maior parte do tempo.",
+      "<strong>Bends Rápidos:</strong> Nas notas com Bend (5b), dê uma pequena puxada para baixo com o dedo 1 para \"desafinar\" levemente a nota antes de seguir."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-black-dog"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand",
@@ -1283,16 +1673,22 @@ window.GP_DATA.riffs = [
     "title": "Smells Like Teen Spirit",
     "artist": "Nirvana",
     "artistCredit": "Nirvana (Kurt Cobain)",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-burst",
+    "level": "easy",
     "key": "Fá Menor (Fm)",
     "bpm": 116,
-    "bpmLabel": "116 BPM (Estudo: 75)",
+    "practiceBpm": 75,
     "teacher": 4,
-    "tab": "riff-smells-like-teen-spirit",
+    "howto": [
+      "<strong>Hino do Grunge:</strong> Sequência clássica de 4 power chords: F5 → Bb5 → Ab5 → Db5.",
+      "<strong>Batidas Abafadas (Scratches):</strong> Entre as trocas de acordes, solte levemente a pressão dos dedos sem tirá-los das cordas e dê 4 toques rítmicos abafados (X-X-X-X)."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-smells-like-teen-spirit"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand",
@@ -1321,16 +1717,22 @@ window.GP_DATA.riffs = [
     "title": "In The End",
     "artist": "Linkin Park",
     "artistCredit": "Linkin Park (Brad Delson & Mike Shinoda)",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-clock-rotate-left",
+    "level": "easy",
     "key": "Mi Menor (Em)",
     "bpm": 105,
-    "bpmLabel": "105 BPM (Estudo: 70)",
+    "practiceBpm": 70,
     "teacher": 5,
-    "tab": "riff-in-the-end",
+    "howto": [
+      "<strong>Melodia Hipnótica:</strong> Adaptação para guitarra da melodia clássica de piano de Mike Shinoda.",
+      "<strong>Let Ring:</strong> Deixe as notas fluírem sem interrupção. Use os dedos 1, 3 e 4 nas cordas G, B e e."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-in-the-end"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand",
@@ -1359,15 +1761,21 @@ window.GP_DATA.riffs = [
     "title": "Killing In The Name",
     "artist": "Rage Against The Machine",
     "artistCredit": "Rage Against The Machine (Tom Morello)",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-bullhorn",
+    "level": "easy",
     "key": "Ré Menor (Afinação Drop D)",
     "bpm": 89,
-    "bpmLabel": "89 BPM (Estudo: 60)",
-    "tab": "riff-killing-in-the-name",
+    "practiceBpm": 60,
+    "howto": [
+      "<strong>Afinação Drop D (D-A-D-G-B-E):</strong> Abaixe a 6ª corda (E) um tom para D.",
+      "<strong>Groove e Palm Muting:</strong> Toque a 6ª corda solta com abafamento pesado e execute as notas 3-4 e 2-3-2 com ataque percussivo."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-killing-in-the-name"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand",
@@ -1396,15 +1804,21 @@ window.GP_DATA.riffs = [
     "title": "Aerials",
     "artist": "System of a Down",
     "artistCredit": "System of a Down (Daron Malakian)",
-    "difficulty": "easy",
-    "badge": {
-      "cls": "badge easy",
-      "text": "🟢 Fácil (Iniciante)"
-    },
+    "icon": "fa-solid fa-wind",
+    "level": "easy",
     "key": "Dó Menor / Ré Menor (Drop D / Drop C)",
     "bpm": 85,
-    "bpmLabel": "85 BPM (Estudo: 60)",
-    "tab": "riff-aerials",
+    "practiceBpm": 60,
+    "howto": [
+      "<strong>Arpejo Atmosférico:</strong> Tocado em afinação Drop D (ou Drop C original da banda).",
+      "<strong>Dedilhado Suave:</strong> As notas fluem nas cordas D e G enquanto a corda grave ressoa solta."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-aerials"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand",
@@ -1433,15 +1847,25 @@ window.GP_DATA.riffs = [
     "title": "Paranoid",
     "artist": "Black Sabbath",
     "artistCredit": "Black Sabbath (Tony Iommi)",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Intermediário"
-    },
+    "icon": "fa-solid fa-skull",
+    "level": "normal",
     "key": "Mi Menor (Em Pentatônica)",
     "bpm": 160,
-    "bpmLabel": "160 BPM (Estudo: 95)",
-    "tab": "riff-paranoid",
+    "practiceBpm": 95,
+    "howto": [
+      "<strong>O Clássico dos Riffs de Metal:</strong> O riff de introdução usa a escala pentatônica de Mi menor na casa 12.",
+      "<strong>Hammer-On Rápido:</strong> Faça o hammer-on da casa 12 para a 14 com os dedos 1 e 3 sem palhetar a segunda nota, mantendo a pegada firme."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-paranoid"
+      },
+      {
+        "label": "Música completa",
+        "tab": "paranoid-black-sabbath"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand",
@@ -1470,15 +1894,21 @@ window.GP_DATA.riffs = [
     "title": "My Own Summer (Shove It)",
     "artist": "Deftones",
     "artistCredit": "Deftones (Stephen Carpenter)",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Intermediário"
-    },
+    "icon": "fa-solid fa-sun",
+    "level": "normal",
     "key": "Dó# Menor / Ré Menor (Drop D / Drop C#)",
     "bpm": 74,
-    "bpmLabel": "74 BPM (Estudo: 50)",
-    "tab": "riff-my-own-summer-shove-it",
+    "practiceBpm": 50,
+    "howto": [
+      "<strong>Riff Pesado de Nu Metal:</strong> Tocado em Drop D (ou Drop C# original).",
+      "<strong>Slides e Pausas:</strong> Salte da 6ª corda solta para as casas 11 e 12, fazendo o slide descendente 11\\8 e 8\\7 com precisão rítmica."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-my-own-summer-shove-it"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand",
@@ -1507,15 +1937,21 @@ window.GP_DATA.riffs = [
     "title": "Symphony of Destruction",
     "artist": "Megadeth",
     "artistCredit": "Megadeth (Dave Mustaine & Marty Friedman)",
-    "difficulty": "medium",
-    "badge": {
-      "cls": "badge normal",
-      "text": "🟡 Intermediário"
-    },
+    "icon": "fa-solid fa-radiation",
+    "level": "normal",
     "key": "Mi Menor (Em)",
     "bpm": 140,
-    "bpmLabel": "140 BPM (Estudo: 85)",
-    "tab": "riff-symphony-of-destruction",
+    "practiceBpm": 85,
+    "howto": [
+      "<strong>Palm Muting de Thrash Metal:</strong> O ataque percussivo e constante na 6ª corda solta dá o peso e a pulsação do riff.",
+      "<strong>Pull-Off Rápido:</strong> Puxe da casa 1 para a corda solta (1p0) e na 5ª corda da casa 3 para a 2 (3p2) com agilidade."
+    ],
+    "parts": [
+      {
+        "label": "Riff principal",
+        "tab": "riff-symphony-of-destruction"
+      }
+    ],
     "tips": [
       {
         "icon": "fa-solid fa-hand",

@@ -21,9 +21,9 @@ Este documento define as regras de estilo, design, didática e o **Sistema do Pr
 
 ## 2. Estrutura e Navegação (HTML/JS)
 - **Single Page Application (SPA):** Evite recarregamentos de página. O fluxo principal é gerenciado via Javascript com sistemas de abas:
-  - Navegação global: `showTab('cronograma')`, `showTab('exercicios')`, `showTab('repertorio')`, `showTab('iconic-riffs')`, `showTab('jornada')` (aulas guiadas + Treino de Agilidade), `showTab('guitar-teacher')`, `showTab('treinador')` (Laboratório de Acordes).
+  - Navegação global: `showTab('cronograma')`, `showTab('exercicios')`, `showTab('musicas')` (antigos Repertório e Iconic Riffs; os nomes antigos redirecionam), `showTab('jornada')` (aulas guiadas + Treino de Agilidade), `showTab('guitar-teacher')`, `showTab('treinador')` (Laboratório de Acordes).
   - Sub-abas de cronograma: `showCrono('1')`, `showCrono('2')`, etc.
-  - Sub-abas de repertório: `showRep('easy')`, `showRep('normal')`, `showRep('hard')`.
+  - Músicas: `GPSongs.open('riff-N')` abre a tela de estudo de uma música; ações `songsOpen`, `songsFilter`, `songsTrain`, `songsMetro`, `songsSetStatus`.
 - **Ações por delegação de eventos (sem `onclick` inline):** controles declaram `data-action="nome"`, `data-args='["texto", 80, "$el"]'` (`"$el"` = o elemento, `"$value"` = valor do campo) e `data-on="input"`/`"change"` quando não for clique. Módulos registram suas ações com `GPActions.register({...})` em vez de publicar funções em `window`; em templates JS use `GPActions.attrs('nome', ...args)`. O teste de interface falha se aparecer `onclick`/`oninput`/`onchange` no HTML.
 - **Navegação Unificada:** Minimize a complexidade. A teoria deve estar integrada à aba da prática correspondente (ex: Dia 1 = Teoria + Exercícios) para centralizar a atenção do aluno.
 
@@ -95,21 +95,15 @@ Toda música ou riff adicionado DEVE conter explicações práticas cobrindo os 
 2. **Redigir as Dicas de Execução:**
    - Formatar os 4 pilares descritos na Seção 3.2 de forma clara, didática e estimulante.
 3. **Formatar a Tablatura em ASCII Puro:**
-   - Utilizar bloco `<pre style="overflow-x: auto;">` (no Repertório) ou `<pre class="riff-pre">` (em Iconic Riffs).
+   - A tablatura vai **uma vez** em `data/tabs.js` (texto ASCII, rótulos de trecho como `[Intro]:`).
    - Manter as 6 cordas (`e`, `B`, `G`, `D`, `A`, `E`) milimetricamente alinhadas em fonte monoespaçada.
    - Adicionar as cifras dos acordes e tempos alinhados exatamente sobre as notas correspondentes.
-4. **Sincronizar em Ambos os Módulos do Sistema:**
-   - **Módulo 1: Central de Repertório (`#repertorio`):**
-     - Inserir o `<div class="tab-grid">` dentro da sub-aba correta (`#rep-easy`, `#rep-normal` ou `#rep-hard`).
-     - Incluir cabeçalho com ícone FontAwesome adequado, título, banda e badge (`<span class="badge ...">`).
-     - Disponibilizar as seções estruturais da música (Intro, Verso, Refrão, Ponte/Solo conforme aplicável).
-   - **Módulo 2: Riffs Icônicos (`#iconic-riffs`):**
-     - Criar o `<article class="riff-card">` com os atributos de busca:
-       `data-difficulty="easy|medium|hard" data-title="Nome" data-artist="Artista"`.
-     - Inserir a tag de BPM interativa com `onclick="setRiffBpm(VALOR)"` para carregar direto no metrônomo interativo da plataforma.
-     - Inserir a tag de Tom/Tonalidade (`riff-key-tag`).
-     - Inserir a grade `riff-tips-grid` contendo os 4 cards (`Palhetada & Dedilhado`, `Digitação & Posição`, `Técnica & Dinâmica`, `Prática com Metrônomo`).
-     - **Atualizar os contadores de filtro da barra:** `Todos (N)` e o contador da categoria correspondente (`Mais Fáceis (🟢 N)` ou `Nível Médio (🟡 N)`).
+4. **Cadastrar a música (aba Músicas, `#musicas`):**
+   - Uma entrada em `data/songs.js`: `id` (`riff-N`, nunca reutilizar), `title`, `artist`, `icon` (FontAwesome), `level` (`easy`/`normal`/`hard`), `key` (tom; cite afinação alternativa, ex.: "Drop D"), `bpm` (original), `practiceBpm` (50–70% do original).
+   - `parts`: `[{label: 'Riff principal', tab: 'id'}, {label: 'Intro', tab: 'id'}, …]` — seções estruturais da música (Intro, Verso, Refrão, Ponte/Solo).
+   - `howto`: itens curtos de "Como tocar" (html simples); `tips`: os 4 cards (`Palhetada & Dedilhado`, `Digitação & Posição`, `Técnica & Dinâmica`, `Prática com Metrônomo`).
+   - `teacher`: índice em `data/teacher-riffs.js`, se houver treino nota a nota.
+   - Filtros, contadores, busca, progresso e o Treino de Agilidade são automáticos (`js/songs.js`, `js/tab-library.js`).
 5. **Relatar a Avaliação ao Usuário:**
    - Ao finalizar, explicar ao usuário o veredito do Professor de Guitarra (por que a música recebeu aquele nível) e destacar as principais dicas de estudo.
 

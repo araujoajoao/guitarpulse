@@ -1,8 +1,8 @@
 /* ==========================================================================
    GuitarPulse — Biblioteca de Tablaturas → lições de Agilidade da Jornada
-   Lê TODAS as tablaturas ASCII do site (Cronograma, Exercícios, Repertório,
-   Iconic Riffs) e os riffs do Professor Virtual, e converte cada trecho em
-   uma lição tocável na pista da Jornada.
+   Lê TODAS as tablaturas ASCII do site: as Músicas (data/songs.js, cada trecho de
+   cada música), as da página (Cronograma, Exercícios) e os riffs do Professor
+   Virtual, e converte cada trecho em uma lição tocável na pista da Jornada.
    Nível (🟢/🟡/🔴), BPM e dicas vêm do card de origem; o que faltar dos
    4 eixos do Professor (Mão Direita, Mão Esquerda, Técnica, Metrônomo) é
    gerado a partir da própria tablatura.
@@ -45,8 +45,8 @@ function tuningFromText(text) {
 }
 const LABEL_LINE = /^\s*\[(.+?)\]\s*:?\s*$/;
 const SOURCES = {
-  cronograma: 'Cronograma', exercicios: 'Academia de Exercícios', repertorio: 'Repertório',
-  'iconic-riffs': 'Iconic Riffs', 'guitar-teacher': 'Professor Virtual'
+  musicas: 'Músicas', cronograma: 'Cronograma', exercicios: 'Academia de Exercícios',
+  'guitar-teacher': 'Professor Virtual'
 };
 const MAX_EVENTS = 40;
 
@@ -159,7 +159,7 @@ function makeShape(frets, tuning) {
 function cardMeta(pre) {
   const section = pre.closest('section.card');
   const source = section ? section.id : 'outros';
-  const box = pre.closest('article, .riff-card, .tab-box') || pre.parentElement;
+  const box = pre.closest('article, .tab-box') || pre.parentElement;
   const titleEl = box.querySelector('.tab-title, .riff-title-area h3, h3, h4');
   let title = clean(titleEl ? titleEl.textContent : 'Tablatura').replace(/^\d+\.\s*/, '');
   const artist = clean(box.dataset && box.dataset.artist || (box.querySelector('.riff-artist') || {}).textContent || '');
@@ -168,13 +168,11 @@ function cardMeta(pre) {
   let level = (box.dataset && box.dataset.difficulty) || null;
   const badge = box.querySelector('.badge.easy, .badge.normal, .badge.medium, .badge.hard');
   if (!level && badge) level = ['easy', 'normal', 'medium', 'hard'].find(c => badge.classList.contains(c));
-  const rep = pre.closest('.rep-view');
-  if (!level && rep) level = rep.id.replace('rep-', '');
   if (level === 'medium') level = 'normal';
 
   const html = box.innerHTML;
   // BPM: botão/etiqueta que carrega o metrônomo (data-action) ou data-bpm
-  const bpmEl = box.querySelector('[data-action="setRiffBpm"], [data-action="startMetronomeAt"]');
+  const bpmEl = box.querySelector('[data-action="startMetronomeAt"]');
   const bpmArg = bpmEl && window.GPActions ? Number(GPActions.firstArg(bpmEl)) : NaN;
   const bm = html.match(/data-bpm="(\d+)"/);
   const bpm = !isNaN(bpmArg) && bpmArg > 0 ? bpmArg : bm ? parseInt(bm[1], 10) : null;
@@ -274,12 +272,71 @@ function lessonFrom(events, meta, partLabel, idx, total, tuning) {
 
 // ---------------- construção da biblioteca ----------------
 let cache = null;
+const plain = html => clean(String(html || '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"'));
+
+// metadados de uma música de data/songs.js (mesmo formato de cardMeta)
+function songMeta(song, part) {
+  const tips = {};
+  (song.tips || []).forEach(t => {
+    const head = String(t.title || '').toLowerCase(), desc = plain(t.html);
+    if (/palhetada|direita|dedilhado/.test(head)) tips.direita = desc;
+    else if (/digita|esquerda|posi/.test(head)) tips.esquerda = desc;
+    else if (/técnica|tecnica|articula|timbre|dinâmica/.test(head)) tips.tecnica = desc;
+    else if (/metr/.test(head)) tips.metro = desc;
+  });
+  return {
+    source: 'musicas', where: 'Músicas', title: `${song.title} (${song.artist})`,
+    level: song.level, bpm: song.practiceBpm, origBpm: song.bpm, part: part.label === 'Riff principal' ? null : part.label,
+    tips, howto: plain((song.howto || []).join(' • ')) || null,
+    // afinação citada no tom (ex.: "Afinação D Standard")
+    tuningHint: song.key
+  };
+}
+
 function build(force) {
   if (cache && !force) return cache;
   const out = [];
   const seen = new Map();
+  const add = (lesson, where) => {
+    if (seen.has(lesson.sig)) { // mesma tablatura em outro lugar: registra só a origem extra
+      const first = seen.get(lesson.sig);
+      if (where !== first.where && !first.alsoIn.includes(where)) first.alsoIn.push(where);
+      return false;
+    }
+    lesson.alsoIn = [];
+    seen.set(lesson.sig, lesson);
+    out.push(lesson);
+    return true;
+  };
+
+  // 1) Músicas (dados): cada trecho de cada música, ligado à música (songId / partIndex)
+  const TABS = (window.GP_DATA && window.GP_DATA.tabs) || {};
+  ((window.GP_DATA && window.GP_DATA.songs) || []).forEach(song => {
+    song.parts.forEach((part, partIndex) => {
+      const sections = parseTabText(TABS[part.tab] || '');
+      const meta = songMeta(song, part);
+      sections.forEach(sec => {
+        const label = [meta.part, sec.label].filter(Boolean).join(' — ') || null;
+        let tuning = sec.tuning || tuningFromText([label, meta.howto, meta.tuningHint].join(' '));
+        if (tuning && tuning.join() === BASE_MIDI.join()) tuning = null;
+        const chunks = [];
+        for (let i = 0; i < sec.events.length; i += MAX_EVENTS) chunks.push(sec.events.slice(i, i + MAX_EVENTS));
+        chunks.forEach((evs, k) => {
+          if (evs.length < 3) return;
+          const lesson = lessonFrom(evs, meta, label, k, chunks.length, tuning);
+          // ids de quando as músicas ficavam em Repertório / Iconic Riffs (progresso salvo na Jornada)
+          lesson.legacyIds = ['iconic-riffs', 'repertorio'].map(src => 'tab-' + hash(src + '|' + meta.title + '|' + lesson.sig));
+          lesson.songId = song.id;
+          lesson.partIndex = partIndex;
+          add(lesson, meta.where);
+        });
+      });
+    });
+  });
+
+  // 2) tablaturas da página (Cronograma, Exercícios…)
   document.querySelectorAll('pre').forEach(pre => {
-    if (pre.closest('#treinador, #jornada')) return;
+    if (pre.closest('#treinador, #jornada, #musicas')) return;
     const sections = parseTabText(pre.textContent);
     if (!sections.length) return;
     const meta = cardMeta(pre);
@@ -293,15 +350,7 @@ function build(force) {
       if (tuning && tuning.join() === BASE_MIDI.join()) tuning = null;
       chunks.forEach((evs, k) => {
         if (evs.length < 3) return;
-        const lesson = lessonFrom(evs, meta, label, k, chunks.length, tuning);
-        if (seen.has(lesson.sig)) { // mesma tablatura em outra seção: registra só a origem extra
-          const first = seen.get(lesson.sig);
-          if (!first.alsoIn.includes(meta.where)) first.alsoIn.push(meta.where);
-          return;
-        }
-        lesson.alsoIn = [];
-        seen.set(lesson.sig, lesson);
-        out.push(lesson);
+        add(lessonFrom(evs, meta, label, k, chunks.length, tuning), meta.where);
       });
     });
   });
@@ -326,6 +375,9 @@ function build(force) {
   return out;
 }
 
-window.GPTabLibrary = { build, parseTabText, SOURCES };
+// trechos de uma música (na ordem dos trechos), para a aba Músicas abrir na pista
+const songLessons = songId => build().filter(l => l.songId === songId);
+
+window.GPTabLibrary = { build, songLessons, parseTabText, SOURCES };
 
 })();

@@ -1,9 +1,13 @@
-/* GuitarPulse — navegação entre abas, filtros/buscas do Repertório, Riffs e Exercícios, e metrônomo.
+/* GuitarPulse — navegação entre abas, filtros/busca dos Exercícios e metrônomo.
    Módulo isolado: só showTab, selectRiffTab e GPMetronome ficam em window; as ações dos botões
    são registradas em GPActions (js/actions.js). */
 (function () {
 
+// abas antigas que viraram uma só (links e favoritos antigos continuam funcionando)
+const TAB_ALIAS = { repertorio: 'musicas', 'iconic-riffs': 'musicas' };
+
 function showTab(tabId) {
+    tabId = TAB_ALIAS[tabId] || tabId;
     const cards = document.querySelectorAll('.card');
     const targetCard = document.getElementById(tabId);
     if (!targetCard) return;
@@ -72,7 +76,8 @@ function selectRiffTab(index, btn) {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-    const hash = window.location.hash.replace('#', '');
+    const raw = window.location.hash.replace('#', '');
+    const hash = TAB_ALIAS[raw] || raw;
     if (hash && document.getElementById(hash)) {
         showTab(hash);
     }
@@ -80,30 +85,6 @@ window.addEventListener('DOMContentLoaded', () => {
         window.guitarTeacher.renderRiffSteps();
     }
 });
-
-let currentRepLevel = 'easy';
-
-function showRep(level) {
-    currentRepLevel = level;
-    document.querySelectorAll('.rep-view').forEach(view => view.style.display = 'none');
-    document.querySelectorAll('.rep-btn').forEach(btn => {
-        btn.classList.remove('active');
-        btn.style.background = '';
-        btn.style.color = '';
-    });
-    
-    const target = document.getElementById('rep-' + level);
-    const btn = document.getElementById('btn-rep-' + level);
-    if (target) target.style.display = 'block'; 
-    if (btn) btn.classList.add('active');
-
-    const input = document.getElementById('rep-search-input');
-    if (input && input.value.trim() !== '') {
-        searchRepertorio();
-    } else {
-        document.querySelectorAll('#repertorio .tab-box').forEach(art => art.style.display = 'block');
-    }
-}
 
 function showCrono(dia) {
     document.querySelectorAll('.crono-view').forEach(view => view.style.display = 'none');
@@ -114,48 +95,6 @@ function showCrono(dia) {
     });
     document.getElementById('crono-' + dia).style.display = 'block';
     document.getElementById('btn-crono-' + dia).classList.add('active');
-}
-
-// ========================================================
-// Iconic Riffs: Filtro, Busca e Metrônomo Interativo
-// ========================================================
-
-let currentRiffFilter = 'all';
-
-function filterIconicRiffs(level, btn) {
-    currentRiffFilter = level;
-    document.querySelectorAll('.riff-filter-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    applyRiffFilters();
-}
-
-function searchIconicRiffs() {
-    applyRiffFilters();
-}
-
-function applyRiffFilters() {
-    const searchInput = document.getElementById('riff-search-input');
-    const searchVal = (searchInput ? searchInput.value : '').toLowerCase().trim();
-    const cards = document.querySelectorAll('.riff-card');
-
-    cards.forEach(card => {
-        const difficulty = card.getAttribute('data-difficulty') || '';
-        const title = card.getAttribute('data-title') || '';
-        const artist = card.getAttribute('data-artist') || '';
-        const textContent = card.innerText.toLowerCase();
-
-        const matchesDiff = (currentRiffFilter === 'all') || (difficulty === currentRiffFilter);
-        const matchesSearch = !searchVal || 
-            title.toLowerCase().includes(searchVal) || 
-            artist.toLowerCase().includes(searchVal) || 
-            textContent.includes(searchVal);
-
-        if (matchesDiff && matchesSearch) {
-            card.style.display = 'block';
-        } else {
-            card.style.display = 'none';
-        }
-    });
 }
 
 // ========================================================
@@ -191,44 +130,6 @@ function applyExFilters() {
             card.style.display = 'block';
         } else {
             card.style.display = 'none';
-        }
-    });
-}
-
-// ========================================================
-// Repertório: Busca Instantânea
-// ========================================================
-function searchRepertorio() {
-    const input = document.getElementById('rep-search-input');
-    const val = (input ? input.value : '').toLowerCase().trim();
-    const views = document.querySelectorAll('.rep-view');
-    const articles = document.querySelectorAll('#repertorio .tab-box');
-
-    if (!val) {
-        views.forEach(v => v.style.display = 'none');
-        const activeView = document.getElementById('rep-' + currentRepLevel);
-        if (activeView) activeView.style.display = 'block';
-        articles.forEach(art => art.style.display = 'block');
-        return;
-    }
-
-    views.forEach(v => v.style.display = 'block');
-
-    articles.forEach(art => {
-        const text = art.innerText.toLowerCase();
-        if (text.includes(val)) {
-            art.style.display = 'block';
-        } else {
-            art.style.display = 'none';
-        }
-    });
-
-    views.forEach(v => {
-        const visibleCards = v.querySelectorAll('.tab-box:not([style*="display: none"])');
-        if (visibleCards.length === 0) {
-            v.style.display = 'none';
-        } else {
-            v.style.display = 'block';
         }
     });
 }
@@ -339,17 +240,6 @@ function updateMetroBpm(newBpm) {
     }
 }
 
-function setRiffBpm(bpm) {
-    updateMetroBpm(bpm);
-    const box = document.getElementById('metronome-box');
-    if (box) {
-        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-    if (!isMetroPlaying) {
-        startMetronome();
-    }
-}
-
 function tapTempo() {
     const now = Date.now();
     tapTimes.push(now);
@@ -387,6 +277,6 @@ window.GPMetronome = {
     context: () => metroAudioCtx
 };
 // Ações chamadas pelos botões (data-action, js/actions.js)
-window.GPActions.register({ showCrono, showRep, filterIconicRiffs, searchIconicRiffs, filterExercicios, searchExercicios, searchRepertorio, updateMetroBpm, toggleMetronome, tapTempo, setRiffBpm, selectRiffTab });
+window.GPActions.register({ showCrono, filterExercicios, searchExercicios, updateMetroBpm, toggleMetronome, tapTempo, selectRiffTab });
 
 })();

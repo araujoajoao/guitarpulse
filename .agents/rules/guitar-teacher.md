@@ -17,9 +17,8 @@ Toda vez que o usuário pedir para adicionar, editar ou postar uma nova música,
 
 3. **Conteúdo como dados no GuitarPulse (fonte única):**
    - Tablatura: **uma vez** em `data/tabs.js` (id + texto ASCII no formato `e|B|G|D|A|E|`).
-   - **Central de Repertório:** card em `data/repertoire.js`, no nível certo (`easy`, `normal` ou `hard`), com `blocks` (texto "Como tocar" + `{tab: id}`) e `actions` (metrônomo/Professor).
-   - **Riffs Icônicos:** card em `data/riffs.js` com `difficulty`, `title`, `artist`, `key`, `bpm`/`bpmLabel`, `tab: id` e `tips` (4 eixos); atualizar os contadores dos filtros (`Todos`, `🟢`, `🟡`, `🔴`) em `index.html`.
-   - Os cards são montados por `js/content-render.js`; a Jornada importa a tablatura para o Treino de Agilidade automaticamente.
+   - **Músicas (aba `#musicas`):** uma entrada em `data/songs.js` com `id`, `title`, `artist`, `icon`, `level` (`easy`, `normal` ou `hard`), `key`, `bpm` (original), `practiceBpm` (estudo, 50–70%), `teacher?`, `howto` (itens do "Como tocar"), `parts` [{label, tab: id}] (o 1º é o riff principal; depois Intro, Verso, Refrão…) e `tips` (os 4 eixos). Filtros, contadores e progresso são automáticos.
+   - A aba é montada por `js/songs.js`; cada trecho vira lição do Treino de Agilidade da Jornada automaticamente (botão "Treinar").
 
 4. **Retorno Didático ao Usuário:**
    - Explicar o motivo da classificação e apresentar as dicas de forma motivadora e clara.

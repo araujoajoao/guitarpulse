@@ -27,7 +27,19 @@ const ALL_LESSONS = UNITS.flatMap(u => u.lessons.map(l => Object.assign(l, { uni
 
 // Biblioteca de Agilidade: todas as tablaturas do site (js/tab-library.js)
 let LIB = null;
-function library() { if (!LIB && window.GPTabLibrary) LIB = window.GPTabLibrary.build(); return LIB || []; }
+function library() {
+  if (!LIB && window.GPTabLibrary) { LIB = window.GPTabLibrary.build(); migrateLibIds(LIB); }
+  return LIB || [];
+}
+// músicas que viviam em Repertório / Iconic Riffs mudaram de id: o progresso salvo acompanha
+function migrateLibIds(lib) {
+  const rec = progress.lib || {};
+  let moved = false;
+  lib.forEach(l => (l.legacyIds || []).forEach(old => {
+    if (rec[old] && !rec[l.id]) { rec[l.id] = rec[old]; delete rec[old]; moved = true; }
+  }));
+  if (moved) saveProgress();
+}
 function findLesson(id) { return ALL_LESSONS.find(x => x.id === id) || library().find(x => x.id === id); }
 const isLib = l => !!(l && l.kind === 'tab');
 
@@ -173,7 +185,7 @@ function renderHome() {
 }
 
 // ---------- Treino de Agilidade: todas as tablaturas do GuitarPulse ----------
-const LIB_SOURCES = [['all', 'Todas'], ['cronograma', 'Cronograma'], ['exercicios', 'Exercícios'], ['repertorio', 'Repertório'], ['iconic-riffs', 'Iconic Riffs'], ['guitar-teacher', 'Professor Virtual']];
+const LIB_SOURCES = [['all', 'Todas'], ['musicas', 'Músicas'], ['cronograma', 'Cronograma'], ['exercicios', 'Exercícios'], ['guitar-teacher', 'Professor Virtual']];
 const LIB_LEVELS = [['all', 'Todos os níveis'], ['easy', '🟢 Iniciante'], ['normal', '🟡 Intermediário'], ['hard', '🔴 Avançado']];
 let libFilter = { source: 'all', level: 'all', q: '', limit: 24 };
 
@@ -191,7 +203,7 @@ function renderLibrary() {
     <div class="jr-unit-head">
       <span class="jr-unit-ico alt"><i class="fa-solid fa-gauge-high"></i></span>
       <div><span class="jr-eyebrow">Treino de Agilidade</span><h3>Todas as tablaturas do GuitarPulse</h3>
-      <p>${all.length} trechos do Cronograma, Exercícios, Repertório, Iconic Riffs e Professor Virtual. No modo Ritmo, cada execução com ≥ 90% de acerto sobe a velocidade em 5%.</p></div>
+      <p>${all.length} trechos das Músicas, Cronograma, Exercícios e Professor Virtual. No modo Ritmo, cada execução com ≥ 90% de acerto sobe a velocidade em 5%.</p></div>
     </div>
     <div class="jr-lib-filters">
       <div class="jr-chips">${LIB_SOURCES.map(([k, t]) => `<button type="button" class="jr-chip ${libFilter.source === k ? 'active' : ''}" ${act('journeyLibFilter', 'source', k)}>${t} <small>${count(k)}</small></button>`).join('')}</div>

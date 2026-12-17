@@ -2,44 +2,39 @@
  "geradoEm": "2026-12-17",
  "sections": {
   "menu": {
-   "sha": "1c4a820683778d06",
-   "lines": 40,
-   "css": "58d95cd8a5f0bbd3"
+   "sha": "5debfbeec84bbd59",
+   "lines": 39,
+   "css": "a670b345b268da62"
   },
   "cronograma": {
-   "sha": "2b8740108791a0ce",
+   "sha": "a30bda37d7be9190",
    "lines": 2999,
    "css": "3d90c2ea09a61ace"
   },
   "exercicios": {
-   "sha": "5f6c17dd6aa3ee01",
-   "lines": 488,
-   "css": "9912f4dcc19c114b"
+   "sha": "4cd0e5ef50377089",
+   "lines": 459,
+   "css": "1067ebd6d4c1bad8"
   },
-  "repertorio": {
-   "sha": "ef40f4ded554beee",
-   "lines": 2128,
-   "css": "dbb657cf7654e1d7"
-  },
-  "iconic-riffs": {
-   "sha": "0f9f984ad26cf4c1",
-   "lines": 4541,
-   "css": "eb6d2b00c99ac006"
+  "musicas": {
+   "sha": "b2eea0a0c05941af",
+   "lines": 1634,
+   "css": "9b265f88162cee3c"
   },
   "guitar-teacher": {
-   "sha": "1e0093cbabc43230",
-   "lines": 508,
-   "css": "9ac72a5225721175"
+   "sha": "2e884db7afcf0ce2",
+   "lines": 479,
+   "css": "87fbccbfceaeb8a2"
   },
   "jornada": {
-   "sha": "48804b7d60254a9e",
-   "lines": 1444,
-   "css": "b00ba8dce80642f1"
+   "sha": "76a4a5a10e7df5d6",
+   "lines": 1447,
+   "css": "c8218441d3945d64"
   },
   "treinador": {
-   "sha": "78f35b5c56b721b2",
-   "lines": 699,
-   "css": "bc570069a3a6dcab"
+   "sha": "9cbf3aff498ea906",
+   "lines": 665,
+   "css": "9c5ba116e15b7acc"
   }
  }
 }

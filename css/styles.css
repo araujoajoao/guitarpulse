@@ -155,7 +155,7 @@
         }
 
         /* Animações suaves para sub-abas (Cronograma, Repertório, Dicionário) */
-        .crono-view, .rep-view, .dic-view {
+        .crono-view, .dic-view {
             animation: subTabFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
             will-change: opacity, transform;
         }
@@ -198,7 +198,7 @@
         }
 
         /* Sub-Tabs / Buttons */
-        .penta-btn, .caged-btn, .crono-btn, .rep-btn, .dic-btn {
+        .penta-btn, .caged-btn, .crono-btn, .dic-btn {
             padding: 10px 20px;
             border-radius: 98px;
             border: 1px solid var(--border-color);
@@ -213,14 +213,14 @@
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
 
-        .penta-btn:hover, .caged-btn:hover, .crono-btn:hover, .rep-btn:hover, .dic-btn:hover {
+        .penta-btn:hover, .caged-btn:hover, .crono-btn:hover, .dic-btn:hover {
             background: rgba(255, 255, 255, 0.1);
             transform: translateY(-1px);
             box-shadow: 0 4px 15px var(--glow-color);
             border-color: var(--primary-color);
             color: var(--primary-color);
         }
-        .penta-btn.active, .caged-btn.active, .crono-btn.active, .rep-btn.active, .dic-btn.active {
+        .penta-btn.active, .caged-btn.active, .crono-btn.active, .dic-btn.active {
             background: var(--primary-gradient);
             color: white;
             border: none;
@@ -506,7 +506,7 @@
             min-width: 90px;
         }
 
-        .metro-bpm-display span {
+        .metro-bpm-display span + span {
             font-size: 13px;
             font-weight: 600;
             color: var(--text-muted);
@@ -586,96 +586,6 @@
 
         .metro-slider::-webkit-slider-thumb:hover {
             transform: scale(1.25);
-        }
-
-        /* Riff Cards */
-        .riff-card {
-            background: var(--surface-color);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            overflow: hidden;
-            margin-bottom: 30px;
-            box-shadow: var(--glass-shadow);
-            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-        }
-
-        .riff-card:hover {
-            transform: translateY(-2px);
-            border-color: rgba(0, 122, 255, 0.35);
-            box-shadow: 0 10px 40px rgba(0, 122, 255, 0.15);
-        }
-
-        .riff-card-header {
-            padding: 20px 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            flex-wrap: wrap;
-            gap: 12px;
-            border-bottom: 1px solid var(--border-color);
-            background: rgba(255, 255, 255, 0.02);
-        }
-
-        .riff-title-area h3 {
-            margin: 0 0 6px 0;
-            font-size: 19px;
-            font-weight: 700;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .riff-artist {
-            color: var(--text-muted);
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        .riff-badges {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .riff-bpm-tag {
-            font-size: 11px;
-            padding: 4px 10px;
-            border-radius: 12px;
-            background: rgba(0, 122, 255, 0.1);
-            color: #00c6ff;
-            border: 1px solid rgba(0, 198, 255, 0.3);
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .riff-bpm-tag:hover {
-            background: rgba(0, 122, 255, 0.25);
-            box-shadow: 0 0 10px rgba(0, 198, 255, 0.4);
-            transform: scale(1.05);
-        }
-
-        .riff-key-tag {
-            font-size: 11px;
-            padding: 4px 10px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text-color);
-            border: 1px solid var(--border-color);
-            font-weight: 600;
-        }
-
-        .riff-body {
-            padding: 24px;
-        }
-
-        .riff-tab-block {
-            margin-bottom: 20px;
         }
 
         .riff-pre {
@@ -818,7 +728,7 @@
                 font-size: 15px;
             }
 
-            .penta-btn, .caged-btn, .crono-btn, .rep-btn, .dic-btn {
+            .penta-btn, .caged-btn, .crono-btn, .dic-btn {
                 padding: 8px 14px;
                 font-size: 12px;
             }
@@ -848,21 +758,6 @@
 
             .riff-search-wrapper {
                 max-width: 100%;
-            }
-
-            .riff-card-header {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 10px;
-                padding: 16px;
-            }
-
-            .riff-title-area h3 {
-                font-size: 17px;
-            }
-
-            .riff-body {
-                padding: 16px;
             }
 
             .riff-pre {

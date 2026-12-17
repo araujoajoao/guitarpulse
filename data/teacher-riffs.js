@@ -1,9 +1,9 @@
 /* ==========================================================================
    GuitarPulse — Riffs do Professor Virtual (treino nota a nota)
-   Só o que é próprio do Professor: id (chave do progresso na Jornada), riff (id do card
-   em data/riffs.js — de lá vêm título, artista, tom e dificuldade), bpm (andamento do
+   Só o que é próprio do Professor: id (chave do progresso na Jornada), riff (id da música
+   em data/songs.js — de lá vêm título, artista, tom e nível), bpm (andamento do
    treino nota a nota) e notes [{note, midi, string (1 = Mi aguda … 6 = Mi grave), fret, text}].
-   A ordem importa: os botões openRiffInTeacher(n) dos cards usam o índice.
+   A ordem importa: o campo teacher das músicas (data/songs.js) usa o índice.
    ========================================================================== */
 window.GP_DATA = window.GP_DATA || {};
 window.GP_DATA.teacherRiffs = [

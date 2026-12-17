@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="css/teacher.css">
     <link rel="stylesheet" href="css/trainer.css">
     <link rel="stylesheet" href="css/journey.css">
+    <link rel="stylesheet" href="css/songs.css">
     <link rel="stylesheet" href="css/cronograma.css">
     <link rel="stylesheet" href="css/content.css">
 </head>
@@ -39,8 +40,7 @@
             <div class="nav-links">
                 <a class="nav-link active" data-action="showTab" data-args='["cronograma"]'>Cronograma</a>
                 <a class="nav-link" data-action="showTab" data-args='["exercicios"]'>Exercícios</a>
-                <a class="nav-link" data-action="showTab" data-args='["repertorio"]'>Repertório</a>
-                <a class="nav-link" data-action="showTab" data-args='["iconic-riffs"]'>Iconic Riffs</a>
+                <a class="nav-link" data-action="showTab" data-args='["musicas"]'><i class="fa-solid fa-compact-disc"></i> Músicas</a>
                 <a class="nav-link" data-action="showTab" data-args='["jornada"]'><i class="fa-solid fa-route"></i> Jornada</a>
                 <a class="nav-link" data-action="showTab" data-args='["guitar-teacher"]'><i class="fa-solid fa-chalkboard-user"></i> Guitar Teacher</a>
                 <a class="nav-link" data-action="showTab" data-args='["treinador"]'><i class="fa-solid fa-guitar"></i> Treinador</a>
@@ -1344,7 +1344,7 @@ B  -> C  (Sem # natural!)</pre>
                     <i class="fa-solid fa-trophy"></i>
                     <div>
                         <h4>🏆 PARABÉNS! Você concluiu toda a Trilha de 5 Dias do GuitarPulse!</h4>
-                        <p>Você dominou a mecânica básica, 10 acordes fundamentais, palhetada alternada e riffs icônicos. Agora continue praticando no Treinador e no Iconic Riffs!</p>
+                        <p>Você dominou a mecânica básica, 10 acordes fundamentais, palhetada alternada e riffs icônicos. Agora continue praticando no Treinador e na aba Músicas!</p>
                     </div>
                 </div>
 
@@ -1703,16 +1703,6 @@ B  -> C  (Sem # natural!)</pre>
                 <p>Práticas deliberadas para desenvolver sincronia motora, velocidade limpa com metrônomo, força nos dedos e palhetada alternada precisa.</p>
             </header>
 
-            <!-- Ações Rápidas de Navegação -->
-            <div class="crono-action-bar gp-mb-24">
-                <div class="crono-quick-links">
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["cronograma"]'><i class="fa-solid fa-calendar-days"></i> Cronograma de Estudos</button>
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["iconic-riffs"]'><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["repertorio"]'><i class="fa-solid fa-compact-disc"></i> Repertório</button>
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["treinador"]'><i class="fa-solid fa-guitar"></i> Treinador de Acordes</button>
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["guitar-teacher"]'><i class="fa-solid fa-chalkboard-user"></i> Professor Virtual</button>
-                </div>
-            </div>
 
             <!-- Mini-HUD: Treino Técnico Diário -->
             <div class="crono-global-hud" style="margin-bottom: 25px; padding: 18px 22px;">
@@ -1976,157 +1966,46 @@ B  -> C  (Sem # natural!)</pre>
             </div>
         </section>
 
-        <!-- Módulo: Biblioteca de Tablaturas -->
-        <section id="repertorio" class="card">
+        <!-- Módulo: Músicas (antigos Repertório + Iconic Riffs) — js/songs.js + data/songs.js -->
+        <section id="musicas" class="card">
             <header class="card-header">
-                <h1><i class="fa-solid fa-compact-disc gp-ic-primary"></i> Central de Repertório</h1>
-                <p>Acervo didático de músicas e clássicos divididos rigorosamente por nível técnico (🟢 Iniciante, 🟡 Intermediário, 🔴 Avançado). Pratique com metrônomo, respeitando a digitação e a palhetada sugerida.</p>
+                <h1><i class="fa-solid fa-compact-disc gp-ic-primary"></i> Músicas</h1>
+                <p>Clássicos do riff mais simples ao mais desafiador. Escolha uma música, estude no seu ritmo — tablatura, metrônomo e a pista da Jornada no mesmo lugar — e marque seu progresso.</p>
             </header>
 
-            <!-- Ações Rápidas de Navegação -->
-            <div class="crono-action-bar gp-mb-24">
-                <div class="crono-quick-links">
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["cronograma"]'><i class="fa-solid fa-calendar-days"></i> Cronograma</button>
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["exercicios"]'><i class="fa-solid fa-dumbbell"></i> Exercícios</button>
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["iconic-riffs"]'><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["guitar-teacher"]'><i class="fa-solid fa-chalkboard-user"></i> Professor Virtual</button>
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["treinador"]'><i class="fa-solid fa-guitar"></i> Treinador de Acordes</button>
+            <div id="songs-root">
+                <div id="songs-list-view">
+                    <div id="songs-list-body"></div>
                 </div>
-            </div>
-
-            <!-- Barra de Filtros e Busca no Repertório -->
-            <div class="riff-controls-bar" style="margin-bottom: 25px;">
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button class="nav-btn rep-btn active" id="btn-rep-easy" data-action="showRep" data-args='["easy"]'>
-                        <i class="fa-solid fa-seedling"></i> Iniciante 🟢 (20)
-                    </button>
-                    <button class="nav-btn rep-btn" id="btn-rep-normal" data-action="showRep" data-args='["normal"]'>
-                        <i class="fa-solid fa-bolt"></i> Intermediário 🟡 (19)
-                    </button>
-                    <button class="nav-btn rep-btn" id="btn-rep-hard" data-action="showRep" data-args='["hard"]'>
-                        <i class="fa-solid fa-fire"></i> Avançado 🔴 (3)
-                    </button>
+                <div id="songs-detail-view" hidden>
+                    <div id="songs-detail-body"></div>
                 </div>
-                <div class="riff-search-wrapper">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="rep-search-input" class="riff-search-input" placeholder="Buscar música ou artista no repertório..." data-action="searchRepertorio" data-on="input">
-                </div>
-            </div>
-
-            <!-- TAB EASY -->
-            <div id="rep-easy" class="rep-view" style="display: block;">
-                <!-- cards gerados a partir de data/repertoire.js (js/content-render.js) -->
-
-            </div>
-
-            <!-- TAB NORMAL -->
-            <div id="rep-normal" class="rep-view" style="display: none;">
-                <!-- cards gerados a partir de data/repertoire.js (js/content-render.js) -->
-
-            </div>
-
-            <!-- TAB HARD -->
-            <div id="rep-hard" class="rep-view" style="display: none;">
-                <!-- cards gerados a partir de data/repertoire.js (js/content-render.js) -->
-
-
-
-
-            </div>
-
-        </section>
-    
-        <!-- Módulo: Riffs Icônicos -->
-        <section id="iconic-riffs" class="card">
-            <header class="card-header">
-                <h1><i class="fa-solid fa-bolt gp-ic-primary"></i> Riffs Icônicos & Metrônomo</h1>
-                <p>Os riffs mais lendários do Rock, Metal e Pop com tablaturas precisas, metrônomo integrado e dicas dos 4 eixos didáticos do Professor (palhetada, digitação, dinâmica e andamento).</p>
-            </header>
-
-            <!-- Ações Rápidas de Navegação -->
-            <div class="crono-action-bar gp-mb-24">
-                <div class="crono-quick-links">
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["cronograma"]'><i class="fa-solid fa-calendar-days"></i> Cronograma</button>
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["exercicios"]'><i class="fa-solid fa-dumbbell"></i> Exercícios</button>
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["repertorio"]'><i class="fa-solid fa-compact-disc"></i> Repertório</button>
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["guitar-teacher"]'><i class="fa-solid fa-chalkboard-user"></i> Professor Virtual</button>
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["treinador"]'><i class="fa-solid fa-guitar"></i> Treinador de Acordes</button>
-                </div>
-            </div>
-
-            <!-- Mini-HUD: Maestria de Riffs Icônicos -->
-            <div class="crono-global-hud" style="margin-bottom: 25px; padding: 18px 22px;">
-                <div class="hud-main-row">
-                    <div class="hud-stat-badge">
-                        <i class="fa-solid fa-trophy" style="color: #ffd60a; font-size: 20px;"></i>
-                        <div>
-                            <span class="hud-label">Maestria de Riffs Icônicos</span>
-                            <strong class="hud-value" id="riffs-mastery-count">0 de 42 dominados</strong>
+                <!-- Metrônomo de prática: aparece dentro da música aberta (js/songs.js move este bloco) -->
+                <div id="songs-metro-home" hidden>
+                    <div id="metronome-box" class="metronome-box">
+                        <div class="metro-info">
+                            <div id="metro-pulse" class="metro-pulse"></div>
+                            <div class="metro-bpm-display">
+                                <span id="metro-bpm-val">100</span><span>BPM</span>
+                            </div>
+                        </div>
+                        <div class="metro-controls">
+                            <div class="metro-slider-wrap">
+                                <i class="fa-solid fa-gauge-simple-high" style="color: var(--text-muted); font-size: 13px;"></i>
+                                <input type="range" id="metro-slider" min="40" max="240" value="100" class="metro-slider" data-action="updateMetroBpm" data-args='["$value"]' data-on="input" title="Ajuste o andamento">
+                            </div>
+                            <button class="metro-btn metro-btn-tap" data-action="tapTempo" title="Clique no ritmo desejado para calcular o BPM">
+                                <i class="fa-solid fa-fingerprint"></i> Tap
+                            </button>
+                            <button id="metro-btn-toggle" class="metro-btn metro-btn-toggle" data-action="toggleMetronome">
+                                <i class="fa-solid fa-play"></i> Iniciar
+                            </button>
                         </div>
                     </div>
-                    <div class="hud-progress-info">
-                        <span class="hud-pct" id="riffs-mastery-pct">0%</span>
-                    </div>
                 </div>
-                <div class="crono-progress-wrap" style="margin-top: 10px; margin-bottom: 6px;">
-                    <div class="crono-progress-bar" id="riffs-mastery-bar" style="width: 0%; background: linear-gradient(90deg, #ffd60a, #ff9500);"></div>
-                </div>
-                <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
-                    <button class="crono-action-btn secondary" style="padding: 4px 10px; font-size: 11px;" data-action="resetRiffsMastery"><i class="fa-solid fa-rotate-left"></i> Resetar Marcações</button>
-                </div>
-            </div>
-
-            <!-- Metrônomo de Prática Interativo -->
-            <div id="metronome-box" class="metronome-box">
-                <div class="metro-info">
-                    <div id="metro-pulse" class="metro-pulse"></div>
-                    <div class="metro-bpm-display">
-                        <span id="metro-bpm-val">100</span><span>BPM</span>
-                    </div>
-                </div>
-                <div class="metro-controls">
-                    <div class="metro-slider-wrap">
-                        <i class="fa-solid fa-gauge-simple-high" style="color: var(--text-muted); font-size: 13px;"></i>
-                        <input type="range" id="metro-slider" min="40" max="240" value="100" class="metro-slider" data-action="updateMetroBpm" data-args='["$value"]' data-on="input" title="Ajuste o andamento">
-                    </div>
-                    <button class="metro-btn metro-btn-tap" data-action="tapTempo" title="Clique no ritmo desejado para calcular o BPM">
-                        <i class="fa-solid fa-fingerprint"></i> Tap
-                    </button>
-                    <button id="metro-btn-toggle" class="metro-btn metro-btn-toggle" data-action="toggleMetronome">
-                        <i class="fa-solid fa-play"></i> Iniciar
-                    </button>
-                </div>
-            </div>
-
-            <!-- Barra de Controles e Filtros -->
-            <div class="riff-controls-bar">
-                <div class="riff-filter-group">
-                    <button class="riff-filter-btn active" data-action="filterIconicRiffs" data-args='["all", "$el"]'>
-                        <i class="fa-solid fa-layer-group"></i> Todos (42)
-                    </button>
-                    <button class="riff-filter-btn" data-action="filterIconicRiffs" data-args='["easy", "$el"]'>
-                        <i class="fa-solid fa-seedling"></i> Mais Fáceis (🟢 20)
-                    </button>
-                    <button class="riff-filter-btn" data-action="filterIconicRiffs" data-args='["medium", "$el"]'>
-                        <i class="fa-solid fa-bolt"></i> Nível Médio (🟡 19)
-                    </button>
-                    <button class="riff-filter-btn" data-action="filterIconicRiffs" data-args='["hard", "$el"]'>
-                        <i class="fa-solid fa-fire"></i> Avançados (🔴 3)
-                    </button>
-                </div>
-                <div class="riff-search-wrapper">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="riff-search-input" class="riff-search-input" placeholder="Buscar riff, artista ou tom..." data-action="searchIconicRiffs" data-on="input">
-                </div>
-            </div>
-
-            <!-- Grade de Riffs -->
-            <div class="riffs-container">
-                <!-- Riff: Smoke On The Water - Deep Purple -->
-                <!-- cards gerados a partir de data/riffs.js (js/content-render.js) -->
             </div>
         </section>
-    
+
         <!-- Módulo: Professor de Guitarra Virtual (Web MIDI & Microfone) -->
         <section id="guitar-teacher" class="card">
             <header class="card-header">
@@ -2134,16 +2013,6 @@ B  -> C  (Sem # natural!)</pre>
                 <p>Treine em tempo real com feedback instantâneo de notas, digitação e ritmo via <strong>Web MIDI API</strong> e <strong>Microfone</strong> com visualização interativa nota a nota.</p>
             </header>
 
-            <!-- Ações Rápidas de Navegação -->
-            <div class="crono-action-bar gp-mb-24">
-                <div class="crono-quick-links">
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["cronograma"]'><i class="fa-solid fa-calendar-days"></i> Cronograma</button>
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["exercicios"]'><i class="fa-solid fa-dumbbell"></i> Exercícios</button>
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["iconic-riffs"]'><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["repertorio"]'><i class="fa-solid fa-compact-disc"></i> Repertório</button>
-                    <button class="crono-action-btn secondary" data-action="showTab" data-args='["treinador"]'><i class="fa-solid fa-guitar"></i> Treinador de Acordes</button>
-                </div>
-            </div>
 
             <div class="teacher-container">
                 <!-- HUD Superior: Feedback do Professor + Monitor de Entrada MIDI -->
@@ -2323,17 +2192,6 @@ B  -> C  (Sem # natural!)</pre>
     <button class="btn-primary" style="padding: 6px 12px; font-size: 12px;" data-action="nextQuizChord">&#8635; Sortear Próximo Acorde</button>
   </div>
 
-  <!-- Ações Rápidas de Navegação -->
-  <div class="crono-action-bar gp-mb-20">
-    <div class="crono-quick-links">
-      <button class="crono-action-btn secondary" data-action="showTab" data-args='["cronograma"]'><i class="fa-solid fa-calendar-days"></i> Cronograma de Estudos</button>
-      <button class="crono-action-btn secondary" data-action="showTab" data-args='["exercicios"]'><i class="fa-solid fa-dumbbell"></i> Academia de Exercícios</button>
-      <button class="crono-action-btn secondary" data-action="showTab" data-args='["iconic-riffs"]'><i class="fa-solid fa-bolt"></i> Metrônomo & Riffs</button>
-      <button class="crono-action-btn secondary" data-action="showTab" data-args='["repertorio"]'><i class="fa-solid fa-compact-disc"></i> Repertório</button>
-      <button class="crono-action-btn secondary" data-action="showTab" data-args='["guitar-teacher"]'><i class="fa-solid fa-chalkboard-user"></i> Professor Virtual</button>
-      <button class="crono-action-btn secondary" data-action="showTab" data-args='["jornada"]'><i class="fa-solid fa-route"></i> Jornada</button>
-    </div>
-  </div>
 
   <div class="app-layout">
     <div class="sidebar">
@@ -2477,8 +2335,7 @@ B  -> C  (Sem # natural!)</pre>
     <script src="js/actions.js"></script>
     <script src="data/chords.js"></script>
     <script src="data/tabs.js"></script>
-    <script src="data/riffs.js"></script>
-    <script src="data/repertoire.js"></script>
+    <script src="data/songs.js"></script>
     <script src="data/teacher-riffs.js"></script>
     <script src="data/journey-lessons.js"></script>
     <script src="js/content-render.js"></script>
@@ -2491,6 +2348,7 @@ B  -> C  (Sem # natural!)</pre>
     <script src="js/tab-library.js"></script>
     <script src="js/journey-engine.js"></script>
     <script src="js/crono-engine.js"></script>
+    <script src="js/songs.js"></script>
 </body>
 
 </html>
