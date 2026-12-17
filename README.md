@@ -112,7 +112,7 @@ No mesmo modelo das outras abas (lista → acorde aberto, `js/trainer-ui.js`):
 * **Lista:** acordes tocados (progresso em `gp_lab_v1`, por perfil), "continue de onde parou", filtros por família, busca e um cartão por acorde com diagrama e nível.
 * **Acorde aberto:** roteiro em 4 passos (ouvir → montar a fôrma → ligar a escuta → tocar e conferir), diagrama, tabela das cordas e o que a escuta ouve.
 * **Modo Batida:** reconhece o acorde inteiro e, se estiver errado, diz qual acorde soou ("parece Am").
-* **Modo Corda a Corda:** confere cada nota contra as cordas do acorde e avisa corda desafinada. Como a Jornada, a escuta sabe qual corda vem a seguir (da grave para a aguda), e por isso reconhece cada corda mesmo com as anteriores ainda soando. O teste `laboratorio` passa o mesmo áudio pelos dois caminhos e exige a mesma precisão.
+* **Modo Corda a Corda:** confere cada nota contra as cordas do acorde e avisa corda desafinada. Como a Jornada, a escuta sabe qual corda vem a seguir (da grave para a aguda), e por isso reconhece cada corda mesmo com as anteriores ainda soando.
 * Diagrama dinâmico em SVG com digitação anatômica (dedos 1 a 4).
 * Modo Desafio: sorteia acordes da família filtrada (sem repetir o atual), 1 ponto por acorde e recorde no Perfil.
 * O som de "Batida"/"Dedilhado" e o de acerto são marcados como do próprio site: o alto-falante nunca aprova o acorde.
@@ -137,7 +137,7 @@ Um único motor (`js/string-listener.js`) atende Jornada, Laboratório e Profess
 * **Acordes:** cada um dos acordes do site prevê o som que faria; o esperado precisa explicar o som melhor que todos os outros (Em × E, D × Dm).
 * **Ignora:** voz, fala, canto, TV, palmas, batidas, assobio, clique de metrônomo e os sons do próprio site.
 * **Processo de áudio:** o volume e o ataque de cada bloco de amostras são medidos num AudioWorklet (`js/listener-worklet.js`), fora da tela: nenhuma amostra se perde se a página travar, e a escuta continua com a aba em segundo plano. Navegadores sem AudioWorklet usam o laço por quadro de tela.
-* **Regras em módulo próprio:** a decisão "é corda?" fica em `js/listener-rules.js`, funções puras que recebem as mesmas medidas gravadas no diagnóstico. Um diagnóstico copiado de um aluno vira teste (`tests/rules.mjs`).
+* **Regras em módulo próprio:** a decisão "é corda?" fica em `js/listener-rules.js`, funções puras que recebem as mesmas medidas gravadas no diagnóstico.
 * **Um toque, uma nota:** reverberação, batimento da corda, palma por cima de uma corda soando e a mesma nota reexcitada de leve não contam como novo toque.
 * **Diagnóstico sempre ativo:** cada decisão aparece com as medidas num painel (Jornada, afinador, Laboratório, Professor) e pode ser copiada para análise.
 
@@ -173,40 +173,6 @@ Um único motor (`js/string-listener.js`) atende Jornada, Laboratório e Profess
 | `CONTRIBUTING.md` · `.github/` | Regra de contribuição, modelo de PR e workflows (`validacao`, `sincronizar-develop`) |
 | `AGENTS.md` · `.agents/` | Regras do projeto e do Professor de Guitarra para quem (pessoa ou agente) edita o conteúdo |
 | `LICENSE` | Licença MIT |
-
----
-
-## 🧪 Testes
-
-Bateria de ponta a ponta (86 verificações) com áudio sintetizado como microfone (cordas, voz, TV, palmas, cordas desafinadas, palhetada rápida, ligados, microfone de notebook), varredura que abre todos os itens de todas as abas e conferência dos 54 acordes — veja [`tests/README.md`](tests/README.md):
-
-```bash
-cd tests && npm install && npx playwright install chromium && python3 -m pip install -r requirements.txt
-node run-all.mjs                                              # local
-node run-all.mjs --url https://guitarpulse-smoky.vercel.app   # site publicado
-```
-
----
-
-## 🚀 Execução Local
-
-Para rodar a plataforma localmente na sua máquina:
-
-```bash
-# Clone o repositório
-git clone https://github.com/araujoajoao/guitarpulse.git
-cd guitarpulse
-
-# Inicie com o script automático (detecta porta e abre o navegador)
-./start.sh
-```
-
-Ou execute diretamente com qualquer servidor estático:
-
-```bash
-python3 -m http.server 8000
-# Acesse no navegador: http://localhost:8000
-```
 
 ---
 
