@@ -1,11 +1,13 @@
 # 🎸 GuitarPulse
 ### *Plataforma Interativa de Aprendizado e Prática de Guitarra em Tempo Real*
 
-[![Acessar GuitarPulse](https://img.shields.io/badge/Acessar%20GuitarPulse-Live%20Website-00f2fe?style=for-the-badge&logo=vercel&logoColor=black)](https://guitarpulse-smoky.vercel.app)
-[![Open Source](https://img.shields.io/badge/Open%20Source-MIT-009AFF?style=for-the-badge&logo=github&logoColor=white)](LICENSE)
-[![Contribua](https://img.shields.io/badge/PRs-na%20develop-111112?style=for-the-badge&logo=git&logoColor=white)](CONTRIBUTING.md)
-[![Web Audio API](https://img.shields.io/badge/Web%20Audio-Interactive%20Synth%20%26%20Pitch-10b981?style=for-the-badge)](https://guitarpulse-smoky.vercel.app)
-[![Web MIDI API](https://img.shields.io/badge/Web%20MIDI-Real--Time%20Input-3b82f6?style=for-the-badge)](https://guitarpulse-smoky.vercel.app)
+[![Site](https://img.shields.io/badge/site-guitarpulse--smoky.vercel.app-009AFF?style=for-the-badge&logo=vercel&logoColor=white)](https://guitarpulse-smoky.vercel.app)
+[![Validação](https://img.shields.io/github/actions/workflow/status/araujoajoao/guitarpulse/validacao.yml?branch=main&style=for-the-badge&label=valida%C3%A7%C3%A3o&logo=githubactions&logoColor=white)](https://github.com/araujoajoao/guitarpulse/actions/workflows/validacao.yml)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-2a2a2e?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
+[![PRs na develop](https://img.shields.io/badge/PRs-na%20develop-2a2a2e?style=for-the-badge&logo=git&logoColor=white)](CONTRIBUTING.md)
+[![Web Audio](https://img.shields.io/badge/Web%20Audio-microfone%20e%20s%C3%ADntese-2a2a2e?style=for-the-badge&logo=audacity&logoColor=white)](https://developer.mozilla.org/docs/Web/API/Web_Audio_API)
+[![Web MIDI](https://img.shields.io/badge/Web%20MIDI-entrada%20USB-2a2a2e?style=for-the-badge&logo=midi&logoColor=white)](https://developer.mozilla.org/docs/Web/API/Web_MIDI_API)
+[![Sem dependências](https://img.shields.io/badge/JavaScript-sem%20depend%C3%AAncias-2a2a2e?style=for-the-badge&logo=javascript&logoColor=white)](js/)
 
 ---
 
