@@ -22,7 +22,7 @@ Plataformas de ensino de música costumam ser caras e liberar o conteúdo só po
 Regras configuradas no GitHub:
 
 - A `main` é protegida: não aceita push direto, force push nem exclusão. Um PR para a `main` só é aceito **vindo da `develop`** e com as verificações aprovadas.
-- A `develop` só aceita mudanças por **Pull Request** com as verificações aprovadas.
+- Contribuições chegam à `develop` por **Pull Request** (a partir de um fork). O workflow `validacao` roda em todo PR e em todo push, e a `develop` não pode ser apagada nem reescrita (force push).
 - O mantenedor (@araujoajoao) pode publicar direto na `main` quando necessário.
 - As duas branches ficam **sempre iguais sempre que possível**: depois de cada publicação, a `develop` é atualizada automaticamente para o mesmo commit da `main` (workflow `sincronizar-develop`).
 
