@@ -518,6 +518,10 @@ function finalize(an, forced, sr) {
   const octEq = (a, b) => a === b || Math.abs(a - b) === 12;
   const ringing = m => L.recent.some(x => octEq(x.midi, m) && an.t0 - x.t0 < 2.5 && an.t0 - x.t0 > 0.04);
   const isLast = m => L.lastNote && octEq(L.lastNote.midi, m);
+  const recentNote = m => L.recent.some(x => octEq(x.midi, m) && an.t0 - x.t0 > 0.04);
+  const mLevel = metrics(an, forced);
+  const noNewLevel = mLevel.susOverBase != null && mLevel.susOverBase < 1.3;
+  const replucked = m => { const ss = sinceSame(m, an.t0); return ss != null && ss < 1.0 && !noNewLevel; };
   const br0 = an.bright, darkRatio = br0.length > 1 && br0[0].b > 0 ? br0[br0.length - 1].b / br0[0].b : 1;
   let tplOnly = false;
   // parcela da energia NOVA (pós-ataque) explicada pela nota do YIN: prova de que ela foi tocada agora
@@ -541,9 +545,12 @@ function finalize(an, forced, sr) {
   }
   const directed = midi != null;
   if (directed) { /* decidido pela verificação dirigida */ }
-  else if (qy && tplOk && !octEq(qy.midi, tr.midi) && !yinIsNew) {
-    // YIN e modelo harmônico discordam e a nota do YIN não trouxe energia nova: o YIN está preso numa corda
-    // que já soava (pode ser de vários segundos antes) e o modelo achou a nota NOVA
+  else if (qy && tplOk && !octEq(qy.midi, tr.midi) && !replucked(qy.midi) && (!yinIsNew || (recentNote(qy.midi) && noNewLevel))) {
+    // YIN e modelo harmônico discordam e a nota do YIN não foi tocada agora: ou não trouxe energia nova, ou é
+    // de uma corda tocada há pouco e o volume não subiu (tocar aquela corda de novo subiria). O YIN está preso
+    // numa corda que já soava (pode ser de vários segundos antes) e o modelo achou a nota NOVA.
+    // Exceção: a nota do YIN acabou de ser aceita (< 1 s) e o volume subiu — é a mesma corda tocada de novo,
+    // e o modelo pode estar apontando um harmônico dela (ex.: 64 → 83, o 3º harmônico).
     midi = tr.midi; freq = midiToFreq(midi);
   } else if (qy && ringing(qy.midi) && !yinIsNew && !isLast(qy.midi) && !(ex != null && EXP(an).legato && octEq(qy.midi, ex))) {
     return emit('reject', { reason: 'corda anterior ainda soando', t0: an.t0 });
