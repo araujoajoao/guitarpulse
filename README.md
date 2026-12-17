@@ -118,6 +118,8 @@ Um único motor (`js/string-listener.js`) atende Jornada, Laboratório e Profess
 * **Acordes:** cada um dos acordes do site prevê o som que faria; o esperado precisa explicar o som melhor que todos os outros (Em × E, D × Dm).
 * **Ignora:** voz, fala, canto, TV, palmas, batidas, assobio, clique de metrônomo e os sons do próprio site.
 * **Processo de áudio:** o volume e o ataque de cada bloco de amostras são medidos num AudioWorklet (`js/listener-worklet.js`), fora da tela: nenhuma amostra se perde se a página travar, e a escuta continua com a aba em segundo plano. Navegadores sem AudioWorklet usam o laço por quadro de tela.
+* **Regras em módulo próprio:** a decisão "é corda?" fica em `js/listener-rules.js`, funções puras que recebem as mesmas medidas gravadas no diagnóstico. Um diagnóstico copiado de um aluno vira teste (`tests/rules.mjs`).
+* **Um toque, uma nota:** reverberação, batimento da corda, palma por cima de uma corda soando e a mesma nota reexcitada de leve não contam como novo toque.
 * **Diagnóstico sempre ativo:** cada decisão aparece com as medidas num painel (Jornada, afinador, Laboratório, Professor) e pode ser copiada para análise.
 
 > Dica: use fones de ouvido e, no Mac, deixe o "Modo do Microfone" em **Padrão** (o "Isolamento de Voz" apaga o som do violão).
@@ -135,7 +137,7 @@ Um único motor (`js/string-listener.js`) atende Jornada, Laboratório e Profess
 | `js/content-render.js` | Monta os cards e as tablaturas a partir dos dados |
 | `js/actions.js` | Delegação de eventos: controles usam `data-action` (sem `onclick` inline) |
 | `js/audio-core.js` | AudioContext e acesso MIDI únicos do site |
-| `js/string-listener.js` · `js/listener-worklet.js` | Escuta por microfone (só cordas) e a medição no processo de áudio |
+| `js/string-listener.js` · `js/listener-worklet.js` · `js/listener-rules.js` | Escuta por microfone (só cordas), medição no processo de áudio e regras de decisão |
 | `js/journey-engine.js` · `js/tab-library.js` | Jornada e Treino de Agilidade |
 | `js/trainer-engine.js` · `js/guitar-teacher-engine.js` · `js/crono-engine.js` · `js/main.js` | Laboratório, Professor, Cronograma/Exercícios e navegação/metrônomo |
 | `css/tokens.css` | Cores e medidas (fonte única) |
