@@ -45,7 +45,7 @@ function tuningFromText(text) {
 }
 const LABEL_LINE = /^\s*\[(.+?)\]\s*:?\s*$/;
 const SOURCES = {
-  musicas: 'Músicas', cronograma: 'Cronograma', exercicios: 'Academia de Exercícios',
+  musicas: 'Músicas', cronograma: 'Cronograma', exercicios: 'Exercícios',
   'guitar-teacher': 'Professor Virtual'
 };
 const MAX_EVENTS = 40;
@@ -274,22 +274,37 @@ function lessonFrom(events, meta, partLabel, idx, total, tuning) {
 let cache = null;
 const plain = html => clean(String(html || '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"'));
 
-// metadados de uma música de data/songs.js (mesmo formato de cardMeta)
-function songMeta(song, part) {
+// dicas dos 4 eixos de um item de dados → {direita, esquerda, tecnica, metro}
+function tipsFrom(list) {
   const tips = {};
-  (song.tips || []).forEach(t => {
+  (list || []).forEach(t => {
     const head = String(t.title || '').toLowerCase(), desc = plain(t.html);
     if (/palhetada|direita|dedilhado/.test(head)) tips.direita = desc;
     else if (/digita|esquerda|posi/.test(head)) tips.esquerda = desc;
     else if (/técnica|tecnica|articula|timbre|dinâmica/.test(head)) tips.tecnica = desc;
     else if (/metr/.test(head)) tips.metro = desc;
   });
+  return tips;
+}
+
+// metadados de uma música de data/songs.js (mesmo formato de cardMeta)
+function songMeta(song, part) {
   return {
     source: 'musicas', where: 'Músicas', title: `${song.title} (${song.artist})`,
     level: song.level, bpm: song.practiceBpm, origBpm: song.bpm, part: part.label === 'Riff principal' ? null : part.label,
-    tips, howto: plain((song.howto || []).join(' • ')) || null,
+    tips: tipsFrom(song.tips), howto: plain((song.howto || []).join(' • ')) || null,
     // afinação citada no tom (ex.: "Afinação D Standard")
     tuningHint: song.key
+  };
+}
+
+// metadados de um exercício de data/exercises.js (o título é o mesmo de quando o card ficava
+// no HTML, então o id da lição — e o progresso salvo na Jornada — não muda)
+function exerciseMeta(ex) {
+  return {
+    source: 'exercicios', where: 'Exercícios', title: ex.title,
+    level: ex.level, bpm: ex.bpm, origBpm: ex.goalBpm || ex.bpm, part: null,
+    tips: tipsFrom(ex.tips), howto: plain((ex.intro || []).map(i => i.html).join(' ')) || null, tuningHint: ''
   };
 }
 
@@ -297,46 +312,51 @@ function build(force) {
   if (cache && !force) return cache;
   const out = [];
   const seen = new Map();
-  const add = (lesson, where) => {
+  // refs: de onde a lição vem nos dados ({kind: 'song'|'exercise', id, part}) — a mesma
+  // tablatura pode estar numa música e num exercício (ex.: Come As You Are)
+  const add = (lesson, where, ref) => {
     if (seen.has(lesson.sig)) { // mesma tablatura em outro lugar: registra só a origem extra
       const first = seen.get(lesson.sig);
       if (where !== first.where && !first.alsoIn.includes(where)) first.alsoIn.push(where);
+      if (ref) first.refs.push(ref);
+      if (lesson.id !== first.id) first.legacyIds = (first.legacyIds || []).concat(lesson.id, lesson.legacyIds || []);
       return false;
     }
     lesson.alsoIn = [];
+    lesson.refs = ref ? [ref] : [];
     seen.set(lesson.sig, lesson);
     out.push(lesson);
     return true;
   };
-
-  // 1) Músicas (dados): cada trecho de cada música, ligado à música (songId / partIndex)
   const TABS = (window.GP_DATA && window.GP_DATA.tabs) || {};
-  ((window.GP_DATA && window.GP_DATA.songs) || []).forEach(song => {
-    song.parts.forEach((part, partIndex) => {
-      const sections = parseTabText(TABS[part.tab] || '');
-      const meta = songMeta(song, part);
-      sections.forEach(sec => {
-        const label = [meta.part, sec.label].filter(Boolean).join(' — ') || null;
-        let tuning = sec.tuning || tuningFromText([label, meta.howto, meta.tuningHint].join(' '));
-        if (tuning && tuning.join() === BASE_MIDI.join()) tuning = null;
-        const chunks = [];
-        for (let i = 0; i < sec.events.length; i += MAX_EVENTS) chunks.push(sec.events.slice(i, i + MAX_EVENTS));
-        chunks.forEach((evs, k) => {
-          if (evs.length < 3) return;
-          const lesson = lessonFrom(evs, meta, label, k, chunks.length, tuning);
-          // ids de quando as músicas ficavam em Repertório / Iconic Riffs (progresso salvo na Jornada)
-          lesson.legacyIds = ['iconic-riffs', 'repertorio'].map(src => 'tab-' + hash(src + '|' + meta.title + '|' + lesson.sig));
-          lesson.songId = song.id;
-          lesson.partIndex = partIndex;
-          add(lesson, meta.where);
-        });
+  const fromData = (tabText, meta, ref, legacySources) => {
+    parseTabText(tabText || '').forEach(sec => {
+      const label = [meta.part, sec.label].filter(Boolean).join(' — ') || null;
+      let tuning = sec.tuning || tuningFromText([label, meta.howto, meta.tuningHint].join(' '));
+      if (tuning && tuning.join() === BASE_MIDI.join()) tuning = null;
+      const chunks = [];
+      for (let i = 0; i < sec.events.length; i += MAX_EVENTS) chunks.push(sec.events.slice(i, i + MAX_EVENTS));
+      chunks.forEach((evs, k) => {
+        if (evs.length < 3) return;
+        const lesson = lessonFrom(evs, meta, label, k, chunks.length, tuning);
+        lesson.legacyIds = (legacySources || []).map(src => 'tab-' + hash(src + '|' + meta.title + '|' + lesson.sig));
+        add(lesson, meta.where, ref);
       });
     });
+  };
+
+  // 1) Músicas: cada trecho de cada música (ids antigos: quando ficavam em Repertório / Iconic Riffs)
+  ((window.GP_DATA && window.GP_DATA.songs) || []).forEach(song => {
+    song.parts.forEach((part, k) => fromData(TABS[part.tab], songMeta(song, part), { kind: 'song', id: song.id, part: k }, ['iconic-riffs', 'repertorio']));
+  });
+  // 2) Exercícios
+  ((window.GP_DATA && window.GP_DATA.exercises) || []).forEach(ex => {
+    if (ex.tab) fromData(TABS[ex.tab], exerciseMeta(ex), { kind: 'exercise', id: ex.id, part: 0 });
   });
 
-  // 2) tablaturas da página (Cronograma, Exercícios…)
+  // 3) tablaturas da página (Cronograma)
   document.querySelectorAll('pre').forEach(pre => {
-    if (pre.closest('#treinador, #jornada, #musicas')) return;
+    if (pre.closest('#treinador, #jornada, #musicas, #exercicios')) return;
     const sections = parseTabText(pre.textContent);
     if (!sections.length) return;
     const meta = cardMeta(pre);
@@ -366,18 +386,22 @@ function build(force) {
     const lesson = lessonFrom(events, meta, null, 0, 1);
     lesson.id = 'teacher-' + r.id;
     lesson.intro = `Riff do Professor Virtual, nota a nota: ${r.title} — ${r.artist} (tom ${r.key}).`;
-    if (seen.has(lesson.sig)) return;
-    lesson.alsoIn = [];
-    seen.set(lesson.sig, lesson);
-    out.push(lesson);
+    add(lesson, meta.where, null);
   });
   cache = out;
   return out;
 }
 
-// trechos de uma música (na ordem dos trechos), para a aba Músicas abrir na pista
-const songLessons = songId => build().filter(l => l.songId === songId);
+// lições de uma música ou exercício, para as abas abrirem na pista:
+// [{id, part, tuningName, lesson}] na ordem dos trechos
+function lessonsFor(kind, id) {
+  const out = [];
+  build().forEach(l => (l.refs || []).forEach(r => {
+    if (r.kind === kind && r.id === id) out.push({ id: l.id, part: r.part, tuningName: l.tuningName, lesson: l });
+  }));
+  return out;
+}
 
-window.GPTabLibrary = { build, songLessons, parseTabText, SOURCES };
+window.GPTabLibrary = { build, lessonsFor, parseTabText, SOURCES };
 
 })();

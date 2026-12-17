@@ -11,9 +11,6 @@
     const STORAGE_KEY_PROGRESS = 'guitarpulse_crono_progress_v1';
     const STORAGE_KEY_MODE = 'guitarpulse_crono_mode_v1';
     const STORAGE_KEY_RECORDS = 'guitarpulse_crono_records_v1';
-    const STORAGE_KEY_EX = 'guitarpulse_ex_progress_v1';
-    const TOTAL_EXERCICIOS = 7;
-    let exProgress = {};
 
     // Definição de etapas por dia (5 etapas por dia)
     const DAY_STEPS = {
@@ -44,13 +41,6 @@
         renderAllProgress();
         applyMode(currentMode);
         initChallengeKeyListeners();
-
-        // Inicializa Exercícios
-        loadExState();
-        for (let i = 1; i <= TOTAL_EXERCICIOS; i++) {
-            updateExVisual('ex-' + i, !!exProgress['ex-' + i]);
-        }
-        updateExHUD();
     }
 
     if (document.readyState === 'loading') {
@@ -98,6 +88,8 @@
 
         if (progress[stepId]) {
             showCronoToast('Etapa concluída! Progresso salvo.', 'success');
+            const titleEl = document.querySelector('#card-' + stepId + ' .tab-title');
+            if (window.GPHistory) window.GPHistory.log('crono-step', { id: stepId, day: dayNum, title: titleEl ? titleEl.textContent.trim().replace(/^\d+\.\s*/, '') : stepId });
         }
     };
 
@@ -336,6 +328,7 @@
             const recEl = document.getElementById(`record-day-${dayNum}`);
             if (recEl) recEl.textContent = `${finalScore} trocas/min (NOVO RECORDE!)`;
         }
+        if (window.GPHistory) window.GPHistory.log('challenge', { id: 'challenge-' + dayNum, day: dayNum, score: finalScore, record: isNewRecord || undefined });
 
         const tapBtn = document.getElementById(`btn-tap-day-${dayNum}`);
         const startBtn = document.getElementById(`btn-start-challenge-${dayNum}`);
@@ -505,83 +498,6 @@
             toast.style.transform = 'translateY(12px)';
         }, 3200);
     }
-
-    // ==========================================================================
-    // Módulo: Treino Técnico Diário (Exercícios)
-    // ==========================================================================
-
-
-    function loadExState() {
-        try {
-            const saved = localStorage.getItem(STORAGE_KEY_EX);
-            if (saved) exProgress = JSON.parse(saved);
-        } catch (e) {
-            console.warn("Erro ao carregar exProgress:", e);
-        }
-    }
-
-    function saveExState() {
-        try {
-            localStorage.setItem(STORAGE_KEY_EX, JSON.stringify(exProgress));
-        } catch (e) {
-            console.warn("Erro ao salvar exProgress:", e);
-        }
-    }
-
-    ACTIONS.toggleExCheck = function (exId) {
-        exProgress[exId] = !exProgress[exId];
-        saveExState();
-        updateExVisual(exId, exProgress[exId]);
-        updateExHUD();
-
-        if (exProgress[exId]) {
-            showCronoToast("Exercício marcado como praticado hoje!", "success");
-        }
-    };
-
-    function updateExVisual(exId, isDone) {
-        const card = document.getElementById("card-" + exId);
-        const btn = document.getElementById("btn-check-" + exId);
-        if (card) {
-            if (isDone) card.classList.add("is-completed");
-            else card.classList.remove("is-completed");
-        }
-        if (btn) {
-            if (isDone) {
-                btn.classList.add("checked");
-                btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Praticado Hoje!';
-            } else {
-                btn.classList.remove("checked");
-                btn.innerHTML = '<i class="fa-regular fa-circle-check"></i> Praticar Hoje';
-            }
-        }
-    }
-
-    function updateExHUD() {
-        let completed = 0;
-        for (let i = 1; i <= TOTAL_EXERCICIOS; i++) {
-            if (exProgress["ex-" + i]) completed++;
-        }
-        const pct = Math.round((completed / TOTAL_EXERCICIOS) * 100);
-        const countEl = document.getElementById("ex-progress-count");
-        const pctEl = document.getElementById("ex-progress-pct");
-        const barEl = document.getElementById("ex-progress-bar");
-        if (countEl) countEl.textContent = `${completed} de ${TOTAL_EXERCICIOS} concluídos`;
-        if (pctEl) pctEl.textContent = `${pct}%`;
-        if (barEl) barEl.style.width = `${pct}%`;
-    }
-
-    ACTIONS.resetExProgress = function () {
-        if (confirm("Deseja resetar as marcações de exercícios praticados hoje?")) {
-            exProgress = {};
-            saveExState();
-            for (let i = 1; i <= TOTAL_EXERCICIOS; i++) {
-                updateExVisual("ex-" + i, false);
-            }
-            updateExHUD();
-            showCronoToast("Marcações diárias de exercícios resetadas.", "info");
-        }
-    };
 
     // toasts também usados por outros módulos (ex.: Músicas)
     window.showCronoToast = showCronoToast;

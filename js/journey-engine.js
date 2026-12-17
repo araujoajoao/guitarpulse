@@ -1079,6 +1079,9 @@ function finishLesson() {
     }
     saveProgress();
   }
+  if (mode !== 'demo' && window.GPHistory) {
+    window.GPHistory.log(lib ? 'agility' : 'lesson', { id: l.id, title: l.title, stars, acc: Math.round(acc * 100), mode, bpm: lib ? bpm : undefined, record: newRecord || undefined });
+  }
   if (mode !== 'demo' && stars > 0) {
     if (stars > prev) {
       gained += (stars - prev) * (lib ? 5 : 10);

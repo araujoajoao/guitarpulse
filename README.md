@@ -23,7 +23,8 @@ Acesse a plataforma diretamente pelo navegador (desktop, tablet ou celular):
 O **GuitarPulse** é um hub completo de aprendizado acelerado e prática diária para guitarristas e violonistas. Desenvolvido sob as diretrizes do **Professor de Guitarra** e fundamentado nas metodologias mais influentes do mundo (**JustinGuitar**, **Berklee College of Music** e **Guitar Tricks**), o ambiente reúne em uma interface única (*Tech Dark com Glassmorphism*) todo o ecossistema didático necessário para evoluir da iniciação à técnica avançada:
 
 - 📅 **Cronograma de Estudos Interativo:** Trilha de 5 dias com checklist, salvamento de progresso no navegador, Seletor de Modo (Express e Completo) e Desafio de 1 Minuto.
-- 🏋️ **Academia de Exercícios Técnicos:** 7 treinos deliberados com filtros por categoria motora e metrônomo integrado.
+- 👤 **Perfil e histórico:** entrada "Quem está tocando?" com perfis locais; cada aluno tem o próprio progresso, dias seguidos, mapa de atividade e linha do tempo do que praticou.
+- 🏋️ **Exercícios Técnicos:** 7 treinos com treino de hoje (zera a cada dia), roteiro de estudo, metrônomo, recorde de BPM e os 4 Eixos Didáticos.
 - 🎼 **Músicas:** 42 clássicos (🟢 Iniciante, 🟡 Intermediário, 🔴 Avançado) com roteiro de estudo, tablaturas por trecho, metrônomo, os 4 Eixos Didáticos e progresso salvo — para aprender no seu ritmo.
 - 🧭 **Jornada:** Aulas guiadas com pista de notas que escuta o seu violão, estrelas, XP, sequência diária e o **Treino de Agilidade** com todas as tablaturas do site.
 - 🤖 **Professor de Guitarra Virtual:** Treino nota a nota com feedback em tempo real via **Web MIDI** e **Microfone**.
@@ -45,8 +46,8 @@ Trilha guiada passo a passo baseada na prática deliberada e gamificação:
 
 ---
 
-### 2. 🏋️ Academia de Exercícios Técnicos
-Sessão especializada em treino mecânico com filtros por categoria e metrônomo acionado em 1 clique:
+### 2. 🏋️ Exercícios Técnicos
+Mesmo modelo das Músicas: na lista, o **treino de hoje** (zera a cada dia), dias seguidos, filtros por categoria e busca; cada exercício abre com roteiro (entenda → devagar com metrônomo → pista da Jornada → meta de BPM), tablatura, metrônomo, Regra de Ouro, os 4 eixos e o **seu recorde de BPM limpo**:
 1. 🖐️ **A Aranha Cromática (Spider 1-2-3-4):** O exercício nº 1 do mundo para sincronia e independência (EASY 🟢).
 2. ⚡ **Palhetada Alternada Estrita em 6 Cordas:** Down-Up rigoroso com troca de cordas (EASY 🟢).
 3. ⚡ **Pulo de Cordas (String Skipping):** Treino de precisão espacial (EASY 🟢).
@@ -130,13 +131,15 @@ Um único motor (`js/string-listener.js`) atende Jornada, Laboratório e Profess
 | `data/songs.js` | As 42 músicas: nível, tom, BPM original e de estudo, trechos (ids de tablatura), Como tocar e os 4 eixos |
 | `data/teacher-riffs.js` · `data/chords.js` | Treino nota a nota do Professor e os 54 acordes |
 | `data/journey-lessons.js` | Currículo da Jornada (4 unidades, 16 lições) |
-| `js/songs.js` · `css/songs.css` | Aba Músicas: lista, filtros, progresso e a tela de estudo de cada música |
-| `js/content-render.js` | Preenche os `<pre data-tab>` (Cronograma, Exercícios) a partir de `data/tabs.js` |
+| `data/exercises.js` | Os 7 exercícios: categoria, nível, duração, BPM inicial e meta, tablatura, Regra de Ouro e os 4 eixos |
+| `js/songs.js` · `js/exercises.js` · `css/study.css` | Abas Músicas e Exercícios: lista, filtros, progresso e a tela de estudo de cada item |
+| `js/profile.js` · `css/profile.css` | Perfis locais ("login"), troca do progresso por perfil, histórico (`GPHistory`) e a aba Perfil |
+| `js/content-render.js` | Preenche os `<pre data-tab>` do Cronograma a partir de `data/tabs.js` |
 | `js/actions.js` | Delegação de eventos: controles usam `data-action` (sem `onclick` inline) |
 | `js/audio-core.js` | AudioContext e acesso MIDI únicos do site |
 | `js/string-listener.js` · `js/listener-worklet.js` · `js/listener-rules.js` | Escuta por microfone (só cordas), medição no processo de áudio e regras de decisão |
 | `js/journey-engine.js` · `js/tab-library.js` | Jornada e Treino de Agilidade |
-| `js/trainer-engine.js` · `js/guitar-teacher-engine.js` · `js/crono-engine.js` · `js/main.js` | Laboratório, Professor, Cronograma/Exercícios e navegação/metrônomo |
+| `js/trainer-engine.js` · `js/guitar-teacher-engine.js` · `js/crono-engine.js` · `js/main.js` | Laboratório, Professor, Cronograma e navegação/metrônomo |
 | `css/tokens.css` · `css/content.css` | Cores e medidas (fonte única) e as classes dos estilos que se repetiam inline |
 | `tests/` | Bateria de ponta a ponta e retrato do conteúdo |
 

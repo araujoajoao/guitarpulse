@@ -1,4 +1,4 @@
-/* GuitarPulse — navegação entre abas, filtros/busca dos Exercícios e metrônomo.
+/* GuitarPulse — navegação entre abas e metrônomo.
    Módulo isolado: só showTab, selectRiffTab e GPMetronome ficam em window; as ações dos botões
    são registradas em GPActions (js/actions.js). */
 (function () {
@@ -61,6 +61,9 @@ function showTab(tabId) {
         window.labActivateListener();
     }
 
+    // outros módulos (Músicas, Exercícios…) reagem à troca de aba
+    document.dispatchEvent(new CustomEvent('gp:tab', { detail: tabId }));
+
     // Atualiza hash da URL sem causar reload
     if (window.history && window.history.replaceState) {
         window.history.replaceState(null, null, '#' + tabId);
@@ -95,43 +98,6 @@ function showCrono(dia) {
     });
     document.getElementById('crono-' + dia).style.display = 'block';
     document.getElementById('btn-crono-' + dia).classList.add('active');
-}
-
-// ========================================================
-// Exercícios Técnicos: Filtros por Categoria e Busca
-// ========================================================
-let currentExFilter = 'all';
-
-function filterExercicios(cat, btn) {
-    currentExFilter = cat;
-    document.querySelectorAll('#exercicios .riff-filter-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    applyExFilters();
-}
-
-function searchExercicios() {
-    applyExFilters();
-}
-
-function applyExFilters() {
-    const searchInput = document.getElementById('ex-search-input');
-    const searchVal = (searchInput ? searchInput.value : '').toLowerCase().trim();
-    const cards = document.querySelectorAll('#exercicios .ex-card');
-
-    cards.forEach(card => {
-        const category = card.getAttribute('data-category') || '';
-        const title = (card.querySelector('.tab-title') ? card.querySelector('.tab-title').innerText : '').toLowerCase();
-        const content = card.innerText.toLowerCase();
-
-        const matchesCat = (currentExFilter === 'all') || (category === currentExFilter);
-        const matchesSearch = !searchVal || title.includes(searchVal) || content.includes(searchVal);
-
-        if (matchesCat && matchesSearch) {
-            card.style.display = 'block';
-        } else {
-            card.style.display = 'none';
-        }
-    });
 }
 
 // Metrônomo com Web Audio API
@@ -269,7 +235,20 @@ function tapTempo() {
 // API usada por outros módulos (Cronograma, Professor, Jornada, Laboratório)
 window.showTab = showTab;
 window.selectRiffTab = selectRiffTab;
+// O metrônomo de prática é um bloco só (#metronome-box, ids fixos). Quem o exibe o "monta" num
+// lugar seu; antes de redesenhar esse lugar, devolve-o à casa (#gp-metro-home) para não apagá-lo.
+function mountMetronome(slot) {
+    const box = document.getElementById('metronome-box');
+    if (box && slot && box.parentElement !== slot) slot.appendChild(box);
+}
+function parkMetronome() {
+    const box = document.getElementById('metronome-box');
+    const home = document.getElementById('gp-metro-home');
+    if (box && home && box.parentElement !== home) home.appendChild(box);
+}
 window.GPMetronome = {
+    mount: mountMetronome,
+    park: parkMetronome,
     isPlaying: () => isMetroPlaying,
     start: startMetronome,
     stop: stopMetronome,
@@ -277,6 +256,6 @@ window.GPMetronome = {
     context: () => metroAudioCtx
 };
 // Ações chamadas pelos botões (data-action, js/actions.js)
-window.GPActions.register({ showCrono, filterExercicios, searchExercicios, updateMetroBpm, toggleMetronome, tapTempo, selectRiffTab });
+window.GPActions.register({ showCrono, updateMetroBpm, toggleMetronome, tapTempo, selectRiffTab });
 
 })();

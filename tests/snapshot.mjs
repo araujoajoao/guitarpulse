@@ -24,6 +24,8 @@ const FULL_DIR = path.join(HERE, '.audio');
 export async function captureSnapshot(BASE) {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  // perfil fixo (o site pede "Quem está tocando?"): o retrato não depende de quem testa
+  await page.addInitScript(() => { localStorage.setItem('gp_profiles_v1', JSON.stringify({ active: 'ptest', list: [{ id: 'ptest', name: 'Teste', color: '#007aff', created: 0 }] })); });
   await page.goto(BASE + '/index.html?snap=' + Date.now(), { waitUntil: 'load' });
   await page.waitForTimeout(400);
   const data = await page.evaluate(() => {

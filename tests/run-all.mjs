@@ -44,6 +44,8 @@ async function startServer() {
   throw new Error('servidor local não subiu');
 }
 const truth = name => JSON.parse(fs.readFileSync(path.join(AUDIO, name), 'utf8'));
+// o site pede um perfil ("Quem está tocando?"); os testes entram com um perfil fixo
+const LOGIN = () => { if (!localStorage.getItem('gp_profiles_v1')) localStorage.setItem('gp_profiles_v1', JSON.stringify({ active: 'ptest', list: [{ id: 'ptest', name: 'Teste', color: '#007aff', created: 0 }] })); };
 
 // ---------------- navegador ----------------
 async function withPage(BASE, { wav, settings, loop = false }, fn) {
@@ -51,6 +53,7 @@ async function withPage(BASE, { wav, settings, loop = false }, fn) {
   if (wav) a.push(`--use-file-for-fake-audio-capture=${path.join(AUDIO, wav)}${loop ? '' : '%noloop'}`);
   const browser = await chromium.launch({ args: a });
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await page.addInitScript(LOGIN);
   const errors = [];
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 200)); });
@@ -328,6 +331,7 @@ const GROUPS = {
   async midi(BASE) {
     const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    await page.addInitScript(LOGIN);
     const errors = [];
     page.on('pageerror', e => errors.push('pageerror: ' + e.message));
     page.on('dialog', d => { errors.push('dialog: ' + d.message()); d.dismiss(); });
@@ -398,7 +402,7 @@ const GROUPS = {
           if (m[2] ? !(o && typeof o[m[2]] === 'function') : typeof o !== 'function') missing.push(m[0]);
         });
         const navOk = [];
-        for (const id of ['cronograma', 'exercicios', 'musicas', 'jornada', 'guitar-teacher', 'treinador']) {
+        for (const id of ['cronograma', 'exercicios', 'musicas', 'jornada', 'guitar-teacher', 'treinador', 'perfil']) {
           showTab(id); await new Promise(r => setTimeout(r, 120));
           const act = document.querySelector('.nav-link.active');
           navOk.push(!!act && GPActions.firstArg(act) === id);
@@ -437,22 +441,29 @@ const GROUPS = {
       await page.click('#journey-root [data-action="journeyOpenLesson"]');
       const introTitle = await page.evaluate(() => (document.querySelector('#journey-root .jr-intro-main h2') || {}).textContent || '');
       // ações do Cronograma, Exercícios e Riffs (registradas em GPActions pelo crono-engine), com cliques reais
-      await page.evaluate(() => { localStorage.removeItem('guitarpulse_crono_progress_v1'); localStorage.removeItem('guitarpulse_ex_progress_v1'); localStorage.removeItem('gp_songs_v1'); showTab('cronograma'); });
+      await page.evaluate(() => { localStorage.removeItem('guitarpulse_crono_progress_v1'); localStorage.removeItem('gp_exercises_v1'); localStorage.removeItem('gp_songs_v1'); localStorage.removeItem('gp_history_v1'); showTab('cronograma'); });
       await page.click('#crono-1 [data-action="toggleCronoStep"]');
-      await page.evaluate(() => showTab('exercicios'));
-      await page.click('[data-action="toggleExCheck"]');
+      await page.click('.nav-link[data-action="showTab"][data-args=\'["exercicios"]\']');
+      await page.click('#ex-card-ex-1');
+      await page.click('#ex-detail-body .sg-today');
+      await page.fill('#ex-best-input', '72');
+      await page.click('#ex-detail-body [data-action="exSaveBest"]');
+      await page.click('#ex-detail-body .sg-back');
+      const exToday = await page.evaluate(() => document.querySelector('#ex-today-count').textContent);
       await page.evaluate(() => showTab('musicas'));
       await page.click('#song-card-riff-1');
       await page.click('#songs-detail-body .sg-status-pick .st-mastered');
       await page.click('#songs-detail-body .sg-back');
       const mastery = await page.evaluate(() => document.querySelector('#songs-mastered-count').textContent);
-      const saved = await page.evaluate(() => ({ crono: localStorage.getItem('guitarpulse_crono_progress_v1'), ex: localStorage.getItem('guitarpulse_ex_progress_v1') }));
+      const saved = await page.evaluate(() => ({ crono: localStorage.getItem('guitarpulse_crono_progress_v1'), ex: localStorage.getItem('gp_exercises_v1'), hist: GPHistory.all().map(e => e.type) }));
       await page.evaluate(() => showTab('cronograma'));
       await page.click('#crono-1 [data-action="openChordInTrainer"]');
       const afterChord = await page.evaluate(() => document.querySelector('section.card.active').id);
       check('interface', 'cliques reais: etapa do Cronograma, exercício do dia, música dominada e acorde no Laboratório',
-        !!saved.crono && saved.crono.length > 2 && !!saved.ex && saved.ex.length > 2 && /^1 de 42/.test(mastery) && afterChord === 'treinador',
-        `cronograma=${saved.crono}, exercícios=${saved.ex}, maestria="${mastery}", acorde→${afterChord}`);
+        !!saved.crono && saved.crono.length > 2 && /"ex-1":72/.test(saved.ex || '') && /^1 de 7/.test(exToday) && /^1 de 42/.test(mastery) && afterChord === 'treinador',
+        `cronograma=${saved.crono}, exercícios=${saved.ex} (${exToday}), maestria="${mastery}", acorde→${afterChord}`);
+      check('interface', 'histórico do perfil registra etapa, exercício, recorde de BPM e música dominada',
+        ['crono-step', 'exercise-done', 'exercise-bpm', 'song-status'].every(t => saved.hist.includes(t)), saved.hist.join(', '));
       check('interface', 'cliques reais: menu, busca e filtro de nível das Músicas e lição da Jornada',
         tabNow === 'musicas' && repVisible === 3 && riffsVisible === 3 && introTitle.length > 0,
         `aba=${tabNow}, busca "Nirvana"=${repVisible}, avançadas=${riffsVisible}, lição="${introTitle}"`);
@@ -480,6 +491,29 @@ const GROUPS = {
       check('interface', 'atalho "Treinar na Pista" do Professor abre a aba Jornada', active === 'jornada', active);
       check('interface', 'sem erros no console', !errors.length, errors.join(' | '));
     });
+    // perfis locais: 1ª visita pede o perfil e herda o progresso antigo; cada perfil tem o seu
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      const errs = [];
+      page.on('pageerror', e => errs.push(e.message));
+      await page.addInitScript(() => { if (!sessionStorage.getItem('seed')) { sessionStorage.setItem('seed', '1'); localStorage.setItem('gp_songs_v1', JSON.stringify({ status: { 'riff-3': 'mastered' } })); } });
+      await page.goto(BASE + '/index.html?perfis=' + Date.now(), { waitUntil: 'load' });
+      const gate = await page.isVisible('#pf-gate');
+      await page.fill('#pf-gate-name', 'Ana');
+      await Promise.all([page.waitForNavigation(), page.click('#pf-gate-form button')]);
+      const ana = await page.evaluate(() => ({ gate: !!document.getElementById('pf-gate'), kept: GPSongs.statusOf('riff-3') }));
+      await page.evaluate(() => GPHistory.log('exercise-done', { id: 'ex-1', title: 'A Aranha' }));
+      await Promise.all([page.waitForNavigation(), page.evaluate(() => GPProfile.logout())]);
+      await page.fill('#pf-gate-name', 'Beto');
+      await Promise.all([page.waitForNavigation(), page.click('#pf-gate-form button')]);
+      const beto = await page.evaluate(() => ({ song: GPSongs.statusOf('riff-3'), hist: GPHistory.all().length, id: GPProfile.list()[0].id }));
+      await Promise.all([page.waitForNavigation(), page.evaluate(id => GPProfile.switchTo(id), beto.id)]);
+      const back = await page.evaluate(() => ({ name: GPProfile.active().name, song: GPSongs.statusOf('riff-3'), hist: GPHistory.all().length }));
+      check('interface', 'perfis: entrada pede o perfil, herda o progresso antigo e cada perfil tem o seu histórico',
+        gate && !ana.gate && ana.kept === 'mastered' && beto.song === 'none' && beto.hist === 0 && back.name === 'Ana' && back.song === 'mastered' && back.hist === 1 && !errs.length,
+        JSON.stringify({ gate, ana, beto: { song: beto.song, hist: beto.hist }, back, errs }));
+    } finally { await browser.close(); }
   },
   async fluxos(BASE) {
     const mic = { input: 'mic', speed: 100, calibrated: true };

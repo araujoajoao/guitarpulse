@@ -43,12 +43,19 @@ function load() {
 function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* ignore */ } }
 const statusOf = id => state.status[id] || 'none';
 function setStatus(id, st, quiet) {
+  if (statusOf(id) === st) return;
   if (st === 'none') delete state.status[id]; else state.status[id] = st;
   save();
-  if (!quiet && st === 'mastered') toast('★ Música dominada! Parabéns pela dedicação!', 'gold');
+  const s = SONGS.find(x => x.id === id);
+  if (window.GPHistory && s) window.GPHistory.log('song-status', { id, title: `${s.title} (${s.artist})`, status: st });
+  if (!quiet && st === 'mastered') toast('Música dominada! Parabéns pela dedicação!', 'gold');
 }
 // qualquer ação de estudo marca a música como "Praticando"
-function touch(id) { if (statusOf(id) === 'none') { setStatus(id, 'learning', true); refreshStatus(); } }
+function touch(id) {
+  const s = SONGS.find(x => x.id === id);
+  if (window.GPHistory && s) window.GPHistory.once('song-practice', { id, title: `${s.title} (${s.artist})` });
+  if (statusOf(id) === 'none') { setStatus(id, 'learning', true); refreshStatus(); }
+}
 
 // ---------------- filtros ----------------
 let filter = { level: 'all', status: 'all', q: '' };
@@ -150,17 +157,13 @@ function songCard(s) {
 const shortKey = k => String(k || '').split(/\s*[\/(]/)[0].trim() || k;
 
 // ---------------- música ----------------
-// o metrônomo da página (ids fixos usados por js/main.js) vive dentro da música aberta;
-// antes de redesenhar ou sair da música ele volta para a "casa" dele, senão o innerHTML o apagaria
-function parkMetro() {
-  const metro = document.getElementById('metronome-box');
-  const home = document.getElementById('songs-metro-home');
-  if (metro && home && metro.parentElement !== home) home.appendChild(metro);
-}
+// o metrônomo da página fica dentro da música aberta (GPMetronome.mount); antes de redesenhar
+// ou sair, ele volta para a casa dele, senão o innerHTML o apagaria
+const parkMetro = () => window.GPMetronome && window.GPMetronome.park();
 
 function lessonsFor(id) {
   const lib = window.GPTabLibrary;
-  return lib && lib.songLessons ? lib.songLessons(id) : [];
+  return lib && lib.lessonsFor ? lib.lessonsFor('song', id) : [];
 }
 
 function renderDetail() {
@@ -176,7 +179,7 @@ function renderDetail() {
   const tuning = (lessons.find(l => l.tuningName) || {}).tuningName;
 
   const parts = s.parts.map((p, k) => {
-    const lesson = lessons.find(l => l.partIndex === k);
+    const lesson = lessons.find(l => l.part === k);
     return `<details class="sg-part" ${k === 0 ? 'open' : ''}>
       <summary><span><i class="fa-solid fa-chevron-right"></i> ${esc(p.label)}</span>
         ${lesson ? `<button type="button" class="sg-mini" ${act('songsTrain', s.id, k)} title="Tocar este trecho na pista da Jornada (microfone, MIDI ou teclado)"><i class="fa-solid fa-gauge-high"></i> Treinar este trecho</button>` : ''}</summary>
@@ -238,9 +241,12 @@ function renderDetail() {
       ${s.tips.map(t => `<div class="tip-box"><div class="tip-header"><i class="${esc(t.icon)}"></i> ${esc(t.title)}</div><p class="tip-desc">${t.html}</p></div>`).join('')}
     </div>`;
 
-  const metro = document.getElementById('metronome-box');
+  mountMetro();
+}
+
+function mountMetro() {
   const slot = document.getElementById('songs-metro-slot');
-  if (metro && slot) slot.appendChild(metro);
+  if (slot && window.GPMetronome) window.GPMetronome.mount(slot);
 }
 
 function refreshStatus() {
@@ -296,7 +302,7 @@ const ACTIONS = {
   },
   songsTrain(id, part) {
     const lessons = lessonsFor(id);
-    const l = lessons.find(x => x.partIndex === Number(part)) || lessons[0];
+    const l = lessons.find(x => x.part === Number(part)) || lessons[0];
     if (!l || typeof window.journeyOpenLibrary !== 'function') return;
     touch(id);
     const M = window.GPMetronome;
@@ -313,6 +319,8 @@ const ACTIONS = {
 
 function init() {
   if (!root()) return;
+  // ao voltar para a aba com uma música aberta, o metrônomo volta para ela
+  document.addEventListener('gp:tab', e => { if (e.detail === 'musicas' && current) mountMetro(); });
   load();
   renderList();
   show('list');
