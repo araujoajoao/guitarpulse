@@ -39,8 +39,6 @@ Plataformas de aprendizado de música costumam ser **caras** e oferecer **tempo 
 
 > **Aviso:** o GuitarPulse **não substitui um professor particular presencial nem uma escola de música.** É um apoio para praticar entre as aulas e no seu ritmo; postura, técnica e musicalidade evoluem muito mais com alguém acompanhando você de perto.
 
-Quer ajudar? Leia o **[guia de contribuição](CONTRIBUTING.md)**: todo commit e todo Pull Request entram na branch `develop`; a `main` (produção) recebe só a `develop`.
-
 ---
 
 ## 🌟 Conteúdo do Hub
