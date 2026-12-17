@@ -6,17 +6,19 @@
 
    Medidas (m):
      peak   volume do ataque            sus   volume 80–130 ms / pico (null = som curto demais)
+     susOverBase  volume 80–130 ms / volume que já havia antes do ataque (null = sem medida)
      grow   máximo depois / pico        late  volume médio ≥ 150 ms / pico
      sharp  rapidez do ataque (1 = instantâneo)
      rr     salto de volume no ataque   hf    rajada de agudos (palheta/unha)
      dk     brilho final / inicial (< 1 escurece; null = sem medida)
-     noise  ruído de fundo              slow  ataque por subida lenta (polegar)
+     noise  ruído do ambiente (medido só em silêncio)   slow  ataque por subida lenta (polegar)
      forced análise interrompida por um novo ataque (nota rápida)
      midi   nota candidata (null = sem altura)   tplOnly  só o modelo harmônico achou a nota
      yinStable  YIN estável (≥ 4 leituras, desvio < 2¢)   yinDev  desvio do YIN (¢)
      tplOk  modelo harmônico confirma   legatoExpected  ligado esperado nesta nota
      pitchAgree  YIN e modelo harmônico apontam a mesma nota   directed  nota esperada confirmada (lição)
      sinceSame  segundos desde a última nota aceita igual (ou oitava); null = nenhuma recente
+     ringingNotNew  a nota é a de uma corda que ainda soa e o som não trouxe energia nova dela
    ========================================================================== */
 (function (root) {
 'use strict';
@@ -27,6 +29,10 @@ const dkOf = m => (m.dk == null ? 1 : m.dk);
 function envelopeOk(m, isChord) {
   if (m.sus == null) return false;
   if (m.sus < 0.12 || m.sus * m.peak < m.noise * 2.5) return false;
+  // palma/batida por cima de uma corda soando: o estalo some (sobra ≤ 35% do pico) e o que fica é só a corda
+  // que já soava (≤ 1,3× o nível de antes do ataque). Teste: palma 0,21 do pico e 0,92× o nível anterior;
+  // palhetada rápida tem razão parecida (0,85–1,3×), mas cada toque mantém 60–70% do próprio pico.
+  if (m.susOverBase != null && m.susOverBase < 1.3 && m.sus < 0.35) return false;
   return m.grow <= (isChord ? 1.9 : 1.6);
 }
 
@@ -73,6 +79,9 @@ function noteVerdict(m) {
   // Reverberação, batimento da corda e quique do dedo reexcitam de leve (dado real: ×1,56); um toque
   // repetido de verdade salta ×3–9 ou traz rajada de palheta.
   if (m.sinceSame != null && m.sinceSame < 0.5 && !m.legatoExpected && m.rr < 2.5 && m.hf < 2) return 'mesmo toque (reverberação)';
+  // a nota de uma corda que ainda soa, sem energia nova dela: com ataque fraco, é outro som por cima da
+  // corda antiga (nota suave em outra corda, batida), não um novo toque dela
+  if (m.ringingNotNew && !m.directed && !m.legatoExpected && m.rr < 2.5 && m.hf < 2) return 'corda anterior ainda soando';
   return null;
 }
 

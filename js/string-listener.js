@@ -174,6 +174,7 @@ const L = {
   wlCtx: null, wlReady: null, wlOk: false,
   env: [],                 // [{t, r, h}] blocos recentes (volume e agudos)
   noise: 0.0015, hNoise: 0.0005,
+  ambient: 0.0015,         // ruído do AMBIENTE: só sobe em silêncio de verdade (≥ 2,5 s sem ataque); usado nas regras
   lastOnsetT: -1,
   an: null,                // análise em andamento após um ataque
   expect: null,            // {type:'note', midi, legato} | {type:'chord', chord}
@@ -392,6 +393,16 @@ function processBlock(t, r, h, sr) {
     L.noise = Math.max(0.0002, Math.min(L.noise, 0.05));
     L.hNoise = h < L.hNoise ? L.hNoise * 0.85 + h * 0.15 : L.hNoise * 0.997 + h * 0.003;
     L.hNoise = Math.max(0.00005, Math.min(L.hNoise, 0.05));
+    // L.noise (limiar de ataque) sobe com as cordas ainda soando, o que deixa a detecção conservadora.
+    // As regras de "é corda?" comparam o volume da nota com o ambiente de verdade: com o ruído inflado, notas
+    // suaves certas eram barradas (dado real: 0,004 → 0,046 tocando).
+    // sobe só depois de 3 s de som ESTÁVEL (±5% em ~0,3 s), como ventilador ou ar-condicionado.
+    // Corda soando decai e oscila: o ambiente fica com o último valor medido em silêncio.
+    const past = env[0];
+    if (!(t - past.t > 0.25 && r >= past.r * 0.95 && r <= past.r * 1.05)) L.steadySince = t;
+    if (r < L.ambient) L.ambient = L.ambient * 0.85 + r * 0.15;
+    else if (t - L.lastOnsetT > 2.5 && t - (L.steadySince || 0) > 3) L.ambient = L.ambient * 0.997 + r * 0.003;
+    L.ambient = Math.max(0.0002, Math.min(L.ambient, 0.05));
   }
 
   if (L.an) {
@@ -418,6 +429,7 @@ function processBlock(t, r, h, sr) {
     an.diagNote = `re-ancorado +${Math.round((t - an.t0) * 1000)}ms`;
     an.t0 = t; an.peak = r; an.firstR = r; an.later = []; an.pitches = []; an.pitchAge = []; an.bright = []; an.attackBlocks = [r];
     an.rmsRatio = Math.max(an.rmsRatio, r / rb); an.hfRatio = Math.max(an.hfRatio, h / hb);
+    // base (nível antes do ataque) continua a do 1º contato: o som que já havia antes do toque
     an.noteRes = null; an.chordRes = null; an.lag = null;
     L.lastOnsetT = t;
     return;
@@ -439,7 +451,7 @@ function processBlock(t, r, h, sr) {
   const dClick = C && C.lastClickAt >= 0 ? t - C.lastClickAt : 99;
   L.an = {
     t0: t, peak: r, firstR: r, later: [], pitches: [], pitchAge: [], bright: [], attackBlocks: [r], slow: slowRise, ex: L.expect,
-    hfRatio: h / hb, rmsRatio: r / rb,
+    hfRatio: h / hb, rmsRatio: r / rb, base: rb,
     atClick: dClick > -0.01 && dClick < 0.08,
     preN: Float32Array.from(L.nPrev),
     preF: Float32Array.from(L.fPrev),
@@ -544,6 +556,8 @@ function finalize(an, forced, sr) {
     midi, tplOnly, tplOk: !!(tr && tr.ok), legatoExpected: !!legatoExpected, directed,
     pitchAgree: !!(qy && tr && tr.ok && octEq(qy.midi, tr.midi)),
     sinceSame: sinceSame(midi, an.t0),
+    // a nota é a de uma corda que ainda soa e o som não trouxe energia nova dela
+    ringingNotNew: !!(qy && midi != null && octEq(midi, qy.midi) && ringing(qy.midi) && !yinIsNew),
     yinStable: !!(yc && yc.dev < 2 && yc.n >= 4), yinDev: yc ? +yc.dev.toFixed(1) : null
   });
   L.curExtra = Object.assign({}, m, { yin: yc ? +freqToMidiF(yc.freq).toFixed(2) : null, tpl: tr && tr.ok ? tr.midi : null });
@@ -588,10 +602,12 @@ function metrics(an, forced) {
   return {
     peak: +an.peak.toFixed(4),
     sus: sus.length ? +(mean(sus) / pk).toFixed(3) : null,
+    // sustentação / nível que já havia antes do ataque (corda nova soando > o que já soava)
+    susOverBase: sus.length && an.base ? +(mean(sus) / an.base).toFixed(2) : null,
     grow: later.length ? +(Math.max(...later.map(x => x.r)) / pk).toFixed(3) : 0,
     late: late.length ? +(mean(late) / pk).toFixed(3) : null,
     sharp: +(Math.max(...an.attackBlocks) / pk).toFixed(3), rr: +an.rmsRatio.toFixed(2), hf: +an.hfRatio.toFixed(2),
-    dk: br.length > 1 && br[0].b > 0 ? +(br[br.length - 1].b / br[0].b).toFixed(3) : null, noise: +L.noise.toFixed(4),
+    dk: br.length > 1 && br[0].b > 0 ? +(br[br.length - 1].b / br[0].b).toFixed(3) : null, noise: +L.ambient.toFixed(4), onsetNoise: +L.noise.toFixed(4),
     slow: !!an.slow, forced: !!forced
   };
 }
@@ -808,12 +824,13 @@ window.GPListener = {
   // afinador: aceita notas fora do centro (é justamente o que o aluno precisa ver para afinar)
   setTunerMode(v) { L.tunerMode = !!v; },
   getNoise: () => L.noise,
+  getAmbient: () => L.ambient,
   getTuningCents: () => L.tuningCents,
   mountDiagPanel, copyDiagnostics,
   clearDiagnostics() { L.diag = []; saveDiag(); panels.forEach(renderPanel); },
   getDiagnostics() {
     const A = window.GPAudio, ctx = A && A.getContext && A.getContext();
-    return JSON.stringify({ app: 'GuitarPulse StringListener v2.2', engine: L.engine, sampleRate: ctx ? ctx.sampleRate : null, noise: +L.noise.toFixed(4), tuningCents: +L.tuningCents.toFixed(1), ua: navigator.userAgent.replace(/\s+/g, ' ').slice(0, 120), legenda: 'pico=volume do ataque; sust=volume 80–130ms/pico; cresc=máximo depois/pico; ataque=rapidez (1=instantâneo); palheta=rajada de agudos; timbre=brilho final/inicial (<1 escurece)', decisions: L.diag }, null, 1);
+    return JSON.stringify({ app: 'GuitarPulse StringListener v2.3', engine: L.engine, sampleRate: ctx ? ctx.sampleRate : null, noise: +L.noise.toFixed(4), ambient: +L.ambient.toFixed(4), tuningCents: +L.tuningCents.toFixed(1), ua: navigator.userAgent.replace(/\s+/g, ' ').slice(0, 120), legenda: 'pico=volume do ataque; sust=volume 80–130ms/pico; cresc=máximo depois/pico; ataque=rapidez (1=instantâneo); palheta=rajada de agudos; timbre=brilho final/inicial (<1 escurece)', decisions: L.diag }, null, 1);
   },
   // mesma nota, ou uma oitava acima em notas graves (fundamental fraca em microfones pequenos)
   matches(played, target) { return played === target || (target < 52 && played === target + 12); },

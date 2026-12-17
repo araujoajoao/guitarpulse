@@ -28,7 +28,7 @@ const CONCURRENCY = +(opt('--jobs') || 4);
 
 // ---------------- preparação ----------------
 function generateAudio() {
-  if (fs.existsSync(path.join(AUDIO, 'lesson_bounce.wav')) && !args.includes('--regen')) return;
+  if (fs.existsSync(path.join(AUDIO, 'soft_over_ring.wav')) && !args.includes('--regen')) return;
   console.log('• gerando áudios de teste…');
   const r = spawnSync(PY, [path.join(HERE, 'audio', 'generate.py'), AUDIO], { stdio: 'inherit' });
   if (r.status !== 0) { console.error('Falha ao gerar áudio (precisa de numpy e scipy: pip install -r tests/requirements.txt)'); process.exit(2); }
@@ -86,6 +86,12 @@ async function listen(BASE, wav, seconds, { chord = null, sequence = null, hold 
         for (let i = 0; i < 100 && GL.getEngine() !== 'worklet'; i++) await new Promise(r => setTimeout(r, 10));
         window.requestAnimationFrame = () => 0;
       }
+      window.__nmax = { ambient: 0, onset: 0 };
+      setInterval(() => {
+        if (ctx.currentTime - window.__c0 < 1.0) return; // depois do aquecimento
+        if (GL.getAmbient) window.__nmax.ambient = Math.max(window.__nmax.ambient, GL.getAmbient());
+        window.__nmax.onset = Math.max(window.__nmax.onset, GL.getNoise());
+      }, 50);
       if (jank) setInterval(() => { const t = performance.now(); while (performance.now() - t < jank); }, 400);
       if (chord) GL.expectChord(CHORDS.find(c => c.id === chord));
       if (hold) {
@@ -113,12 +119,13 @@ async function listen(BASE, wav, seconds, { chord = null, sequence = null, hold 
     await page.waitForTimeout(seconds * 1000);
     const ev = await page.evaluate(() => window.__ev);
     const engine = await page.evaluate(() => GPListener.getEngine());
+    const noise = await page.evaluate(() => window.__nmax);
     if (process.env.DUMP) {
       const tag = `${wav}${chord ? '_' + chord : ''}${jank ? '_jank' + jank : ''}${noFrames ? '_semquadros' : ''}${slowWorklet ? '_wlLento' : ''}`;
       fs.writeFileSync(path.join(AUDIO, `eventos_${tag}.json`), JSON.stringify(ev));
       fs.writeFileSync(path.join(AUDIO, `diagnostico_${tag}.json`), await page.evaluate(() => GPListener.getDiagnostics()));
     }
-    return { ev, errors, engine };
+    return { ev, errors, engine, noise };
   });
 }
 
@@ -216,6 +223,22 @@ const GROUPS = {
       `leve → ${echo || 'aceita'}; repetido → ${again || 'aceita'}`);
     check('reais', 'cliques, batidas, resíduos e notas falsas reais recusados', nao.every(x => x.ok),
       `${nao.filter(x => x.ok).length}/${nao.length}${nao.some(x => !x.ok) ? ' — ' + nao.filter(x => !x.ok).map(bad).join(' | ') : ''}`);
+  },
+  // cordas graves fortes soando por muito tempo + notas suaves: o ruído do AMBIENTE (usado nas regras) não pode
+  // subir com o som das cordas, e nenhuma nota pode sair com a altura errada
+  async suaves(BASE) {
+    const gab = truth('soft_over_ring_truth.json');
+    const { ev, errors, noise } = await listen(BASE, 'soft_over_ring.wav', gab[gab.length - 1].t + 3);
+    const off = alignOffset(ev, gab.map(g => ({ t: g.t, kind: 'note' })), 0.12);
+    const notes = ev.filter(e => e.k === 'note');
+    const wrong = notes.filter(e => !gab.some(g => Math.abs(e.t - off - g.t) < 0.12 && matches(e.d.midi, g.midi))).length;
+    const loud = gab.filter(g => g.kind === 'forte').filter(g => notes.some(e => Math.abs(e.t - off - g.t) < 0.12 && matches(e.d.midi, g.midi))).length;
+    check('suaves', 'ruído do ambiente continua no nível do ambiente com as cordas soando', noise.ambient <= 0.004,
+      `ambiente máx. ${noise.ambient.toFixed(4)} (limiar de ataque máx. ${noise.onset.toFixed(4)})`);
+    // limite conhecido (já existia): nota suave por cima de uma corda forte ainda soando pode sair como a corda
+    // forte (1 caso neste áudio). O critério impede que piore.
+    check('suaves', 'cordas fortes reconhecidas; notas com altura errada não aumentam (limite conhecido: 1)', loud === 4 && wrong <= 1, `fortes ${loud}/4, erradas ${wrong}`);
+    check('suaves', 'sem erros no console', !errors.length, errors.join(' | '));
   },
   // um toque, uma nota: reverberação da sala e batimento da corda não podem contar a próxima nota igual
   async reverb(BASE) {

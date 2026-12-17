@@ -1,6 +1,6 @@
 {
  "origem": "Diagnóstico real (botão Copiar) de violão em Mac + Chrome, 16/12/2026. Sessão A = lições da Jornada (12:43, versão anterior às correções de ataque fraco; as medidas são calculadas do mesmo jeito). Sessão B = afinador da Jornada (19:51, versão atual).",
- "rotulos": "Leitura das medidas, sem o áudio: 'corda' = toque real (decai: sus 0,3–0,75; ataque rápido; volume razoável); 'nao-corda' = clique de metrônomo/batida (sus ≤ 0,2 com rajada enorme), resíduo da corda anterior (timbre ×20–100) ou nota falsa já identificada. Casos ambíguos e os que falharam só pelo ruído de fundo inflado (item 4, medido antes das regras) ficaram de fora.",
+ "rotulos": "Leitura das medidas, sem o áudio: 'corda' = toque real (decai: sus 0,3–0,75; ataque rápido; volume razoável); 'nao-corda' = clique de metrônomo/batida (sus ≤ 0,2 com rajada enorme), resíduo da corda anterior (timbre ×20–100) ou nota falsa já identificada. Casos ambíguos ficaram de fora. Nos três registros barrados pelo ruído inflado, 'noise' é o ambiente medido no início da sessão (o diagnóstico da época não separava ambiente de limiar de ataque).",
  "campos": ["t", "sessao", "rotulo", "peak", "sus", "grow", "sharp", "rr", "hf", "dk", "noise", "forced", "yin", "tpl", "obs"],
  "registros": [
   [2.87, "B", "corda", 0.1588, 0.39, 0.48, 0.77, 2.18, 1.1, 1.68, 0.0042, false, null, null, "afinador: timbre clareando"],
@@ -28,6 +28,9 @@
   [54.64, "B", "corda", 0.2280, 0.64, 0.81, 1.00, 9.69, 1.6, 1.64, 0.0084, false, null, null, "afinador: timbre clareando"],
   [66.78, "B", "corda", 0.0942, 0.62, 0.68, 1.00, 6.51, 1.9, 1.55, 0.0115, false, null, null, "afinador: timbre clareando"],
   [67.55, "B", "corda", 0.0955, 0.52, 0.64, 1.00, 3.79, 1.7, 1.91, 0.0132, false, null, null, "afinador: timbre clareando"],
+  [24.02, "B", "corda", 0.1304, 0.34, 0.42, 1.00, 2.12, 1.2, 1.80, 0.0042, false, null, null, "afinador: barrada pelo ruído inflado (0,0233); noise = ambiente medido no início da sessão"],
+  [24.34, "B", "corda", 0.1414, 0.41, 0.51, 0.91, 2.78, 0.8, 1.41, 0.0042, false, null, null, "afinador: barrada pelo ruído inflado (0,0233); noise = ambiente medido no início da sessão"],
+  [65.89, "B", "corda", 0.0693, 0.45, 0.58, 1.00, 2.33, 1.6, 0.97, 0.0042, false, 59.12, 59, "afinador: Si certo barrado pelo ruído inflado (0,016); noise = ambiente medido no início da sessão"],
   [9.97, "B", "corda", 0.0889, 0.46, 0.51, 0.99, 5.80, 1.2, 0.73, 0.0113, false, 39.90, 40, "aceita"],
   [55.77, "B", "corda", 0.2168, 0.63, 0.85, 1.00, 8.70, 2.1, 1.62, 0.0180, false, 44.98, 45, "aceita"],
   [60.37, "B", "corda", 0.1378, 0.58, 0.73, 1.00, 5.14, 1.7, 1.00, 0.0153, true, 50.08, 50, "aceita (interrompida, YIN e modelo de acordo)"],

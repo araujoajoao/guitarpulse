@@ -208,7 +208,25 @@ def reverb_single():
     dump('reverb_single_truth.json', truth)
 
 
+def soft_over_ring():
+    """Cordas graves fortes soando longamente e notas suaves nas agudas por cima (como no afinador/dedilhado):
+    o ruído de fundo estimado não pode subir com o som das cordas e passar a barrar as notas suaves."""
+    S.reseed(64)
+    ev, truth, t = [], [], 1.5
+    for k in range(4):
+        low = [40, 45, 40, 45][k]
+        ev.append((t, S.ks(S.m2f(low), dur=6.0, amp=0.6)))
+        truth.append({'t': t, 'midi': low, 'kind': 'forte'})
+        for j, m in enumerate([64, 59, 64]):
+            ts = t + 1.4 + j * 1.3
+            ev.append((ts, S.ks(S.m2f(m), dur=1.6, amp=0.15)))
+            truth.append({'t': ts, 'midi': m, 'kind': 'suave'})
+        t += 5.5
+    save('soft_over_ring.wav', ev, t + 1)
+    dump('soft_over_ring_truth.json', truth)
+
+
 if __name__ == '__main__':
-    for fn in (notes_and_chords, hard_cases, real_attacks, six_strings, lessons, reverb_single):
+    for fn in (notes_and_chords, hard_cases, real_attacks, six_strings, lessons, reverb_single, soft_over_ring):
         fn()
         print('ok', fn.__name__)
