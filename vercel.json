@@ -2,6 +2,8 @@
   "version": 2,
   "cleanUrls": true,
   "routes": [
+    { "src": "/(.*)", "headers": { "X-Frame-Options": "SAMEORIGIN", "X-Content-Type-Options": "nosniff" }, "continue": true },
+    { "src": "/treinador_acordes(\\.html)?", "status": 301, "headers": { "Location": "/#treinador" } },
     {
       "src": "/(.*)",
       "dest": "/$1"
