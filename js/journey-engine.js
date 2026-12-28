@@ -228,7 +228,8 @@ function renderLibrary() {
 // ==========================================================================
 // TELA 2: Introdução da lição
 // ==========================================================================
-let settings = { input: 'tap', speed: 100 };
+// view: 'simple' = números da tablatura (casas); 'chords' = modo normal, com diagramas de acordes e nomes das notas
+let settings = { input: 'tap', speed: 100, view: 'simple' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(STORE_KEY + '_settings') || '{}')); } catch (e) { /* ignore */ }
 function saveSettings() { try { localStorage.setItem(STORE_KEY + '_settings', JSON.stringify(settings)); } catch (e) { /* ignore */ } }
 
@@ -305,6 +306,8 @@ function renderIntro() {
         <button type="button" class="jr-btn-ghost full" ${act('journeyOpenTuner')}><i class="fa-solid fa-sliders"></i> Afinar e testar microfone ${settings.calibrated ? '<span class="jr-ok-tag">✓ testado</span>' : ''}</button>
         <div class="jr-mic-tip"><i class="fa-brands fa-apple"></i> No Mac, deixe o "Modo do Microfone" em <b>Padrão</b> (não "Isolamento de Voz"). Use fones: assim o microfone só ouve o violão.</div>
       </div>
+      <h4>Como ver a pista?</h4>
+      <div class="jr-inputs jr-views">${viewButtons()}</div>
       <h4>Velocidade <span id="jr-speed-val">${speed}% · ${Math.round(l.bpm * speed / 100)} BPM</span></h4>
       <input type="range" class="jr-range" min="50" max="${lib ? 150 : 100}" step="5" value="${speed}" ${actOn('input', 'journeySetSpeed', '$value')}>
       ${rec && rec.bestBpm ? `<p class="jr-rec-line"><i class="fa-solid fa-trophy"></i> Recorde limpo: <b>${rec.bestBpm} BPM</b></p>` : ''}
@@ -313,6 +316,19 @@ function renderIntro() {
       <button type="button" class="jr-btn-ghost full" ${act('journeyStart', 'demo')}><i class="fa-solid fa-eye"></i> Ver demonstração</button>
     </aside>
   </div>`;
+}
+
+const VIEWS = [
+  ['simple', 'fa-hashtag', 'Simples', 'Números das casas (tablatura)'],
+  ['chords', 'fa-guitar', 'Normal', 'Diagramas de acordes e nomes das notas']
+];
+const chordView = () => settings.view === 'chords';
+function viewButtons() {
+  return VIEWS.map(([k, ico, t, d]) => `<button type="button" class="jr-input ${(settings.view || 'simple') === k ? 'active' : ''}" ${act('journeySetView', k)}><i class="fa-solid ${ico}"></i><span><b>${t}</b><small>${d}</small></span></button>`).join('');
+}
+function updateViewBtn() {
+  const b = document.getElementById('jr-view-btn');
+  if (b) b.innerHTML = chordView() ? '<i class="fa-solid fa-hashtag"></i> Ver números' : '<i class="fa-solid fa-guitar"></i> Ver acordes';
 }
 
 let introShapes = [];
@@ -411,6 +427,7 @@ function renderPlayerShell() {
     <span class="jr-detected" id="jr-detected">—</span>
     <div class="jr-controls-right">
       <button type="button" class="jr-btn-ghost" id="jr-tap-btn" ${act('journeyTap')}><i class="fa-solid fa-hand-pointer"></i> Toquei! <kbd>Espaço</kbd></button>
+      <button type="button" class="jr-btn-ghost" id="jr-view-btn" title="Alternar entre números (tablatura) e acordes" ${act('journeyToggleView')}></button>
       <button type="button" class="jr-btn-ghost" ${act('journeyTogglePause')} id="jr-pause-btn"><i class="fa-solid fa-pause"></i> Pausar</button>
       <button type="button" class="jr-btn-ghost" ${act('journeyStart', P.mode)}><i class="fa-solid fa-rotate-right"></i> Reiniciar</button>
     </div>
@@ -418,6 +435,7 @@ function renderPlayerShell() {
   ${settings.input === 'mic' && P.mode !== 'demo' ? '<div id="jr-diag"></div>' : ''}`;
   if (window.GPListener) window.GPListener.mountDiagPanel(document.getElementById('jr-diag'), 'journey', 4);
   updateInputBadge();
+  updateViewBtn();
   renderTarget();
 }
 
@@ -760,7 +778,14 @@ function draw() {
       g.fillStyle = '#0d0d0f';
       g.font = '800 15px Inter, -apple-system, sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(ev.state === 'hit' ? '✓' : String(ev.f), x + wrongShake, y + 1);
+      if (ev.state === 'hit') g.fillText('✓', x + wrongShake, y + 1);
+      else if (chordView()) {
+        // modo normal: nome da nota no círculo, casa logo abaixo
+        g.font = '800 11px Inter, -apple-system, sans-serif';
+        g.fillText(NOTE_PT[NOTE_NAMES[midiOf(ev) % 12]], x + wrongShake, y - 3);
+        g.font = '700 8.5px Inter, -apple-system, sans-serif';
+        g.fillText(ev.f === 0 ? 'solta' : 'c' + ev.f, x + wrongShake, y + 8);
+      } else g.fillText(String(ev.f), x + wrongShake, y + 1);
       if (ev.finger && ev.state !== 'hit') {
         g.fillStyle = 'rgba(240,240,245,0.75)';
         g.font = '600 10px Inter, -apple-system, sans-serif';
@@ -776,14 +801,17 @@ function draw() {
       const top = padT - 14, bot = H - padB + 14;
       const col = ev.state === 'hit' ? '#30d158' : ev.state === 'miss' ? '#5a5a66' : '#007aff';
       g.fillStyle = col; g.globalAlpha = 0.14;
-      const pw = Math.max(24, Math.min(40, w - 4)), half = pw / 2; // formas próximas (semicolcheias) ficam mais estreitas
+      const diag = chordView() && ch && w >= 50; // modo normal: diagrama do acorde (se houver espaço)
+      const pw = diag ? Math.min(74, w - 6) : Math.max(24, Math.min(40, w - 4)), half = pw / 2; // formas próximas (semicolcheias) ficam mais estreitas
       roundRect(g, x - half + wrongShake, top, Math.max(pw, w - 6), bot - top, 12); g.fill();
       g.globalAlpha = 1;
       if (isCur) { g.shadowColor = col; g.shadowBlur = 18; }
       g.strokeStyle = col; g.lineWidth = 2.5;
+      if (diag) { g.fillStyle = 'rgba(13,13,15,0.92)'; roundRect(g, x - half + wrongShake, top, pw, bot - top, 12); g.fill(); }
       roundRect(g, x - half + wrongShake, top, pw, bot - top, 12); g.stroke();
       g.shadowBlur = 0;
-      if (ch) {
+      if (diag) drawChordDiagram(g, ch, x + wrongShake, top + 6, pw - 16, bot - top - 12, ev.state);
+      else if (ch) {
         ch.frets.forEach((f, s) => {
           const y = yOf(s);
           g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -797,6 +825,8 @@ function draw() {
             g.fillText(String(f), x + wrongShake, y + 0.5);
           }
         });
+      }
+      if (ch) {
         g.fillStyle = '#f0f0f5';
         const narrow = w < 50;
         g.font = `800 ${narrow ? 11 : 14}px Inter, -apple-system, sans-serif`;
@@ -827,6 +857,41 @@ function draw() {
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('Pausado', W / 2, H / 2);
   }
+}
+
+// diagrama vertical do acorde (cordas em pé, 6ª à esquerda), desenhado na pista
+function drawChordDiagram(g, ch, cx, y0, w, h, state) {
+  const nF = 4;
+  const pos = ch.frets.filter(f => f > 0);
+  const hi = pos.length ? Math.max(...pos) : 0;
+  const shift = hi > nF ? Math.max(0, Math.min(ch.startFret || 99, ...pos) - 1) : 0;
+  const label = shift ? `${shift + 1}ª` : null;
+  const gh = Math.min(h - 14, w * 1.6); // proporção de diagrama de cifra, centrado na faixa
+  y0 += (h - 14 - gh) / 2;
+  const topY = y0 + 12, dy = gh / nF, dx = w / 5, x0 = cx - w / 2;
+  g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = 1;
+  for (let f = 1; f <= nF; f++) { g.beginPath(); g.moveTo(x0, topY + f * dy); g.lineTo(x0 + w, topY + f * dy); g.stroke(); }
+  g.strokeStyle = '#8e8e99';
+  for (let s = 0; s < 6; s++) { g.beginPath(); g.moveTo(x0 + s * dx, topY); g.lineTo(x0 + s * dx, topY + gh); g.stroke(); }
+  g.strokeStyle = '#f0f0f5'; g.lineWidth = shift || label ? 1.5 : 3.5;
+  g.beginPath(); g.moveTo(x0, topY); g.lineTo(x0 + w, topY); g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (label) {
+    g.fillStyle = '#00c6ff'; g.font = '700 9px Inter, sans-serif';
+    g.textAlign = 'right'; g.fillText(label, x0 - 3, topY + dy / 2); g.textAlign = 'center';
+  }
+  const r = Math.max(3, Math.min(dx * 0.42, dy * 0.38, 8));
+  ch.frets.forEach((f, s) => {
+    const x = x0 + s * dx;
+    if (f < 0) { g.fillStyle = 'rgba(255,255,255,0.45)'; g.font = '700 9px Inter, sans-serif'; g.fillText('×', x, y0 + 5); return; }
+    if (f === 0) { g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y0 + 5, 3, 0, Math.PI * 2); g.stroke(); return; }
+    const rf = f - shift;
+    if (rf < 1 || rf > nF) return;
+    g.fillStyle = state === 'hit' ? '#30d158' : STRING_COLORS[s];
+    g.beginPath(); g.arc(x, topY + (rf - 0.5) * dy, r, 0, Math.PI * 2); g.fill();
+    const fg = ch.fingers && ch.fingers[s];
+    if (fg && r >= 5) { g.fillStyle = '#0d0d0f'; g.font = `800 ${Math.round(r * 1.3)}px Inter, sans-serif`; g.fillText(String(fg), x, topY + (rf - 0.5) * dy + 0.5); }
+  });
 }
 
 function roundRect(g, x, y, w, h, r) {
@@ -1172,6 +1237,8 @@ ACTIONS.journeyTap = tap;
 ACTIONS.journeyTogglePause = togglePause;
 ACTIONS.journeyExitPlayer = () => { stopPlayer(); renderIntro(); };
 ACTIONS.journeySetInput = k => { settings.input = k; saveSettings(); renderIntro(); };
+ACTIONS.journeySetView = k => { settings.view = k === 'chords' ? 'chords' : 'simple'; saveSettings(); renderIntro(); };
+ACTIONS.journeyToggleView = () => { settings.view = chordView() ? 'simple' : 'chords'; saveSettings(); updateViewBtn(); if (P && P.paused) draw(); };
 ACTIONS.journeySetSpeed = v => {
   const val = parseInt(v, 10);
   if (currentLesson && isLib(currentLesson)) { libRec(currentLesson).speed = val; saveProgress(); }
