@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import net from 'node:net';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { compareSnapshot } from './snapshot.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -304,6 +305,39 @@ const GROUPS = {
     }
   },
   async acordes(BASE) {
+    // regra pura, sem depender de em que bloco de áudio cai o ataque: a fala de chords_laptop.wav detectada
+    // um bloco depois do início da sílaba (medidas do diagnóstico real da escuta) não vira "acorde errado";
+    // os acordes batidos de chords.wav continuam passando
+    {
+      const RULES = createRequire(import.meta.url)(path.join(ROOT, 'js', 'listener-rules.js'));
+      const base = { forced: false, slow: false, noise: 0.0007 };
+      const speech = [
+        { peak: 0.3873, sus: 0.778, susOverBase: 51.57, grow: 0.83, late: 0.784, sharp: 1, rr: 9.18, hf: 12.28, dk: 0.934 },
+        { peak: 0.3873, sus: 0.778, susOverBase: 51.57, grow: 0.83, late: 0.782, sharp: 1, rr: 9.18, hf: 12.28, dk: 0.946 }
+      ];
+      const strums = [
+        { peak: 0.5257, sus: 0.739, susOverBase: 68.53, grow: 0.816, late: 0.579, sharp: 0.67, rr: 41.51, hf: 200.27, dk: 0.294 },
+        { peak: 0.4162, sus: 0.72, susOverBase: 63.92, grow: 0.856, late: 0.6, sharp: 0.62, rr: 15.41, hf: 68.14, dk: 0.21 }
+      ];
+      const speechOut = speech.map(m => RULES.chordVerdict(Object.assign({}, base, m), 'wrong'));
+      const strumOut = strums.map(m => RULES.chordVerdict(Object.assign({}, base, m), 'match'));
+      check('acordes', 'regras: fala detectada no meio da sílaba recusada; acordes batidos aceitos',
+        speechOut.every(Boolean) && strumOut.every(x => !x), `fala → ${speechOut.join(' / ') || 'aceita'} · batidas → ${strumOut.map(x => x || 'aceita').join(' / ')}`);
+    }
+    // 1º acorde logo depois de ligar a escuta, com o worklet atrasado (motor de reserva no início): flutuações do
+    // ruído do ambiente não podem virar ataque antes de a escuta aprender o ambiente. Uma delas, 17 ms antes da
+    // batida, engolia o ataque verdadeiro e o Mi menor era aceito como Mi maior (falhava sempre com 1,5 s de atraso)
+    {
+      const [asE, asEm] = await Promise.all([
+        listen(BASE, 'chords.wav', 2.2, { chord: 'e_maj', slowWorklet: 1500 }),
+        listen(BASE, 'chords.wav', 2.2, { chord: 'e_min', slowWorklet: 1500 })
+      ]);
+      const first = r => r.ev.filter(e => (e.k === 'chord' || e.k === 'reject') && e.t < 2);
+      const fE = first(asE), fEm = first(asEm);
+      check('acordes', '1º acorde com o worklet atrasado: Mi menor nunca aceito como Mi maior; 1 ataque por batida',
+        !fE.some(e => e.d.match) && fEm.filter(e => e.d.match).length === 1 && fE.length === 1 && fEm.length === 1,
+        `esperando E: ${fE.map(e => e.t.toFixed(2) + (e.k === 'chord' ? (e.d.match ? ' aceito' : ' diferente') : ' ' + e.d.reason)).join(', ') || 'nada'} · esperando Em: ${fEm.map(e => e.t.toFixed(2) + (e.k === 'chord' ? (e.d.match ? ' aceito' : ' diferente') : ' ' + e.d.reason)).join(', ') || 'nada'}`);
+    }
     const ids = ['e_min', 'a_min', 'e_maj', 'g_maj', 'c_maj', 'd_maj', 'd_min'];
     for (const wav of ['chords.wav', 'chords_laptop.wav']) {
       const gab = truth('chords_truth.json');
@@ -425,7 +459,7 @@ const GROUPS = {
       const [a, b] = await Promise.all([labRun(BASE, wav, 'strum', right, 27), labRun(BASE, wav, 'strum', wrong, 27)]);
       const okLab = chords.filter((c, i) => a.done.includes(i)).length;
       const minDiag = wav.includes('laptop') ? 5 : 6;
-      check('laboratorio', `${wav} batida: acorde selecionado reconhecido (mín. ${minDiag}/7, igual à Jornada)`, okLab >= minDiag, `${okLab}/7`);
+      check('laboratorio', `${wav} batida: acorde selecionado reconhecido (mín. ${minDiag}/7, igual à Jornada)`, okLab >= minDiag, `${okLab}/7${okLab < 7 ? ' — faltou ' + chords.filter((c, i) => !a.done.includes(i)).map(c => c.id).join(', ') : ''}`);
       // cada acorde reconhecido fica no progresso (gp_lab_v1) e no histórico; o trocado não grava nada
       const okIds = [...new Set(chords.filter((c, i) => a.done.includes(i)).map(c => c.id))];
       const savedIds = Object.keys(a.saved.done || {});
