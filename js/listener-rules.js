@@ -46,7 +46,9 @@ function pluckGates(m, isChord) {
   // logo após o ataque a corda fica mais "escura" e/ou perde volume; voz mantém timbre e volume
   const darken = dkOf(m);
   const ampRatio = m.late == null ? 1 : m.late;
-  if (darken > 0.85 && ampRatio > 0.8) return 'som sustentado sem decaimento (voz?)';
+  // acorde batido escurece muito (brilho ×0,2–0,6 nos testes); a fala detectada um bloco depois do início
+  // da sílaba fica com volume ×0,78 e brilho ×0,93–0,95: com timbre parado, ×0,7 de volume já é voz
+  if (darken > 0.85 && ampRatio > (isChord ? 0.7 : 0.8)) return 'som sustentado sem decaimento (voz?)';
   // ataque lento só vale se o timbre escurecer claramente (corda); voz/TV não escurecem
   if (m.slow && darken > 0.8) return 'ataque lento sem escurecer (voz?)';
   return null;

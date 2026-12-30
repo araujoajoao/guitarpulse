@@ -389,9 +389,14 @@ function processBlock(t, r, h, sr) {
   // ruído ambiente adaptativo (volume e agudos): cai rápido, sobe devagar; congelado durante sons
   const quiet = !L.an && (t - L.lastOnsetT > 0.5);
   if (quiet && !selfSoundActive()) {
-    L.noise = r < L.noise ? L.noise * 0.85 + r * 0.15 : L.noise * 0.997 + r * 0.003;
+    // no aquecimento (microfone recém-aberto, nada tocado ainda) o ruído é aprendido rápido nos dois sentidos.
+    // Antes subia só 0,3% por bloco desde 0,0015: com ambiente de 0,006 o limiar de ataque mal chegava a
+    // 0,012 ao fim dos 0,75 s, e cada flutuação do ruído (0,013) virava ataque. Uma delas, 17 ms antes da
+    // 1ª batida, engolia o ataque verdadeiro e o Mi menor era julgado (e aceito) como Mi maior.
+    const up = t < (L.warmUntil || 0) ? 0.15 : 0.003;
+    L.noise = r < L.noise ? L.noise * 0.85 + r * 0.15 : L.noise * (1 - up) + r * up;
     L.noise = Math.max(0.0002, Math.min(L.noise, 0.05));
-    L.hNoise = h < L.hNoise ? L.hNoise * 0.85 + h * 0.15 : L.hNoise * 0.997 + h * 0.003;
+    L.hNoise = h < L.hNoise ? L.hNoise * 0.85 + h * 0.15 : L.hNoise * (1 - up) + h * up;
     L.hNoise = Math.max(0.00005, Math.min(L.hNoise, 0.05));
     // L.noise (limiar de ataque) sobe com as cordas ainda soando, o que deixa a detecção conservadora.
     // As regras de "é corda?" comparam o volume da nota com o ambiente de verdade: com o ruído inflado, notas
