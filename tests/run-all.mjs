@@ -343,18 +343,22 @@ const GROUPS = {
       const gab = truth('chords_truth.json');
       const runs = await pool(ids.map(id => () => listen(BASE, wav, 27, { chord: id }).then(r => [id, r])), CONCURRENCY);
       let diag = 0, falseMatch = 0, junkAccepted = 0;
+      const got = new Set();
       for (const [id, { ev }] of runs) {
         for (const tr of gab) {
           const near = ev.filter(e => e.k === 'chord' && Math.abs(e.t - tr.t) < 0.4);
           if (tr.kind === 'junk') { junkAccepted += near.length; continue; }
           const matched = near.some(e => e.d.match);
-          if (tr.id === id && matched) diag++;
+          if (tr.id === id && matched) { diag++; got.add(id); }
           if (tr.id !== id && matched) falseMatch++;
         }
       }
       // acorde não reconhecido = o aluno bate de novo; acorde ERRADO aceito ensinaria errado (tolerância zero abaixo)
       const minDiag = wav.includes('laptop') ? 5 : 6;
-      check('acordes', `${wav}: acorde esperado reconhecido (mín. ${minDiag}/7)`, diag >= minDiag, `${diag}/7`);
+      check('acordes', `${wav}: acorde esperado reconhecido (mín. ${minDiag}/7)`, diag >= minDiag, `${diag}/7${diag < 7 ? ' — faltou ' + ids.filter(i => !got.has(i)).join(', ') : ''}`);
+      // Mi maior: o ataque da batida espalha energia por toda a faixa e as cordas graves (Mi, Si, Mi, Sol#) ficavam
+      // abaixo do limiar de pico; sem elas, E e E7 empatavam e o E nunca era aceito (falhava sempre)
+      check('acordes', `${wav}: Mi maior reconhecido (cordas graves no ataque da batida; E × E7)`, got.has('e_maj'), got.has('e_maj') ? 'aceito' : 'não reconhecido');
       check('acordes', `${wav}: acorde diferente nunca aceito (42 combinações, inclui Em×E e D×Dm)`, falseMatch === 0, `${falseMatch} aceito(s) por engano`);
       check('acordes', `${wav}: canto/palma/fala/batida não viram acorde`, junkAccepted === 0, `${junkAccepted}`);
     }
