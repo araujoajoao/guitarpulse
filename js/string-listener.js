@@ -778,7 +778,10 @@ function scoreChord(ch, peaks, totalA, tune, lowObs) {
 
 function evaluateChord(chord, preDb, nowDb, sr, fftSize) {
   if (!chord || !nowDb) return { kind: 'none' };
-  const { peaks } = newPeaks(preDb, nowDb, sr, fftSize, 75, 2000, 40);
+  // limiar de pico 12× a mediana (≈11 dB): o ataque de uma batida espalha energia por toda a faixa e, com 40×,
+  // as cordas graves (35 dB acima do que soava antes) ficavam de fora e o E empatava com o E7. Picos fracos
+  // continuam sem peso: só entram na conta os de pelo menos 5% do mais forte
+  const { peaks } = newPeaks(preDb, nowDb, sr, fftSize, 75, 2000, 12);
   if (peaks.length < 3) return { kind: 'none', peaks: peaks.length };
   const maxA = Math.max(...peaks.map(p => p.a));
   const strong = peaks.filter(p => p.a >= maxA * 0.05);
