@@ -542,6 +542,7 @@ async function openMic() {
 
 function stopListening() {
   isListening = false;
+  labHeardOk();
   if (animFrameId && typeof cancelAnimationFrame === 'function') {
     cancelAnimationFrame(animFrameId);
   }
@@ -582,6 +583,7 @@ function updateStatus(type, message) {
   if (type === 'listening') icon = '&#128066;';
   if (type === 'correct') icon = '&#9989;';
   if (type === 'error') icon = '&#9888;';
+  if (type === 'quiet') icon = '&#128264;';
   banner.innerHTML = `<span>${icon}</span> ${message}`;
 }
 
@@ -661,6 +663,7 @@ function labSyncExpectation() {
 async function labActivateListener() {
   const GL = window.GPListener;
   if (!GL || !isListening || !labIsActive()) return;
+  labHeardOk(); // o aviso de som baixo conta a partir de agora
   await GL.start('lab');
   labSyncExpectation();
 }
@@ -672,11 +675,46 @@ function bindLabListener() {
   labHooksBound = true;
   GL.on('note', d => { if (d.owner === 'lab' && isListening) labOnNote(d); });
   GL.on('chord', d => { if (d.owner === 'lab' && isListening) labOnChord(d); });
+  GL.on('level', d => { if (d.owner === 'lab' && isListening && labIsActive()) labOnLevel(d); });
   GL.on('reject', d => {
     if (d.owner !== 'lab' || !isListening) return;
     const matchEl = document.getElementById('det-chord-match');
     if (matchEl) matchEl.textContent = `Ignorado: ${d.reason}`;
   });
+}
+
+// Som muito baixo: a escuta só separa a batida do ruído da sala com volume suficiente. A batida mais fraca
+// aceita nos testes tem pico ≈0,05; pelo microfone real do notebook, batidas com pico ≈0,01–0,02 quase nunca
+// eram reconhecidas (viravam "acorde diferente" ou nem viravam ataque), e ficam no mesmo nível e com o mesmo
+// espectro de ruídos da sala: não dá para separar uma da outra. Por isso o aviso diz só o que se sabe:
+// há 6 s nenhum som chega forte e nada foi reconhecido, mas houve pelo menos 3 sons distintos acima do
+// ruído da sala (uma sala quieta, sem ninguém tocando, não mostra o aviso).
+const LAB_QUIET_PEAK = 0.025, LAB_QUIET_MS = 6000;
+let labQuiet = { loudAt: 0, bursts: [], inBurst: false, belowAt: 0, shown: false };
+function labQuietReset() {
+  labQuiet.loudAt = Date.now(); labQuiet.bursts = []; labQuiet.inBurst = false;
+  if (labQuiet.shown && isListening && currentChord) updateStatus('listening', `Agora o som chega bem. Toque o acorde ${currentChord.name} no instrumento!`);
+  labQuiet.shown = false;
+}
+// acerto (acorde ou corda reconhecidos): o som está chegando
+function labHeardOk() { labQuiet.loudAt = Date.now(); labQuiet.bursts = []; labQuiet.shown = false; }
+function labOnLevel(d) {
+  const now = Date.now();
+  if (d.rms >= LAB_QUIET_PEAK) { labQuietReset(); return; }
+  const thr = Math.max((d.noise || 0) * 4, 0.006);
+  if (d.rms > thr) {
+    // um som novo só começa depois de 150 ms abaixo do limiar (uma batida soando é um som só)
+    if (!labQuiet.inBurst && now - labQuiet.belowAt >= 150) labQuiet.bursts.push(now);
+    labQuiet.inBurst = true;
+  } else {
+    if (labQuiet.inBurst) labQuiet.belowAt = now;
+    labQuiet.inBurst = false;
+  }
+  labQuiet.bursts = labQuiet.bursts.filter(t => now - t <= LAB_QUIET_MS);
+  if (labQuiet.shown || strumSuccessDebounce || now - labQuiet.loudAt < LAB_QUIET_MS || labQuiet.bursts.length < 3) return;
+  const gain = currentMicGainValue < 4.5 ? ' ou aumente a sensibilidade em "Ajustes do microfone" (Desplugada 4.5x)' : '';
+  labQuiet.shown = true;
+  updateStatus('quiet', `Som muito baixo: estou ouvindo só sons fracos. Se você está tocando, aproxime o instrumento do microfone, toque um pouco mais forte${gain}.`);
 }
 
 function markStringVerified(index) {
@@ -719,6 +757,7 @@ function labOnNote(d) {
   }
   const dev = d.mf != null ? Math.round((d.mf - Math.round(d.mf)) * 100) : 0;
   if (matchEl) matchEl.textContent = `${info.fullName} (nota do acorde!)${Math.abs(dev) > 25 ? ` · corda desafinada ${dev > 0 ? '+' : ''}${dev}¢` : ''}`;
+  labHeardOk();
   const idx = cands.find(i => !stringVerifications[i]);
   markStringVerified(idx !== undefined ? idx : cands[0]);
   labSyncExpectation(); // próxima corda
@@ -728,6 +767,7 @@ function labOnNote(d) {
 function labOnChord(d) {
   const matchEl = document.getElementById('det-chord-match');
   if (d.match) {
+    labHeardOk();
     currentChord.frets.forEach((fret, i) => { if (fret >= 0) markStringVerified(i); });
     if (matchEl) matchEl.textContent = `${currentChord.name} (batida identificada!)`;
     checkAllStringsCompletion();

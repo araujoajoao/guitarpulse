@@ -237,6 +237,13 @@
   border: 1px solid rgba(255, 69, 58, 0.3);
 }
 
+/* som muito baixo: orientação, não erro do aluno */
+#treinador .status-quiet {
+  background: rgba(0, 154, 255, 0.1);
+  color: var(--gp-cyan);
+  border: 1px solid rgba(0, 154, 255, 0.35);
+}
+
 #treinador canvas#visualizer {
   width: 100%;
   height: 60px;

@@ -44,6 +44,23 @@ async function startServer() {
   }
   throw new Error('servidor local não subiu');
 }
+// cópia de um WAV PCM de 16 bits com o volume multiplicado (ex.: guitarra longe do microfone), mais o ruído
+// de uma sala de verdade (rms ≈ 0,0012 antes do ganho do Laboratório, medido pelo microfone de um notebook)
+function quietCopy(src, dst, gain, roomRms = 0.0012) {
+  const out = path.join(AUDIO, dst);
+  if (fs.existsSync(out)) return dst;
+  const b = Buffer.from(fs.readFileSync(path.join(AUDIO, src)));
+  const data = b.indexOf('data') + 8;
+  let seed = 12345, lp = 0;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296) * 2 - 1;
+  for (let i = data; i + 1 < b.length; i += 2) {
+    lp = lp * 0.6 + rnd() * 0.4; // ruído um pouco grave, como o de uma sala
+    const v = b.readInt16LE(i) * gain + lp * roomRms * 3.3 * 32767;
+    b.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(v))), i);
+  }
+  fs.writeFileSync(out, b);
+  return dst;
+}
 const truth = name => JSON.parse(fs.readFileSync(path.join(AUDIO, name), 'utf8'));
 // o site pede um perfil ("Quem está tocando?"); os testes entram com um perfil fixo
 const LOGIN = () => { if (!localStorage.getItem('gp_profiles_v1')) localStorage.setItem('gp_profiles_v1', JSON.stringify({ active: 'ptest', list: [{ id: 'ptest', name: 'Teste', color: '#007aff', created: 0 }] })); };
@@ -138,7 +155,7 @@ async function listen(BASE, wav, seconds, { chord = null, sequence = null, hold 
 async function labRun(BASE, wav, mode, plan, seconds, lastWindow = 2.4) {
   return withPage(BASE, { wav }, async (page, errors) => {
     await page.evaluate(async ({ mode, plan, lastWindow }) => {
-      window.__ev = []; window.__verify = []; window.__done = [];
+      window.__ev = []; window.__verify = []; window.__done = []; window.__quiet = [];
       const GL = window.GPListener;
       GL.on('note', d => window.__ev.push({ k: 'note', t: d.t0 - window.__c0, d: { midi: d.midi } }));
       showTab('treinador');
@@ -163,11 +180,12 @@ async function labRun(BASE, wav, mode, plan, seconds, lastWindow = 2.4) {
         // só a passagem para "perfeição" conta (a mensagem fica na tela por alguns segundos)
         const txt = banner.textContent;
         if (txt !== lastTxt && /perfeição/.test(txt) && !window.__done.includes(k)) window.__done.push(k);
+        if (txt !== lastTxt && /Som muito baixo/.test(txt)) window.__quiet.push(+now.toFixed(2));
         lastTxt = txt;
       }, 25);
     }, { mode, plan, lastWindow });
     await page.waitForTimeout(seconds * 1000);
-    return Object.assign(await page.evaluate(() => ({ ev: window.__ev, verify: window.__verify, done: window.__done,
+    return Object.assign(await page.evaluate(() => ({ ev: window.__ev, verify: window.__verify, done: window.__done, quiet: window.__quiet,
       saved: JSON.parse(localStorage.getItem('gp_lab_v1') || '{}'), hist: GPHistory.all().filter(e => e.type === 'chord').map(e => e.id) })), { errors });
   });
 }
@@ -473,6 +491,19 @@ const GROUPS = {
       if (a.errors.length || b.errors.length) check('laboratorio', `${wav} batida — sem erros no console`, false, a.errors.concat(b.errors).join(' | '));
       check('laboratorio', `${wav} batida: acorde diferente do selecionado nunca aceito; voz/palma/fala/batida também não`,
         b.done.length === 0 && !a.done.some(k => k >= chords.length), `trocado: ${b.done.length} aceito(s) · ruídos: ${a.done.filter(k => k >= chords.length).length}`);
+      // aviso "som muito baixo": nunca enquanto o aluno toca com volume normal (as batidas vão até ~18 s)
+      const early = a.quiet.filter(t => t < 18.5).concat(b.quiet.filter(t => t < 18.5));
+      check('laboratorio', `${wav} batida: sem aviso de "som muito baixo" com volume normal`, !early.length, early.length ? `aviso em ${early.join(', ')} s` : 'nenhum');
+    }
+    // guitarra longe do microfone: batidas com pico ≈0,01 (como pelo microfone real do notebook, quando nada era
+    // reconhecido) mostram o aviso enquanto o aluno toca (6 s sem som forte nem acerto e 3 sons fracos; cada acerto recomeça a contagem)
+    {
+      const quiet = quietCopy('chords.wav', 'chords_baixo.wav', 0.03);
+      const right = chords.map(c => ({ at: c.t - 1.0, chord: c.id }));
+      const q = await labRun(BASE, quiet, 'strum', right, 18);
+      check('laboratorio', `${quiet} batida: aviso de "som muito baixo" enquanto as batidas soam baixo`, q.quiet.length > 0 && q.quiet[0] < 17.5,
+        q.quiet.length ? `aviso em ${q.quiet[0]} s · ${q.done.length} acorde(s) reconhecido(s)` : `sem aviso · ${q.done.length} acorde(s) reconhecido(s)`);
+      if (q.errors.length) check('laboratorio', `${quiet} batida — sem erros no console`, false, q.errors.join(' | '));
     }
   },
   // MIDI simulado + núcleo de áudio (js/audio-core.js): um único acesso MIDI e um único AudioContext
