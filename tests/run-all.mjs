@@ -65,6 +65,89 @@ const truth = name => JSON.parse(fs.readFileSync(path.join(AUDIO, name), 'utf8')
 // o site pede um perfil ("Quem está tocando?"); os testes entram com um perfil fixo
 const LOGIN = () => { if (!localStorage.getItem('gp_profiles_v1')) localStorage.setItem('gp_profiles_v1', JSON.stringify({ active: 'ptest', list: [{ id: 'ptest', name: 'Teste', color: '#007aff', created: 0 }] })); };
 
+// ---------------- áudio que chegou à página ----------------
+// Sob carga, o microfone falso do Chromium às vezes perde um trecho do arquivo: o que vem depois chega
+// adiantado em relação ao relógio do áudio, e o teste confundiria isso com erro da escuta. Um gravador leve
+// guarda o volume de cada bloco de 128 amostras que chegou à página; comparado com o arquivo, mostra o salto.
+const RECORDER = () => {
+  window.__rec = null;
+  window.__recordInput = async ctx => {
+    const input = window.GPAudio && GPAudio.getInputNode && GPAudio.getInputNode();
+    if (!input || !ctx.audioWorklet) return;
+    const code = `class R extends AudioWorkletProcessor { constructor(){ super(); this.b = []; }
+      process(i) { const x = i[0] && i[0][0]; let s = 0; if (x) for (let k = 0; k < x.length; k++) s += x[k] * x[k];
+        this.b.push(x ? Math.sqrt(s / x.length) : 0); if (this.b.length >= 128) { this.port.postMessage(this.b); this.b = []; } return true; } }
+      registerProcessor('gp-test-rec', R);`;
+    try {
+      await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'application/javascript' })));
+      const node = new AudioWorkletNode(ctx, 'gp-test-rec');
+      const rec = window.__rec = { sr: ctx.sampleRate, env: [] };
+      node.port.onmessage = e => { for (const v of e.data) rec.env.push(v); };
+      input.connect(node);
+      const mute = ctx.createGain(); mute.gain.value = 0; node.connect(mute).connect(ctx.destination);
+    } catch (e) { window.__rec = null; }
+  };
+};
+const wavEnvCache = {};
+function wavEnvelope(wav, sr) {
+  const key = wav + '@' + sr;
+  if (wavEnvCache[key]) return wavEnvCache[key];
+  const b = fs.readFileSync(path.join(AUDIO, wav));
+  const fileSr = b.readUInt32LE(24), data = b.indexOf('data') + 8, n = (b.length - data) >> 1;
+  const step = 128 * fileSr / sr, out = [];
+  for (let i = 0; Math.floor(i + step) <= n; i += step) {
+    const a = Math.floor(i), z = Math.floor(i + step);
+    let s = 0; for (let k = a; k < z; k++) { const v = b.readInt16LE(data + 2 * k) / 32767; s += v * v; }
+    out.push(Math.sqrt(s / Math.max(1, z - a)));
+  }
+  return (wavEnvCache[key] = out);
+}
+// atraso do conteúdo (s) em janelas de 1 s; salto = maior mudança desse atraso entre janelas vizinhas
+function audioJump(rec, wav) {
+  if (!rec || !rec.env || rec.env.length < 400) return null;
+  const ref = wavEnvelope(wav, rec.sr), env = rec.env, W = Math.round(rec.sr / 128), blk = 128 / rec.sr;
+  const loud = Math.max(...ref) * 0.05;
+  // atraso inicial: o 1º som forte da página × o 1º som forte do arquivo que vem depois do início da gravação
+  const e0 = env.findIndex(v => v > loud);
+  if (e0 < 0) return null;
+  let base = null, bestC = -1;
+  for (let lag = -1700; lag <= 200; lag++) {
+    const a = e0 - lag; if (a < 0 || a + W > ref.length) continue;
+    let num = 0, pe = 0, pr = 0;
+    for (let k = 0; k < W && e0 + k < env.length; k++) { const x = env[e0 + k], y = ref[a + k]; num += x * y; pe += x * x; pr += y * y; }
+    const c = num / (Math.sqrt(pe * pr) || 1);
+    if (c > bestC) { bestC = c; base = lag; }
+  }
+  // depois, em cada janela, só deslocamentos até 0,7 s em torno dele (notas repetidas a cada 1 s não confundem)
+  const R = Math.round(0.7 / blk), lags = [];
+  for (let w = 0; w + W <= env.length; w += W) {
+    let mx = 0; for (let k = w; k < w + W; k++) mx = Math.max(mx, env[k]);
+    if (mx < loud * 0.5) continue;
+    const cs = [];
+    for (let lag = base - R; lag <= base + R; lag++) {
+      const a = w - lag; if (a < 0 || a + W > ref.length) continue;
+      let num = 0, pe = 0, pr = 0;
+      for (let k = 0; k < W; k++) { const x = env[w + k], y = ref[a + k]; num += x * y; pe += x * x; pr += y * y; }
+      cs.push([lag, num / (Math.sqrt(pe * pr) || 1)]);
+    }
+    if (!cs.length) continue;
+    const [bl, best] = cs.reduce((m, x) => (x[1] > m[1] ? x : m));
+    // só janelas inconfundíveis: nenhum outro deslocamento (a mais de 0,1 s) casa quase tão bem
+    const far = Math.max(-1, ...cs.filter(x => Math.abs(x[0] - bl) * blk > 0.1).map(x => x[1]));
+    if (best > 0.9 && best - far > 0.04) lags.push({ t: w * blk, lag: bl * blk });
+  }
+  if (lags.length < 3) return null;
+  // mediana de 3 vizinhas: janela só com a cauda de uma nota casa com qualquer deslocamento (ponto solto);
+  // um salto de verdade continua nas janelas seguintes. Nas pontas a janela só vale se concordar com a vizinha.
+  const med3 = lags.map((x, i) => {
+    if (i === 0 || i === lags.length - 1) { const nb = lags[i === 0 ? 1 : i - 1].lag; return Math.abs(x.lag - nb) <= 0.05 ? { t: x.t, lag: x.lag } : null; }
+    const v = [lags[i - 1].lag, x.lag, lags[i + 1].lag].sort((a, b) => a - b); return { t: x.t, lag: v[1] };
+  }).filter(Boolean);
+  let worst = { by: 0, at: 0 };
+  for (let i = 1; i < med3.length; i++) { const by = med3[i].lag - med3[i - 1].lag; if (Math.abs(by) > Math.abs(worst.by)) worst = { by, at: med3[i].t }; }
+  return { by: +worst.by.toFixed(3), at: +worst.at.toFixed(1), windows: lags.length, _lags: process.env.JUMPLOG === '2' ? lags.map(x => x.t.toFixed(0) + ':' + x.lag.toFixed(2)).join(' ') : undefined };
+}
+
 // ---------------- navegador ----------------
 async function withPage(BASE, { wav, settings, loop = false }, fn) {
   const a = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'];
@@ -72,6 +155,7 @@ async function withPage(BASE, { wav, settings, loop = false }, fn) {
   const browser = await chromium.launch({ args: a });
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await page.addInitScript(LOGIN);
+  await page.addInitScript(RECORDER);
   const errors = [];
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 200)); });
@@ -89,7 +173,20 @@ async function withPage(BASE, { wav, settings, loop = false }, fn) {
 // noFrames: sem quadros de tela depois de ligar a escuta, como numa aba em segundo plano
 // slowWorklet: o módulo do worklet chega atrasado (ms), como numa rede lenta
 // hold: [{t, midi}] a nota esperada muda só pelo tempo (pior caso: a próxima nota da lição é igual)
-async function listen(BASE, wav, seconds, { chord = null, sequence = null, hold = null, jank = 0, noWorklet = false, noFrames = false, slowWorklet = 0 } = {}) {
+// Se o áudio que chegou à página pulou (o navegador perdeu um trecho do arquivo sob carga), a rodada não
+// mede a escuta: é refeita (até 2 vezes) e o relatório avisa. Com áudio contínuo, nada muda.
+const audioGlitches = [];
+async function listen(BASE, wav, seconds, opts = {}) {
+  let r;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    r = await listenOnce(BASE, wav, seconds, opts);
+    if (!r.jump || Math.abs(r.jump.by) < 0.1) return r;
+    const what = `${wav}${opts.jank ? ' (página travando)' : ''}${opts.chord ? ' ' + opts.chord : ''}`;
+    audioGlitches.push(`${what}: o navegador perdeu ${Math.abs(r.jump.by).toFixed(2)} s de áudio em ${r.jump.at} s${attempt < 2 ? ' — refeito' : ''}`);
+  }
+  return r;
+}
+async function listenOnce(BASE, wav, seconds, { chord = null, sequence = null, hold = null, jank = 0, noWorklet = false, noFrames = false, slowWorklet = 0 } = {}) {
   return withPage(BASE, { wav }, async (page, errors) => {
     await page.evaluate(async ({ chord, sequence, hold, jank, noWorklet, noFrames, slowWorklet }) => {
       if (noWorklet) window.AudioWorkletNode = undefined;
@@ -103,6 +200,7 @@ async function listen(BASE, wav, seconds, { chord = null, sequence = null, hold 
       await GL.start('test');
       const ctx = GPAudio.getContext();
       window.__c0 = ctx.currentTime;
+      window.__recordInput(ctx); // sem esperar: o gravador não pode atrasar o teste (ex.: worklet lento)
       if (noFrames) {
         for (let i = 0; i < 100 && GL.getEngine() !== 'worklet'; i++) await new Promise(r => setTimeout(r, 10));
         window.requestAnimationFrame = () => 0;
@@ -139,6 +237,8 @@ async function listen(BASE, wav, seconds, { chord = null, sequence = null, hold 
     }, { chord, sequence, hold, jank, noWorklet, noFrames, slowWorklet });
     await page.waitForTimeout(seconds * 1000);
     const ev = await page.evaluate(() => window.__ev);
+    const jump = audioJump(await page.evaluate(() => window.__rec), wav);
+    if (process.env.JUMPLOG) console.log(`  · áudio recebido ${wav}: ${jump ? `maior salto ${jump.by} s em ${jump.at} s (${jump.windows} janelas)` : 'sem medida'}`);
     const engine = await page.evaluate(() => GPListener.getEngine());
     const noise = await page.evaluate(() => window.__nmax);
     if (process.env.DUMP) {
@@ -146,7 +246,7 @@ async function listen(BASE, wav, seconds, { chord = null, sequence = null, hold 
       fs.writeFileSync(path.join(AUDIO, `eventos_${tag}.json`), JSON.stringify(ev));
       fs.writeFileSync(path.join(AUDIO, `diagnostico_${tag}.json`), await page.evaluate(() => GPListener.getDiagnostics()));
     }
-    return { ev, errors, engine, noise };
+    return { ev, errors, engine, noise, jump };
   });
 }
 
@@ -876,6 +976,7 @@ try {
   if (server) server.proc.kill();
 }
 const failed = results.filter(r => !r.ok);
+if (audioGlitches.length) { console.log('\nÁudio perdido pelo navegador (não é erro da escuta):'); audioGlitches.forEach(g => console.log('  ⚠ ' + g)); }
 console.log(`\n${results.length - failed.length}/${results.length} verificações aprovadas em ${Math.round((Date.now() - t0) / 1000)}s`);
 if (failed.length) { console.log('Falhas:'); failed.forEach(f => console.log(`  ✗ [${f.group}] ${f.name} — ${f.detail}`)); }
 process.exit(failed.length ? 1 : 0);
